@@ -37,9 +37,10 @@ jobs:
       - uses: ./.github/actions/setup-android
 
       # One processor type instead of three: it covers every phone of the last
-      # years and compiles the Dart code once.
+      # years and compiles the Dart code once. Without --no-pub, because a release
+      # build has to drop the plugins that only tests use from the plugin list.
       - name: Build
-        run: flutter build apk --release --no-pub --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm64
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -92,7 +93,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          flutter build appbundle --release --no-pub \
+          flutter build appbundle --release \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"

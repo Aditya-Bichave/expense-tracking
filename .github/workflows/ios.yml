@@ -52,7 +52,7 @@ jobs:
             ios-
 
       - name: Build
-        run: flutter build ios --release --no-pub --no-codesign
+        run: flutter build ios --release --no-codesign
 
       - name: Pack
         run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app financial-os-ios.zip
