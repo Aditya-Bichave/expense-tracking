@@ -1,120 +1,68 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
-import { crypto } from 'https://deno.land/std@0.177.0/crypto/mod.ts'
-import { encode as base64url } from 'https://deno.land/std@0.177.0/encoding/base64url.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { corsHeaders } from '../_shared/cors.ts'
+import { requireUser } from '../_shared/auth.ts'
+import { HttpError, jsonHandler, readJson, requireUuid } from '../_shared/http.ts'
+import { hashToken } from '../_shared/invites.ts'
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
-  }
+const roles = ['viewer', 'member', 'admin']
+const dayMs = 24 * 60 * 60 * 1000
+const neverExpires = '9999-12-31T23:59:59.999Z'
 
-  try {
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+serve(
+  jsonHandler(async (req) => {
+    const { user, client } = await requireUser(req)
+    const body = await readJson(req)
+    const groupId = requireUuid(body.group_id, 'group_id')
+
+    const role = body.role ?? 'member'
+    if (typeof role !== 'string' || !roles.includes(role)) {
+      throw new HttpError(400, 'Invalid role')
+    }
+    const expiryDays = Number(body.expiry_days ?? 7)
+    const maxUses = Number(body.max_uses ?? 0)
+    if (!Number.isFinite(expiryDays) || expiryDays > 3650) {
+      throw new HttpError(400, 'Invalid expiry_days')
+    }
+    if (!Number.isInteger(maxUses) || maxUses < 0) {
+      throw new HttpError(400, 'Invalid max_uses')
     }
 
-    const {
-      group_id,
-      role = 'member',
-      expiry_days = 7,
-      max_uses = 0,
-    } = await req.json()
-
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } },
-    )
-
-    const {
-      data: { user },
-      error: userError,
-    } = await supabaseClient.auth.getUser()
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
-    const { data: member, error: memberError } = await supabaseClient
+    const { data: member } = await client
       .from('group_members')
       .select('role')
-      .eq('group_id', group_id)
+      .eq('group_id', groupId)
       .eq('user_id', user.id)
-      .single()
-
-    if (memberError || !member || member.role !== 'admin') {
-      return new Response(JSON.stringify({ error: 'Forbidden: Not an admin' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+      .maybeSingle()
+    if (member?.role !== 'admin') {
+      throw new HttpError(403, 'Forbidden: Not an admin')
     }
 
-    const rawToken = crypto.randomUUID()
-    const tokenHashBuffer = await crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(rawToken),
-    )
-    const tokenHash = base64url(new Uint8Array(tokenHashBuffer))
-
-    const expiryDaysValue = Number(expiry_days)
-    const expiresAt =
-      Number.isFinite(expiryDaysValue) && expiryDaysValue > 0
-        ? new Date(
-            Date.now() + expiryDaysValue * 24 * 60 * 60 * 1000,
-          ).toISOString()
-        : new Date('9999-12-31T23:59:59.999Z').toISOString()
-
-    const maxUsesValue = Math.max(0, Number(max_uses) || 0)
-    const inviteRole = role === 'viewer' ? 'viewer' : role === 'admin' ? 'admin' : 'member'
-
-    const { data, error } = await supabaseClient
+    const token = crypto.randomUUID()
+    const { data: invite, error } = await client
       .from('group_invites')
       .insert({
-        group_id,
+        group_id: groupId,
         created_by: user.id,
-        token_hash: tokenHash,
-        role: inviteRole,
-        expires_at: expiresAt,
-        max_uses: maxUsesValue,
+        token_hash: await hashToken(token),
+        role,
+        // Zero or less means the invite never expires.
+        expires_at:
+          expiryDays > 0
+            ? new Date(Date.now() + expiryDays * dayMs).toISOString()
+            : neverExpires,
+        max_uses: maxUses,
       })
       .select('id, group_id, role, expires_at, max_uses')
       .single()
-
-    if (error) {
-      return new Response(JSON.stringify({ error: error.message }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
+    if (error) throw error
 
     const publicAppUrl = Deno.env.get('PUBLIC_APP_URL')
-    const joinBaseUrl =
+    const url = new URL(
       Deno.env.get('APP_JOIN_BASE_URL') ??
-      (publicAppUrl ? `${publicAppUrl.replace(/\/$/, '')}/join` : null) ??
-      'https://spendos.app/join'
-    const separator = joinBaseUrl.includes('?') ? '&' : '?'
-    const inviteUrl = `${joinBaseUrl}${separator}token=${encodeURIComponent(rawToken)}`
-
-    return new Response(
-      JSON.stringify({
-        invite_url: inviteUrl,
-        invite: data,
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+        (publicAppUrl
+          ? `${publicAppUrl.replace(/\/$/, '')}/join`
+          : 'https://spendos.app/join'),
     )
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-})
+    url.searchParams.set('token', token)
+    return { invite_url: url.toString(), invite }
+  }),
+)
