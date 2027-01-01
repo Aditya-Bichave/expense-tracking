@@ -144,6 +144,7 @@ class GroupBalancesBloc extends Bloc<GroupBalancesEvent, GroupBalancesState> {
       final newBalances = GroupBalances(
         myNetBalance: newNetBalance,
         simplifiedDebts: newDebts,
+        memberNames: currentBalances.memberNames,
       );
 
       emit(GroupBalancesLoaded(newBalances));

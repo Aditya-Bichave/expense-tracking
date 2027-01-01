@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -36,12 +37,6 @@ class GroupBalancesTab extends StatefulWidget {
 }
 
 class _GroupBalancesTabState extends State<GroupBalancesTab> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<GroupBalancesBloc>().add(FetchBalances(widget.groupId));
-  }
-
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
@@ -92,7 +87,15 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
             ),
           );
         }
-        return const SizedBox.shrink();
+        return Center(
+          child: AppButton(
+            label: 'Try again',
+            variant: UiVariant.secondary,
+            onPressed: () => context.read<GroupBalancesBloc>().add(
+              FetchBalances(widget.groupId),
+            ),
+          ),
+        );
       },
     );
   }
@@ -104,8 +107,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
   ) {
     String title;
     Color color;
-    String amountText =
-        '${myNetBalance.abs().toStringAsFixed(2)} ${widget.currency}';
+    String amountText = _money(myNetBalance.abs());
 
     if (myNetBalance < 0) {
       title = 'You owe';
@@ -150,14 +152,14 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
     Widget? trailing;
 
     if (iOwe) {
-      title = 'You owe ${debt.toUserName} ${debt.amount.toStringAsFixed(2)}';
+      title = 'You owe ${debt.toUserName} ${_money(debt.amount)}';
       trailing = AppButton(
         variant: UiVariant.primary,
         label: 'Settle Up',
         onPressed: () => _showSettleUpDialog(context, debt),
       );
     } else if (iAmOwed) {
-      title = '${debt.fromUserName} owes you ${debt.amount.toStringAsFixed(2)}';
+      title = '${debt.fromUserName} owes you ${_money(debt.amount)}';
       trailing = BlocConsumer<NudgeBloc, NudgeState>(
         listener: (context, state) {
           if (state is NudgeSuccess && state.userId == debt.fromUserId) {
@@ -188,7 +190,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
       );
     } else {
       title =
-          '${debt.fromUserName} owes ${debt.toUserName} ${debt.amount.toStringAsFixed(2)}';
+          '${debt.fromUserName} owes ${debt.toUserName} ${_money(debt.amount)}';
     }
 
     return Padding(
@@ -202,38 +204,34 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
     );
   }
 
-  void _showSettleUpDialog(BuildContext context, SimplifiedDebt debt) {
-    showDialog(
+  Future<void> _showSettleUpDialog(
+    BuildContext context,
+    SimplifiedDebt debt,
+  ) async {
+    final balances = context.read<GroupBalancesBloc>();
+    final settled = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: context.read<GroupBalancesBloc>()),
-            if (sl.isRegistered<RecordSettlementBloc>())
-              BlocProvider(
-                create: (_) => sl<RecordSettlementBloc>(param1: debt.amount),
-              ),
-          ],
-          child: SettlementDialog(
-            receiverName: debt.toUserName,
-            receiverUpiId: debt.toUserUpi,
-            amount: debt.amount,
-            currency: widget.currency,
-            onSettled: () {
-              context.read<GroupBalancesBloc>().add(
-                ApplyOptimisticSettlement(
-                  fromUserId: debt.fromUserId,
-                  toUserId: debt.toUserId,
-                  amount: debt.amount,
-                ),
-              );
-              Navigator.of(dialogContext).pop();
-            },
-          ),
-        );
-      },
+      builder: (_) => BlocProvider(
+        create: (_) => sl<RecordSettlementBloc>(param1: debt.amount),
+        child: SettlementDialog(
+          groupId: widget.groupId,
+          debt: debt,
+          currency: widget.currency,
+        ),
+      ),
+    );
+    if (settled != true || balances.isClosed) return;
+    balances.add(
+      ApplyOptimisticSettlement(
+        fromUserId: debt.fromUserId,
+        toUserId: debt.toUserId,
+        amount: debt.amount,
+      ),
     );
   }
+
+  String _money(double amount) =>
+      CurrencyFormatter.format(amount, widget.currency);
 
   String? _getCurrentUserId(BuildContext context) {
     final state = context.read<AuthBloc>().state;

@@ -12,6 +12,7 @@ import 'package:expense_tracker/ui_kit/components/lists/app_avatar.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/features/groups/presentation/member_names.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -90,16 +91,17 @@ class GroupMembersTab extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final member = state.members[index];
                   final isMe = member.userId == currentUser.id;
+                  final name = context.memberName(member.userId);
 
                   return AppListTile(
                     key: ValueKey('tile_groupMember_${member.userId}'),
                     leading: AppAvatar(
-                      initials: member.userId.substring(0, 2).toUpperCase(),
+                      initials: name.characters.first.toUpperCase(),
                       backgroundColor: kit.colors.primaryContainer,
                       foregroundColor: kit.colors.onPrimaryContainer,
                     ),
-                    title: Text('${member.role.name} ${isMe ? '(You)' : ''}'),
-                    subtitle: Text(member.userId),
+                    title: Text(name),
+                    subtitle: Text(_roleName(member.role.name)),
                     trailing: (isAdmin && !isMe)
                         ? AppIconButton(
                             icon: const Icon(Icons.more_vert),
@@ -123,6 +125,9 @@ class GroupMembersTab extends StatelessWidget {
     );
   }
 
+  static String _roleName(String role) =>
+      role[0].toUpperCase() + role.substring(1);
+
   void _showMemberOptions(
     BuildContext context,
     String groupId,
@@ -135,7 +140,7 @@ class GroupMembersTab extends StatelessWidget {
       context: context,
       backgroundColor: kit.colors.surface,
       shape: RoundedRectangleBorder(borderRadius: kit.radii.sheet),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -145,7 +150,7 @@ class GroupMembersTab extends StatelessWidget {
                 leading: Icon(Icons.security, color: kit.colors.textPrimary),
                 title: const Text('Change Role'),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                   _showChangeRoleDialog(context, groupId, userId, currentRole);
                 },
               ),
@@ -156,7 +161,7 @@ class GroupMembersTab extends StatelessWidget {
                   style: kit.typography.body.copyWith(color: kit.colors.error),
                 ),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                   _confirmKickMember(context, groupId, userId);
                 },
               ),
@@ -175,31 +180,32 @@ class GroupMembersTab extends StatelessWidget {
     String currentRole,
   ) {
     final kit = context.kit;
+    final members = context.read<GroupMembersBloc>();
 
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return SimpleDialog(
           backgroundColor: kit.colors.surface,
           title: Text('Select Role', style: kit.typography.headline),
           children: ['admin', 'member', 'viewer'].map((role) {
             return SimpleDialogOption(
               onPressed: () {
-                context.read<GroupMembersBloc>().add(
+                members.add(
                   ChangeMemberRole(
                     groupId: groupId,
                     userId: userId,
                     newRole: role,
                   ),
                 );
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               },
               child: Row(
                 children: [
                   if (role == currentRole)
                     Icon(Icons.check, size: 16, color: kit.colors.primary),
                   kit.spacing.gapSm,
-                  Text(role.toUpperCase(), style: kit.typography.body),
+                  Text(_roleName(role), style: kit.typography.body),
                 ],
               ),
             );
@@ -214,6 +220,7 @@ class GroupMembersTab extends StatelessWidget {
     String groupId,
     String userId,
   ) async {
+    final members = context.read<GroupMembersBloc>();
     final confirmed = await AppDialogs.showConfirmation(
       context,
       title: 'Remove Member?',
@@ -225,8 +232,8 @@ class GroupMembersTab extends StatelessWidget {
     if (confirmed != true) {
       return;
     }
-    context.read<GroupMembersBloc>().add(
-      KickMember(groupId: groupId, userId: userId),
-    );
+    if (!members.isClosed) {
+      members.add(KickMember(groupId: groupId, userId: userId));
+    }
   }
 }

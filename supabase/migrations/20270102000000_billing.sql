@@ -112,6 +112,7 @@ BEGIN
   UPDATE public.group_members SET role = 'viewer'
   WHERE user_id = p_user_id AND role <> 'viewer';
 
+  DELETE FROM public.user_backups WHERE user_id = p_user_id;
   DELETE FROM public.user_fcm_tokens WHERE user_id = p_user_id;
   DELETE FROM public.nudge_logs WHERE from_user_id = p_user_id OR to_user_id = p_user_id;
   DELETE FROM public.group_invites WHERE created_by = p_user_id;

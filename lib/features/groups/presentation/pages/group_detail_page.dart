@@ -27,6 +27,15 @@ import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_dialog.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/nudge_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/widgets/stitch/group_balances_tab.dart';
+import 'package:expense_tracker/features/groups/presentation/member_names.dart';
+import 'package:expense_tracker/features/group_expenses/domain/entities/group_expense.dart';
+import 'package:expense_tracker/core/utils/currency_formatter.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,7 +57,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -69,6 +78,13 @@ class _GroupDetailPageState extends State<GroupDetailPage>
           create: (_) =>
               sl<GroupMembersBloc>()..add(LoadGroupMembers(widget.groupId)),
         ),
+        // Not lazy: the other tabs take the members' names from it.
+        BlocProvider(
+          lazy: false,
+          create: (_) =>
+              sl<GroupBalancesBloc>()..add(FetchBalances(widget.groupId)),
+        ),
+        BlocProvider(create: (_) => sl<NudgeBloc>()),
       ],
       child: BlocListener<GroupMembersBloc, GroupMembersState>(
         listenWhen: (previous, current) =>
@@ -113,19 +129,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
               ),
               floatingActionButton: canAddExpense
                   ? AppFAB(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<GroupExpensesBloc>(),
-                              child: AddGroupExpensePage(
-                                groupId: widget.groupId,
-                                currency: group?.currency ?? 'USD',
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => _openExpense(context, group),
                       icon: const Icon(Icons.add),
                     )
                   : null,
@@ -135,6 +139,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                     controller: _tabController,
                     tabs: const [
                       Tab(text: 'Expenses'),
+                      Tab(text: 'Balances'),
                       Tab(text: 'Members'),
                     ],
                     labelColor: kit.colors.primary,
@@ -146,6 +151,10 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                       controller: _tabController,
                       children: [
                         _buildExpensesTab(context, group, canEditExpenses),
+                        GroupBalancesTab(
+                          groupId: widget.groupId,
+                          currency: group?.currency ?? 'USD',
+                        ),
                         GroupMembersTab(groupId: widget.groupId),
                       ],
                     ),
@@ -209,24 +218,12 @@ class _GroupDetailPageState extends State<GroupDetailPage>
             ? (context.read<AuthBloc>().state as AuthAuthenticated).user
             : null;
 
-        double netBalance = 0;
-        if (currentUser != null) {
-          final currentUserId = currentUser.id;
-          for (final expense in state.expenses) {
-            if (expense.createdBy == currentUserId) {
-              netBalance += expense.amount;
-            }
-            final splits = expense.splits;
-            final splitsLength = splits.length;
-            for (var i = 0; i < splitsLength; i++) {
-              final split = splits[i];
-              if (split.userId == currentUserId) {
-                netBalance -= split.amount;
-                break;
-              }
-            }
-          }
-        }
+        // The server also knows the settlements. Until it has answered, or
+        // while offline, count what is on the device.
+        final balances = context.watch<GroupBalancesBloc>().state;
+        final netBalance = balances is GroupBalancesLoaded
+            ? balances.balances.myNetBalance
+            : _balanceOf(currentUser?.id, state.expenses);
 
         return Column(
           children: [
@@ -247,37 +244,30 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                       ),
                     )
                   : ListView.builder(
+                      // So that the add button does not cover the last one.
+                      padding: EdgeInsets.only(
+                        bottom: context.endOfListPadding,
+                      ),
                       itemCount: state.expenses.length,
                       itemBuilder: (context, index) {
                         final expense = state.expenses[index];
                         return AppListTile(
                           key: ValueKey('tile_groupExpense_${expense.id}'),
                           title: Text(expense.title),
-                          subtitle: Text('Paid by ${expense.createdBy}'),
+                          subtitle: Text(
+                            'Paid by ${_paidBy(context, expense)}',
+                          ),
                           trailing: Text(
-                            '${expense.amount.toStringAsFixed(2)} ${group?.currency ?? expense.currency}',
+                            CurrencyFormatter.format(
+                              expense.amount,
+                              expense.currency,
+                            ),
                             style: kit.typography.bodyStrong.copyWith(
                               color: kit.colors.textPrimary,
                             ),
                           ),
                           onTap: canEditExpenses
-                              ? () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => BlocProvider.value(
-                                        value: context
-                                            .read<GroupExpensesBloc>(),
-                                        child: AddGroupExpensePage(
-                                          groupId: widget.groupId,
-                                          currency: group?.currency ?? 'USD',
-                                          initialExpense: expense,
-                                        ),
-                                      ),
-                                    ),
-
-                                    //
-                                  );
-                                }
+                              ? () => _openExpense(context, group, expense)
                               : null,
                         );
                       },
@@ -288,6 +278,49 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       },
     );
   }
+
+  static double _balanceOf(String? userId, List<GroupExpense> expenses) {
+    var balance = 0.0;
+    for (final expense in expenses) {
+      for (final payer in expense.payers) {
+        if (payer.userId == userId) balance += payer.amount;
+      }
+      for (final split in expense.splits) {
+        if (split.userId == userId) balance -= split.amount;
+      }
+    }
+    return balance;
+  }
+
+  String _paidBy(BuildContext context, GroupExpense expense) {
+    final names = {
+      for (final payer in expense.payers) context.memberName(payer.userId),
+    };
+    return names.isEmpty
+        ? context.memberName(expense.createdBy)
+        : names.join(', ');
+  }
+
+  void _openExpense(
+    BuildContext context,
+    GroupEntity? group, [
+    GroupExpense? expense,
+  ]) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<GroupExpensesBloc>()),
+          BlocProvider.value(value: context.read<GroupMembersBloc>()),
+          BlocProvider.value(value: context.read<GroupBalancesBloc>()),
+        ],
+        child: AddGroupExpensePage(
+          groupId: widget.groupId,
+          currency: expense?.currency ?? group?.currency ?? 'USD',
+          initialExpense: expense,
+        ),
+      ),
+    ),
+  );
 
   GroupEntity? _currentGroup(BuildContext context) {
     final groupsState = context.watch<GroupsBloc>().state;
@@ -478,7 +511,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       confirmText: isSoleAdmin ? 'Delete Group' : 'Leave Group',
       confirmColor: Theme.of(context).colorScheme.error,
     );
-    if (confirmed != true) {
+    if (confirmed != true || !context.mounted) {
       return;
     }
 
@@ -502,7 +535,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       confirmText: 'Delete Group',
       confirmColor: Theme.of(context).colorScheme.error,
     );
-    if (confirmed != true) {
+    if (confirmed != true || !context.mounted) {
       return;
     }
     context.read<GroupMembersBloc>().add(

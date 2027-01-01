@@ -1,126 +1,143 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/features/groups/domain/entities/simplified_debt.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_bloc.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_event.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_state.dart';
 import 'package:expense_tracker/features/settlements/presentation/widgets/settlement_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:url_launcher_platform_interface/link.dart'; // For LinkDelegate if needed
+import 'package:mocktail/mocktail.dart';
+import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-class MockUrlLauncher extends UrlLauncherPlatform {
-  String? launchedUrl;
+class _Launcher extends UrlLauncherPlatform {
+  String? launched;
 
   @override
   LinkDelegate? get linkDelegate => null;
 
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
-    launchedUrl = url;
+    launched = url;
     return true;
   }
-
-  @override
-  Future<bool> canLaunch(String url) async => true;
 }
 
+class _MockBloc extends MockBloc<SubmitSettlement, RecordSettlementState>
+    implements RecordSettlementBloc {}
+
 void main() {
-  late MockUrlLauncher mockLauncher;
+  const submit = SubmitSettlement(
+    groupId: 'g1',
+    receiverId: 'u2',
+    currency: 'INR',
+  );
+  late _MockBloc bloc;
+  late _Launcher launcher;
 
   setUp(() {
-    mockLauncher = MockUrlLauncher();
-    UrlLauncherPlatform.instance = mockLauncher;
+    bloc = _MockBloc();
+    launcher = _Launcher();
+    UrlLauncherPlatform.instance = launcher;
+    whenListen(
+      bloc,
+      const Stream<RecordSettlementState>.empty(),
+      initialState: const RecordSettlementState(),
+    );
   });
 
-  testWidgets(
-    'SettlementDialog shows Pay via UPI button when upiId is present',
-    (tester) async {
-      bool settled = false;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SettlementDialog(
-              receiverName: 'Alice',
-              receiverUpiId: 'alice@upi',
-              amount: 500,
-              currency: 'INR',
-              onSettled: () => settled = true,
+  /// Opens the dialog and returns what it closes with.
+  Future<List<bool?>> open(
+    WidgetTester tester, {
+    String currency = 'INR',
+  }) async {
+    final results = <bool?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => results.add(
+              await showDialog<bool>(
+                context: context,
+                builder: (_) => BlocProvider<RecordSettlementBloc>.value(
+                  value: bloc,
+                  child: SettlementDialog(
+                    groupId: 'g1',
+                    currency: currency,
+                    debt: const SimplifiedDebt(
+                      fromUserId: 'u1',
+                      toUserId: 'u2',
+                      amount: 500,
+                      fromUserName: 'Me',
+                      toUserName: 'Alice',
+                      toUserUpi: 'alice@upi',
+                    ),
+                  ),
+                ),
+              ),
             ),
+            child: const Text('Open'),
           ),
         ),
-      );
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    return results;
+  }
 
-      expect(find.text('Settle with Alice'), findsOneWidget);
-      expect(find.text('500.0 INR'), findsOneWidget);
-      expect(find.text('Pay via UPI'), findsOneWidget);
-      expect(find.text('VPA: alice@upi'), findsOneWidget);
+  testWidgets('closes only once the payment is saved', (tester) async {
+    whenListen(
+      bloc,
+      Stream.value(const RecordSettlementState(FormStatus.success)),
+      initialState: const RecordSettlementState(),
+    );
+    expect(await open(tester), [true]);
+    expect(find.text('Open'), findsOneWidget);
+  });
 
-      // Test Mark as Paid
-      await tester.tap(find.text('Mark as Paid'));
-      await tester.pump();
+  testWidgets('marking as paid records it and stays open', (tester) async {
+    final results = await open(tester);
+    expect(find.text('₹500.00'), findsOneWidget);
+    await tester.tap(find.text('Mark as paid'));
+    verify(() => bloc.add(submit)).called(1);
+    expect(results, isEmpty);
+  });
 
-      expect(settled, true);
-    },
-  );
+  testWidgets('shows why a payment was not saved', (tester) async {
+    whenListen(
+      bloc,
+      const Stream<RecordSettlementState>.empty(),
+      initialState: const RecordSettlementState(
+        FormStatus.failure,
+        'Not saved',
+      ),
+    );
+    await open(tester);
+    expect(find.text('Not saved'), findsOneWidget);
+  });
 
-  testWidgets(
-    'SettlementDialog hides Pay via UPI button when upiId is missing',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SettlementDialog(
-              receiverName: 'Bob',
-              receiverUpiId: null,
-              amount: 100,
-              currency: 'USD',
-              onSettled: () {},
-            ),
-          ),
-        ),
-      );
+  testWidgets('asks before recording a UPI payment', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Pay with UPI'));
+    await tester.pumpAndSettle();
+    expect(launcher.launched, contains('pa=alice@upi'));
 
-      expect(find.text('Settle with Bob'), findsOneWidget);
-      expect(find.text('Pay via UPI'), findsNothing);
-    },
-  );
+    await tester.tap(find.text('Not yet'));
+    await tester.pumpAndSettle();
+    verifyNever(() => bloc.add(submit));
 
-  testWidgets(
-    'Tapping Pay via UPI launches URL and shows confirmation dialog',
-    (tester) async {
-      bool settled = false;
+    await tester.tap(find.text('Pay with UPI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes, record it'));
+    await tester.pumpAndSettle();
+    verify(() => bloc.add(submit)).called(1);
+  });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SettlementDialog(
-              receiverName: 'Alice',
-              receiverUpiId: 'alice@upi',
-              amount: 500,
-              currency: 'INR',
-              onSettled: () => settled = true,
-            ),
-          ),
-        ),
-      );
-
-      // Tap Pay via UPI
-      await tester.tap(find.text('Pay via UPI'));
-      await tester.pump(); // Launch URL
-      await tester.pumpAndSettle(); // Wait for dialog
-
-      // Verify URL was launched
-      expect(mockLauncher.launchedUrl, isNotNull);
-      expect(mockLauncher.launchedUrl, contains('upi://pay'));
-      expect(mockLauncher.launchedUrl, contains('pa=alice@upi'));
-
-      // Verify Confirmation Dialog
-      expect(find.text('Payment Successful?'), findsOneWidget);
-      expect(find.text('Yes, Record Settlement'), findsOneWidget);
-      expect(find.text('Not yet'), findsOneWidget);
-
-      // Tap Yes
-      await tester.tap(find.text('Yes, Record Settlement'));
-      await tester.pump();
-
-      expect(settled, true);
-    },
-  );
+  testWidgets('does not offer UPI for another currency', (tester) async {
+    await open(tester, currency: 'USD');
+    expect(find.text('Pay with UPI'), findsNothing);
+    expect(find.text('\$500.00'), findsOneWidget);
+  });
 }

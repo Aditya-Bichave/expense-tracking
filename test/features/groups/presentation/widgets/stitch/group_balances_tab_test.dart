@@ -1,3 +1,10 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_bloc.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_event.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -29,6 +36,9 @@ class MockNudgeBloc extends Mock implements NudgeBloc {}
 class MockAuthBloc extends Mock implements AuthBloc {}
 
 class MockUser extends Mock implements User {}
+
+class _Settlement extends MockBloc<SubmitSettlement, RecordSettlementState>
+    implements RecordSettlementBloc {}
 
 void main() {
   late MockGroupBalancesBloc mockGroupBalancesBloc;
@@ -131,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('You are owed'), findsOneWidget);
-    expect(find.text('150.00 INR'), findsOneWidget);
+    expect(find.text('₹150.00'), findsOneWidget);
   });
 
   testWidgets('renders loaded state with balances', (
@@ -165,10 +175,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('You owe'), findsOneWidget);
-    expect(find.text('100.00 INR'), findsOneWidget);
-    expect(find.text('You owe John 100.00'), findsOneWidget);
+    expect(find.text('₹100.00'), findsOneWidget);
+    expect(find.text('You owe John ₹100.00'), findsOneWidget);
     expect(find.text('Settle Up'), findsOneWidget);
-    expect(find.text('Jane owes you 50.00'), findsOneWidget);
+    expect(find.text('Jane owes you ₹50.00'), findsOneWidget);
     expect(find.text('Nudge'), findsOneWidget);
   });
 
@@ -235,10 +245,34 @@ void main() {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 
+    final settlement = _Settlement();
+    final states = StreamController<RecordSettlementState>();
+    addTearDown(states.close);
+    whenListen(
+      settlement,
+      states.stream,
+      initialState: const RecordSettlementState(),
+    );
+    sl.registerFactoryParam<RecordSettlementBloc, double, void>(
+      (amount, _) => settlement,
+    );
+    addTearDown(sl.reset);
+    when(() => mockGroupBalancesBloc.isClosed).thenReturn(false);
+
     await tester.tap(find.text('Settle Up'));
     await tester.pumpAndSettle();
-
-    // Settlement dialog should appear
     expect(find.text('Settle with John'), findsOneWidget);
+
+    // Only a saved payment changes the balance.
+    final settled = ApplyOptimisticSettlement(
+      fromUserId: 'user123',
+      toUserId: 'user456',
+      amount: 100,
+    );
+    verifyNever(() => mockGroupBalancesBloc.add(settled));
+    states.add(const RecordSettlementState(FormStatus.success));
+    await tester.pumpAndSettle();
+    verify(() => mockGroupBalancesBloc.add(settled)).called(1);
+    expect(find.text('Settle with John'), findsNothing);
   });
 }
