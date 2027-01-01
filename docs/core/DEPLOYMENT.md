@@ -94,10 +94,13 @@ SPA fallback in `.vercel/output/config.json`; locally, prefer `flutter run -d ch
 
 ## Android and iOS
 
-Push a tag such as `v1.2.0`, or start **Release Mobile** by hand. It builds a signed
-Android bundle, which you download from the run and upload in the Play Console, and
-checks that the iOS app compiles. A signed iOS build needs a paid Apple developer
-account and is not set up.
+Push a tag such as `v1.2.0`, or start the **Android** workflow by hand. It builds a signed
+Android bundle, which you download from the run and upload in the Play Console. The
+**iOS** workflow builds the same version unsigned. A signed iOS build needs a paid Apple
+developer account and is not set up.
+
+Pull requests that change the app also get a test APK, to download from the run and
+install. It has no back end: it is for trying the app without an account.
 
 | Name | Kind | Purpose |
 | --- | --- | --- |

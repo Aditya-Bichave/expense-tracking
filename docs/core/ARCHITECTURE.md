@@ -1,7 +1,7 @@
 # System Architecture
 
 ## Overview
-Expense Tracker is a **local-first, offline-capable** financial application built with Flutter. It prioritizes instant UI response by writing to a local database (Hive) first, then synchronizing with the backend (Supabase) in the background.
+Financial OS is a **local-first, offline-capable** financial application built with Flutter. It prioritizes instant UI response by writing to a local database (Hive) first, then synchronizing with the backend (Supabase) in the background.
 
 ## Module Structure
 The codebase follows a **Feature-First** architecture:

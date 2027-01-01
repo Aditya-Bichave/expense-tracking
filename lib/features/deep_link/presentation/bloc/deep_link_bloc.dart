@@ -85,7 +85,7 @@ class DeepLinkBloc extends Bloc<DeepLinkEvent, DeepLinkState> {
     }
 
     // 2. Check if it is a join link
-    // Support both https://spendos.app/join and spendos://join
+    // As a page of the web app, or as the host of the app's own scheme.
     if (event.uri.path.contains('/join') || event.uri.host == 'join') {
       final token = event.uri.queryParameters['token'];
       if (token != null) {

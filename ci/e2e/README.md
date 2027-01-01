@@ -1,6 +1,6 @@
 # E2E Test Suite
 
-Playwright-based E2E tests for FinancialOS. The suite runs the Flutter web app in deterministic `E2E_MODE`, seeds local Hive state on startup, and avoids live auth/session dependencies.
+Playwright-based E2E tests for Financial OS. The suite runs the Flutter web app in deterministic `E2E_MODE`, seeds local Hive state on startup, and avoids live auth/session dependencies.
 
 ## How it works
 

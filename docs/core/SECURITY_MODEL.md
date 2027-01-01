@@ -1,7 +1,7 @@
 # Security & Authentication Model
 
 ## Overview
-Expense Tracker uses a comprehensive security model protecting data at rest, in transit, and via access control.
+Financial OS uses a comprehensive security model protecting data at rest, in transit, and via access control.
 
 ## 1. Authentication
 *   **Provider**: Supabase Auth (JWT).

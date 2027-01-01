@@ -1,0 +1,28 @@
+name: Setup Android build
+description: >-
+  Java, Flutter and the Gradle caches. Android builds on CI go through this, so a
+  release starts from what the builds on main have already compiled.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - uses: ./.github/actions/setup-flutter
+
+    # The libraries and Gradle's build cache. Every commit saves its own copy and
+    # starts from the newest one, because a saved cache never changes.
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/build-cache-1
+          ~/.gradle/caches/jars-9
+          ~/.gradle/wrapper
+        key: gradle-${{ hashFiles('pubspec.lock', 'android/**/*.gradle', 'android/gradle.properties', 'android/gradle/wrapper/*') }}-${{ github.sha }}
+        restore-keys: |
+          gradle-${{ hashFiles('pubspec.lock', 'android/**/*.gradle', 'android/gradle.properties', 'android/gradle/wrapper/*') }}-
+          gradle-

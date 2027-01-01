@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/services/upi_service.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -39,7 +40,7 @@ class SettlementDialog extends StatelessWidget {
                   upiId: receiverUpiId!,
                   payeeName: receiverName,
                   amount: amount,
-                  transactionNote: 'Settlement via Spend Savvy',
+                  transactionNote: 'Settlement via ${AppConstants.appName}',
                 ).then((_) {
                   if (context.mounted) {
                     _showConfirmationDialog(context);

@@ -1,0 +1,66 @@
+name: iOS
+
+# Checks that the iPhone app compiles. Signing needs a paid Apple developer
+# account, so the build stops before it. See docs/core/DEPLOYMENT.md.
+#
+# Dart code is the same on every platform and already compiled by the Android and
+# web builds, so a pull request only comes here when something native changed.
+on:
+  pull_request:
+    paths: &ios-paths
+      - "ios/**"
+      - "pubspec.*"
+      - ".github/workflows/ios.yml"
+      - ".github/actions/setup-flutter/**"
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: *ios-paths
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: 🍎 Unsigned App
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      # Xcode's own compile cache. It goes by content, so it also works on a fresh
+      # machine, where file dates would make it rebuild everything.
+      FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: "YES"
+      FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: /Users/runner/xcode-cache
+      FLUTTER_XCODE_COMPILER_INDEX_STORE_ENABLE: "NO"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup-flutter
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/xcode-cache
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Caches/CocoaPods
+          key: ios-${{ hashFiles('pubspec.lock', 'ios/**') }}-${{ github.sha }}
+          restore-keys: |
+            ios-${{ hashFiles('pubspec.lock', 'ios/**') }}-
+            ios-
+
+      - name: Build
+        run: flutter build ios --release --no-pub --no-codesign
+
+      - name: Pack
+        run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app financial-os-ios.zip
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: financial-os-ios-unsigned
+          path: financial-os-ios.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# run_e2e.sh - Unified E2E test runner for FinancialOS
+# run_e2e.sh - Unified E2E test runner for Financial OS
 # Usage: ./run_e2e.sh [--skip-build] [--skip-deps] [--headed] [--ui] [spec-file]
 # =============================================================================
 

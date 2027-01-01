@@ -70,8 +70,8 @@ class HelpSettingsSection extends StatelessWidget {
                         SharePlus.instance.share(
                           ShareParams(
                             text:
-                                'Check out Spend Savvy! It helps me track my expenses and stay on budget.',
-                            subject: 'Spend Savvy - Expense Tracker',
+                                'Check out ${AppConstants.appName}! It shows me what is safe to spend and where I can save.',
+                            subject: AppConstants.appName,
                             sharePositionOrigin: box != null
                                 ? box.localToGlobal(Offset.zero) & box.size
                                 : null,

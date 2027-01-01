@@ -8,7 +8,8 @@ GitHub Actions. Five workflows:
 | Security Audit | `.github/workflows/security.yml` | PRs, pushes to `main`, weekly |
 | Supabase CI | `.github/workflows/supabase.yml` | PRs to `main`, pushes to `main` |
 | Deploy Web (database, functions, site) | `.github/workflows/deploy_web.yml` | after CI passes on `main` |
-| Release Mobile | `.github/workflows/release_mobile.yml` | tags `v*`, by hand |
+| Android | `.github/workflows/android.yml` | pull requests and `main` (test APK), tags `v*` and by hand (Play bundle) |
+| iOS | `.github/workflows/ios.yml` | native changes, tags `v*`, by hand (unsigned app) |
 
 ## Shared setup
 

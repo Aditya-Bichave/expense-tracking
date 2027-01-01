@@ -1,23 +1,57 @@
-name: Release Mobile
+name: Android
 
-# Builds the signed Android bundle for Play and checks that the iOS app compiles.
-# Nothing is uploaded to a store: download the bundle from the run and upload it
-# in the Play Console. See docs/core/DEPLOYMENT.md for the secrets.
+# Every change that can affect the Android app gets an APK for current phones, to
+# download from the run and install. A version tag builds the signed bundle for
+# Play. Nothing is uploaded to a store. See docs/core/DEPLOYMENT.md.
 on:
+  pull_request:
+    paths: &android-paths
+      - "android/**"
+      - "lib/**"
+      - "assets/**"
+      - "pubspec.*"
+      - ".github/workflows/android.yml"
+      - ".github/actions/setup-*/**"
+  # Fills the caches, which every pull request can read.
   push:
+    branches: [main]
     tags: ["v*"]
+    paths: *android-paths
   workflow_dispatch:
 
 concurrency:
-  group: release-mobile-${{ github.ref }}
-  cancel-in-progress: false
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  android:
-    name: 🤖 Android Bundle
+  apk:
+    name: 🤖 Test APK
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup-android
+
+      # One processor type instead of three: it covers every phone of the last
+      # years and compiles the Dart code once.
+      - name: Build
+        run: flutter build apk --release --no-pub --target-platform android-arm64
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: financial-os-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  bundle:
+    name: 🤖 Play Bundle
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: production
@@ -50,12 +84,7 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: ./.github/actions/setup-flutter
+      - uses: ./.github/actions/setup-android
 
       # Play wants a higher build number on every upload.
       - name: Build
@@ -63,7 +92,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          flutter build appbundle --release \
+          flutter build appbundle --release --no-pub \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
@@ -77,13 +106,4 @@ jobs:
           name: android-bundle
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-
-  # Signing needs a paid Apple developer account, so this stops before it.
-  ios:
-    name: 🍎 iOS Compile Check
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup-flutter
-      - run: flutter build ios --release --no-codesign
+          compression-level: 0
