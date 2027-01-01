@@ -104,6 +104,16 @@ class GlassConfig implements IThemePaletteConfig {
 
 abstract class GlassConfigs {
   static const accents = <String, GlassAccent>{
+    // The signature accent. How it was chosen: docs/core/COLOR.md. The backdrop
+    // stays cool and quiet, so that the accent is the one thing that stands out.
+    AppTheme.glassPulse: GlassAccent(
+      light: Color(0xFFBE00CA),
+      dark: Color(0xFFF473FF),
+      glowA: Color(0xFF4C7DFF),
+      glowB: Color(0xFF5B5BD6),
+      paper: Color(0xFFF4F4FA),
+      ink: Color(0xFF08090F),
+    ),
     AppTheme.glassElectric: GlassAccent(
       light: Color(0xFF2F4BFF),
       dark: Color(0xFF93A5FF),
@@ -160,8 +170,8 @@ abstract class GlassConfigs {
   };
 
   static IThemePaletteConfig getConfig(String paletteIdentifier) =>
-      _configs[paletteIdentifier] ?? _configs[AppTheme.glassElectric]!;
+      _configs[paletteIdentifier] ?? _configs[AppTheme.glassPulse]!;
 
   static GlassAccent accentOf(String? paletteIdentifier) =>
-      accents[paletteIdentifier] ?? accents[AppTheme.glassElectric]!;
+      accents[paletteIdentifier] ?? accents[AppTheme.glassPulse]!;
 }

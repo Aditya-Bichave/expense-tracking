@@ -84,19 +84,31 @@ class _AddButton extends StatelessWidget {
       scale: 0.88,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: IconButton(
-          key: const ValueKey('glass_nav_add'),
-          tooltip: tooltip,
-          onPressed: () {
-            glassTick();
-            onPressed();
-          },
-          style: IconButton.styleFrom(
-            fixedSize: const Size.square(56),
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: scheme.primary.withValues(alpha: 0.45),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          icon: const Icon(Icons.add_rounded, size: 30),
+          child: IconButton(
+            key: const ValueKey('glass_nav_add'),
+            tooltip: tooltip,
+            onPressed: () {
+              glassTick();
+              onPressed();
+            },
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(56),
+              backgroundColor: scheme.primary,
+              foregroundColor: scheme.onPrimary,
+            ),
+            icon: const Icon(Icons.add_rounded, size: 30),
+          ),
         ),
       ),
     );

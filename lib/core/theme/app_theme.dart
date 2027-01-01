@@ -52,6 +52,7 @@ class AppTheme {
 
   static const String stitchPalette1 = 'stitch_neon_green';
 
+  static const String glassPulse = 'glass_pulse';
   static const String glassElectric = 'glass_electric';
   static const String glassHyperlime = 'glass_hyperlime';
   static const String glassCoral = 'glass_coral';
@@ -74,6 +75,7 @@ class AppTheme {
     aetherPalette3: 'Mystic',
     aetherPalette4: 'Calm Sky',
     stitchPalette1: 'Stitch Neon',
+    glassPulse: 'Pulse',
     glassElectric: 'Electric',
     glassHyperlime: 'Hyperlime',
     glassCoral: 'Coral Pop',
@@ -148,7 +150,7 @@ class AppTheme {
           validPaletteId = stitchPalette1;
           break;
         case UIMode.glass:
-          validPaletteId = glassElectric;
+          validPaletteId = glassPulse;
           break;
       }
     }
