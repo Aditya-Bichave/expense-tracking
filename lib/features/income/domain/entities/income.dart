@@ -27,8 +27,7 @@ class Income extends Equatable {
     this.category, // Make category nullable
     required this.accountId,
     this.notes,
-    this.status =
-        CategorizationStatus.uncategorized,
+    this.status = CategorizationStatus.uncategorized,
     this.confidenceScore,
     this.merchantId,
     this.isRecurring = false,

@@ -46,8 +46,9 @@ to skip at the **job** level using a changed-files check that is not capped at
 - `ci/policy/check_lockfile.sh` — `pubspec.yaml` never changes without `pubspec.lock`
 - `dependency-review-action`, failing on high severity
 
-**`unit-tests`** — sharded 4 ways (`--total-shards` / `--shard-index`), each shard
-writing its own `coverage/lcov-N.info`. `fail-fast: false`, so one broken shard
+**`unit-tests`** — sharded 4 ways by file (`ci/scripts/list_shard_tests.sh`), each shard
+writing its own `coverage/lcov-N.info`. Flutter's `--total-shards` splits the tests
+inside each file instead, which makes every shard compile the whole suite. `fail-fast: false`, so one broken shard
 does not hide the state of the others.
 
 **`coverage`** — merges the shard files and enforces the gates:

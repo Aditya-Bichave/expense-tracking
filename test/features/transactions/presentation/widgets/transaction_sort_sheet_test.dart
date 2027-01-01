@@ -81,7 +81,7 @@ void main() {
       },
     );
 
-    testWidgets('tapping the current sort option does not call onApplySort', (
+    testWidgets('tapping the current sort option reverses the direction', (
       tester,
     ) async {
       when(() => mockOnApplySort.call(any(), any())).thenAnswer((_) {});
@@ -94,7 +94,12 @@ void main() {
       await tester.tap(find.widgetWithText(ListTile, 'Date'));
       await tester.pumpAndSettle();
 
-      verifyNever(() => mockOnApplySort.call(any(), any()));
+      verify(
+        () => mockOnApplySort.call(
+          TransactionSortBy.date,
+          SortDirection.ascending,
+        ),
+      ).called(1);
     });
   });
 }

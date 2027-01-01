@@ -134,4 +134,3 @@ class FetchTransactionById extends TransactionListEvent {
 class ClearSelectedTransaction extends TransactionListEvent {
   const ClearSelectedTransaction();
 }
-

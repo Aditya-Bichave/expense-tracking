@@ -35,4 +35,3 @@ class _DataChanged extends SummaryEvent {
 class ResetState extends SummaryEvent {
   const ResetState();
 }
-

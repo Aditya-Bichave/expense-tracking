@@ -27,4 +27,3 @@ class DeleteBudget extends BudgetListEvent {
 class ResetState extends BudgetListEvent {
   const ResetState();
 }
-
