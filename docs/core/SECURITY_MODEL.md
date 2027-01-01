@@ -18,7 +18,7 @@ Expense Tracker uses a comprehensive security model protecting data at rest, in 
 
 ## 2. Authorization (RLS)
 Supabase Row Level Security (RLS) policies enforce access control at the database level.
-The policies live in `supabase/migrations`; `20270101000000_security_hardening.sql` holds the current version. The files in `supabase/rls` are superseded and must not be run.
+The policies live in `supabase/migrations`; `20270101000001_security_hardening.sql` holds the current version. The files in `supabase/rls` are superseded and must not be run.
 
 | Table | Read | Write |
 | :--- | :--- | :--- |

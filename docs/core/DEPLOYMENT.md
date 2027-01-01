@@ -52,23 +52,16 @@ edge functions and only then publishes the site. A migration that fails is rolle
 back and the old site stays up. The `production` environment asks a reviewer to
 approve every run.
 
-### One-time set-up
+To see what a deploy would run without changing anything, start **Deploy Web** from
+the Actions tab with the task `check-database`.
 
-Migrations used to be applied by hand, so the database has no record of them.
+Change the database only through files in `supabase/migrations`. Changes made in the
+Supabase dashboard are not recorded there, so a new database would lack them, and
+`supabase db push` refuses to run when the database lists a migration that the
+repository does not have.
 
-1. Create a token at <https://supabase.com/dashboard/account/tokens> and save it
-   as the repository secret `SUPABASE_ACCESS_TOKEN`. Add the variable
-   `ALLOWED_ORIGINS`.
-2. Run **Deploy Web** from the Actions tab with the task `check-database`. It
-   changes nothing and lists which migrations the database already has. It looks
-   for one object per migration, so read the list and check that it makes sense.
-3. If it does, run the task `adopt-migration-history`. This only records those
-   migrations as applied.
-4. Run the task `deploy`. From then on it is automatic.
-
-Until step 3 is done a deploy stops at the database step instead of running old
-migrations again. Take a backup before the first deploy: a migration that
-succeeds is not undone by re-deploying an older commit.
+Take a backup before a deploy with migrations: a migration that succeeds is not
+undone by re-deploying an older commit.
 
 ## Git-integration deploys are disabled deliberately
 

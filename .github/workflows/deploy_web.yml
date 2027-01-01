@@ -28,8 +28,8 @@ on:
     workflows: ["Flutter CI (Strict)"]
     types: [completed]
     branches: [main]
-  # Manual re-deploy, for rolling forward without a new commit, and the one-time
-  # database set-up described in docs/core/DEPLOYMENT.md.
+  # Manual re-deploy, for rolling forward without a new commit.
+  # check-database lists the migrations a deploy would run and changes nothing.
   workflow_dispatch:
     inputs:
       task:
@@ -39,7 +39,6 @@ on:
         options:
           - deploy
           - check-database
-          - adopt-migration-history
 
 concurrency:
   group: deploy-web
@@ -99,13 +98,7 @@ jobs:
         if: env.TASK == 'check-database'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: bash ci/scripts/supabase_database.sh check
-
-      - name: Record migrations that were applied by hand
-        if: env.TASK == 'adopt-migration-history'
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: bash ci/scripts/supabase_database.sh adopt
+        run: supabase db push --dry-run --skip-vault --yes --remote="$SUPABASE_TARGET"
 
       - uses: ./.github/actions/setup-flutter
         if: env.TASK == 'deploy'
@@ -149,12 +142,13 @@ jobs:
         if: env.TASK == 'deploy'
         run: npm install --global vercel@48.2.0
 
-      # After the build, so a broken build changes nothing in production.
+      # After the build, so a broken build changes nothing in production. Each
+      # migration runs in a transaction, so one that fails is rolled back.
       - name: Update the database
         if: env.TASK == 'deploy' && env.HAS_SUPABASE_TOKEN == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: bash ci/scripts/supabase_database.sh apply
+        run: supabase db push --skip-vault --yes --remote="$SUPABASE_TARGET"
 
       # Without ALLOWED_ORIGINS the functions would refuse every browser.
       - name: Deploy edge functions
