@@ -223,7 +223,7 @@ class ExpenseModel extends HiveObject {
       'p_currency': currency,
       'p_description': title,
       'p_category_id': categoryId,
-      'p_expense_date': date.toIso8601String(),
+      'p_expense_date': date.toUtc().toIso8601String(),
       'p_notes': notes,
       'p_receipt_url': receiptUrl, // Pass receipt URL
       'p_client_generated_id': clientGeneratedId, // Pass idempotency key

@@ -53,7 +53,8 @@ class AddEditCategoryScreen extends StatelessWidget {
         // Ensure CategoryManagementBloc is provided up the tree or provide here
         child: CategoryForm(
           initialCategory: initialCategory,
-          initialType: forcedInitialType ?? initialCategory?.type,
+          initialType:
+              forcedInitialType ?? initialType ?? initialCategory?.type,
           onSubmit: (name, iconName, colorHex, type, parentId, categoryObject) {
             log.info(
               "[AddEditCategoryScreen] Form submitted. Name: $name, Type: ${type.name}",
@@ -65,6 +66,7 @@ class AddEditCategoryScreen extends StatelessWidget {
             } else {
               bloc.add(
                 AddCategory(
+                  id: categoryObject.id,
                   name: name,
                   iconName: iconName,
                   colorHex: colorHex,

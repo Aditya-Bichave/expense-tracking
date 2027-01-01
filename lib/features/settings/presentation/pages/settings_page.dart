@@ -1,4 +1,6 @@
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
@@ -151,6 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                   children: [
                     const AccountSettingsSection(),
+                    const CloudBackupSection(),
                     AppearanceSettingsSection(
                       state: settingsState,
                       isLoading: isOverallLoading,
@@ -235,21 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: 'Logout',
                         icon: const Icon(Icons.logout),
                         variant: UiVariant.destructive,
-                        onPressed: () => AppDialog.show<void>(
-                          context: context,
-                          title: 'Log out?',
-                          content:
-                              'This erases your transactions, budgets and '
-                              'goals from this device. Back up your data '
-                              'first if you want to keep them.',
-                          confirmLabel: 'Log out and erase',
-                          cancelLabel: 'Cancel',
-                          isDestructive: true,
-                          onConfirm: () {
-                            Navigator.of(context, rootNavigator: true).pop();
-                            context.read<AuthBloc>().add(AuthLogoutRequested());
-                          },
-                        ),
+                        onPressed: () => _logOut(context),
                       ),
                     ),
                     AppGap.xl(context),
@@ -286,6 +275,47 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
+  }
+
+  /// Logging out erases the device, so what is there is saved first.
+  Future<void> _logOut(BuildContext context) async {
+    final backup = context.read<CloudBackupCubit>();
+    final auth = context.read<AuthBloc>();
+    final settings = context.read<SettingsBloc>();
+    Future<bool?> ask(String title, String content, String confirm) =>
+        AppDialog.show<bool>(
+          context: context,
+          title: title,
+          content: content,
+          confirmLabel: confirm,
+          cancelLabel: 'Cancel',
+          isDestructive: true,
+          onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
+        );
+
+    final isOn = backup.state.isOn;
+    final confirmed = await ask(
+      'Log out?',
+      isOn
+          ? 'This device is erased. Your data is backed up first and comes '
+                'back when you sign in again.'
+          : 'This erases your transactions, budgets and goals from this '
+                'device. Turn on cloud backup first if you want to keep them.',
+      isOn ? 'Back up and log out' : 'Log out and erase',
+    );
+    if (confirmed != true) return;
+    if (isOn && !await backup.backUp()) {
+      if (!context.mounted) return;
+      final anyway = await ask(
+        'Not backed up',
+        'The latest changes could not be saved. Logging out now loses them.',
+        'Log out anyway',
+      );
+      if (anyway != true) return;
+    }
+    // Otherwise someone who began as a guest would stay one.
+    settings.add(const ResetSkipSetupFlag());
+    auth.add(AuthLogoutRequested());
   }
 
   Future<String?> _promptForPassword(BuildContext context, String title) async {

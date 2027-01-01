@@ -79,7 +79,7 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
 
   @override
   void dispose() {
-    // If the Bloc was created here, dispose it. But it's from sl, so no dispose needed.
+    _bloc.close(); // a factory made it for this page only
     super.dispose();
   }
 
@@ -149,9 +149,7 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
           log.info(
             "[AddEditTxnPage] User chose/cancelled to select an existing category.",
           );
-          _bloc.emit(
-            _bloc.state.copyWith(status: AddEditStatus.ready),
-          ); // Go back to ready
+          _bloc.add(const ClearMessages()); // Go back to ready
           if (create == false) {
             if (!context.mounted) return;
             ScaffoldMessenger.of(context)
@@ -198,7 +196,7 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
       log.info(
         "[AddEditTxnPage] Add Category screen popped without returning a category. Returning to form (ready state).",
       );
-      _bloc.emit(_bloc.state.copyWith(status: AddEditStatus.ready));
+      _bloc.add(const ClearMessages());
     }
   }
 
@@ -309,33 +307,10 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
               return Stack(
                 children: [
                   TransactionForm(
-                    key: ValueKey(
-                      state.transactionType.toString() +
-                          (state.transactionId ?? 'new'),
-                    ),
+                    // Not the type: switching it must not clear the form.
+                    key: _formKey,
                     initialTransaction: state.isEditing
-                        ? (state.transactionType == TransactionType.expense
-                              ? TransactionEntity.fromExpense(
-                                  Expense(
-                                    id: state.transactionId!,
-                                    title: state.tempTitle ?? '',
-                                    amount: state.tempAmount ?? 0,
-                                    date: state.tempDate ?? DateTime.now(),
-                                    category: state.category,
-                                    accountId: state.tempAccountId ?? '',
-                                  ),
-                                )
-                              : TransactionEntity.fromIncome(
-                                  Income(
-                                    id: state.transactionId!,
-                                    title: state.tempTitle ?? '',
-                                    amount: state.tempAmount ?? 0,
-                                    date: state.tempDate ?? DateTime.now(),
-                                    category: state.category,
-                                    accountId: state.tempAccountId ?? '',
-                                    notes: state.tempNotes,
-                                  ),
-                                ))
+                        ? _initialTransactionEntity
                         : null,
                     initialType: state.transactionType,
                     initialCategory: state.effectiveCategory,

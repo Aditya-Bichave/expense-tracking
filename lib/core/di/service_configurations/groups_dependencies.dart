@@ -19,6 +19,7 @@ import 'package:expense_tracker/features/groups/presentation/bloc/groups_bloc.da
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/nudge_bloc.dart';
 import 'package:expense_tracker/features/group_expenses/data/datasources/group_expenses_local_data_source.dart';
+import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/services/image_compression_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_bloc.dart';
@@ -64,7 +65,7 @@ class GroupsDependencies {
         createGroup: sl(),
         updateGroup: sl(),
         uuid: sl(),
-        supabaseClient: SupabaseClientProvider.client,
+        supabaseClient: sl(),
       ),
     );
 
@@ -74,7 +75,7 @@ class GroupsDependencies {
         () => GroupBalancesBloc(
           supabase: sl(),
           authSessionService: sl(),
-          dataChangeStream: sl(instanceName: 'dataChangeController'),
+          dataChangeStream: sl<Stream<DataChangedEvent>>(),
         ),
       );
     }
@@ -89,11 +90,10 @@ class GroupsDependencies {
 
     if (!sl.isRegistered<RecordSettlementBloc>()) {
       sl.registerFactoryParam<RecordSettlementBloc, double, void>(
-        (initialAmount, _) => RecordSettlementBloc(
+        (amount, _) => RecordSettlementBloc(
           supabase: sl<SupabaseClient>(),
           authSessionService: sl(),
-          imageCompressionService: sl(),
-          initialAmount: initialAmount,
+          amount: amount,
         ),
       );
     }

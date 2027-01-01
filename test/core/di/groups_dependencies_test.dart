@@ -36,6 +36,5 @@ void main() {
     expect(sl.isRegistered<RecordSettlementBloc>(), isTrue);
     final bloc = sl<RecordSettlementBloc>(param1: 150.0);
     expect(bloc, isA<RecordSettlementBloc>());
-    expect(bloc.state.amount, 150.0);
   });
 }

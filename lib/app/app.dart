@@ -13,6 +13,8 @@ import 'package:expense_tracker/features/groups/presentation/bloc/groups_bloc.da
 import 'package:expense_tracker/features/savings/presentation/bloc/savings_cubit.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_lifecycle.dart';
 import 'package:expense_tracker/features/subscription/presentation/subscription_cubit.dart';
 import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +32,10 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(providers: _providers(), child: const RootApp());
+    return MultiBlocProvider(
+      providers: _providers(),
+      child: const CloudBackupLifecycle(child: RootApp()),
+    );
   }
 
   List<BlocProvider> _providers() => [
@@ -48,6 +53,8 @@ class App extends StatelessWidget {
     ),
     BlocProvider<CategoryManagementBloc>(
       create: (_) => sl<CategoryManagementBloc>()..add(const LoadCategories()),
+      // Built on first use, the first category picker would open empty.
+      lazy: false,
     ),
     BlocProvider<BudgetListBloc>(
       create: (_) => sl<BudgetListBloc>()..add(const LoadBudgets()),
@@ -62,6 +69,10 @@ class App extends StatelessWidget {
     BlocProvider<SavingsCubit>(create: (_) => sl<SavingsCubit>()..load()),
     BlocProvider<SubscriptionCubit>(
       create: (_) => sl<SubscriptionCubit>()..refresh(),
+    ),
+    BlocProvider<CloudBackupCubit>(
+      create: (_) => sl<CloudBackupCubit>()..load(),
+      lazy: false,
     ),
     BlocProvider<SessionCubit>(create: (_) => sl<SessionCubit>(), lazy: false),
     BlocProvider<AuthBloc>(

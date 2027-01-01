@@ -80,7 +80,8 @@ void main() {
                 ).captured.single
                 as AssetAccount;
         expect(captured.currentBalance, existingAccount.currentBalance);
-        expect(captured.initialBalance, 500);
+        // 500 typed for a balance of 200: the opening balance rises by 300.
+        expect(captured.initialBalance, 400);
       },
     );
   });

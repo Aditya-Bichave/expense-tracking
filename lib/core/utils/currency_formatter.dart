@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 class CurrencyFormatter {
   static final Map<String, Map<String, NumberFormat>> _cache = {};
+  static final _isoCode = RegExp(r'^[A-Z]{3}$');
 
   /// Formats a double amount into a currency string.
   ///
@@ -18,7 +19,9 @@ class CurrencyFormatter {
     final symbolToUse = (currencySymbol == null || currencySymbol.isEmpty)
         ? '\$'
         : currencySymbol;
-    locale ??= symbolToUse == '₹' ? 'en_IN' : 'en_US';
+    // Groups store a code such as INR, where settings store the symbol.
+    final code = _isoCode.hasMatch(symbolToUse) ? symbolToUse : null;
+    locale ??= symbolToUse == '₹' || code == 'INR' ? 'en_IN' : 'en_US';
     final decimalDigits = symbolToUse == '¥' ? 0 : 2; // the yen has no cents
 
     try {
@@ -30,11 +33,13 @@ class CurrencyFormatter {
 
       var currencyFormat = localeCache[symbolToUse];
       if (currencyFormat == null) {
-        currencyFormat = NumberFormat.currency(
-          locale: locale,
-          symbol: symbolToUse, // Use the selected or default symbol
-          decimalDigits: decimalDigits,
-        );
+        currencyFormat = code != null
+            ? NumberFormat.simpleCurrency(locale: locale, name: code)
+            : NumberFormat.currency(
+                locale: locale,
+                symbol: symbolToUse,
+                decimalDigits: decimalDigits,
+              );
         localeCache[symbolToUse] = currencyFormat;
       }
 

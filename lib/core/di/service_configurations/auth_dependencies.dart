@@ -19,6 +19,7 @@ class AuthDependencies {
   static void register() {
     sl.registerLazySingleton<NotificationService>(
       () => NotificationService(
+        supabase: sl(),
         prefs: sl(),
         onOpenGroup: (groupId) =>
             AppRouter.router.go('${RouteNames.groups}/$groupId'),

@@ -2,7 +2,16 @@ import 'package:intl/intl.dart';
 
 /// Parses a currency [value] string according to the given [locale].
 /// Returns [double.nan] if parsing fails.
+///
+/// Many keyboards only have a comma for decimals. One or two digits after the
+/// last separator are decimals in every locale, as groups have three.
 double parseCurrency(String value, String locale) {
+  final parts = RegExp(r'^(\D*?)((?:\d[\d.,\s\u00A0]*)?)[.,](\d{1,2})\D*$');
+  if (parts.firstMatch(value.trim()) case final match?) {
+    final whole = match[2]!.replaceAll(RegExp(r'\D'), '');
+    final sign = match[1]!.contains('-') ? '-' : '';
+    return double.parse('${sign}0$whole.${match[3]}');
+  }
   final normalized = _normalizeLocale(locale);
   try {
     final formatter = NumberFormat.currency(locale: normalized);

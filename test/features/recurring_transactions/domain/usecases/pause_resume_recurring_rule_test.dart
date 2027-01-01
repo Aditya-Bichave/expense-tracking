@@ -89,4 +89,36 @@ void main() {
     final updatedRule = tPausedRule.copyWith(status: RuleStatus.active);
     verify(() => mockUpdateRecurringRule(updatedRule)).called(1);
   });
+
+  test('resuming skips what fell into the break', () async {
+    final now = DateTime.now();
+    final paused = tRecurringRule.copyWith(
+      status: RuleStatus.paused,
+      frequency: Frequency.daily,
+      nextOccurrenceDate: DateTime(now.year, now.month, now.day - 40, 9),
+    );
+    when(
+      () => mockRepository.getRecurringRuleById(any()),
+    ).thenAnswer((_) async => Right(paused));
+    when(
+      () => mockUpdateRecurringRule(any()),
+    ).thenAnswer((_) async => const Right(null));
+
+    await useCase(paused.id);
+
+    final saved =
+        verify(() => mockUpdateRecurringRule(captureAny())).captured.single
+            as RecurringRule;
+    expect(saved.status, RuleStatus.active);
+    expect(saved.nextOccurrenceDate, DateTime(now.year, now.month, now.day, 9));
+  });
+
+  test('a rule that has ended stays ended', () async {
+    when(() => mockRepository.getRecurringRuleById(any())).thenAnswer(
+      (_) async => Right(tRecurringRule.copyWith(status: RuleStatus.completed)),
+    );
+
+    expect((await useCase('1')).isLeft(), true);
+    verifyNever(() => mockUpdateRecurringRule(any()));
+  });
 }

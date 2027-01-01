@@ -38,6 +38,7 @@ class _NumpadScreenState extends State<NumpadScreen> {
         _amountStr = input;
       } else {
         if (input == '.' && _amountStr.contains('.')) return;
+        if (_amountStr.length >= 12) return;
         // Limit decimals to 2
         if (_amountStr.contains('.')) {
           final parts = _amountStr.split('.');
@@ -131,12 +132,17 @@ class _NumpadScreenState extends State<NumpadScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: _handleBackspace,
+          onLongPress: () {
+            setState(() => _amountStr = '0');
+            _updateBloc();
+          },
           borderRadius: BridgeBorderRadius.circular(50),
           child: Center(
             child: Icon(
               Icons.backspace_outlined,
               color: kit.colors.textPrimary,
               size: 28,
+              semanticLabel: 'Delete the last digit',
             ),
           ),
         ),

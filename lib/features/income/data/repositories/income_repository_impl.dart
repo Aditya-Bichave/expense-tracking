@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
@@ -342,7 +343,9 @@ class IncomeRepositoryImpl implements IncomeRepository {
       for (final model in modelsToUpdate) {
         final updatedModel = model.withCategory(
           newCategoryId,
-          CategorizationStatus.categorized,
+          newCategoryId == Category.uncategorized.id
+              ? CategorizationStatus.uncategorized
+              : CategorizationStatus.categorized,
         );
         updateFutures.add(localDataSource.updateIncome(updatedModel));
         updateCount++;

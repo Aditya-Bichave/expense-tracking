@@ -249,7 +249,9 @@ void main() {
               as UpdateAssetAccountParams;
       expect(params.account.id, 'a1');
       expect(params.account.name, 'Renamed Bank');
-      expect(params.account.initialBalance, 999);
+      // The form holds today's balance (1,200): 999 is 201 less, so the opening
+      // balance of 1,000 drops by 201 and the transactions stay as they are.
+      expect(params.account.initialBalance, 799);
       verifyNever(() => addAccount(any()));
     });
 

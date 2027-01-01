@@ -1,3 +1,5 @@
+import 'package:expense_tracker/features/analysis/presentation/analysis_cubit.dart';
+import 'package:expense_tracker/features/analysis/presentation/analysis_page.dart';
 import 'dart:async';
 
 import 'package:expense_tracker/core/auth/session_cubit.dart';
@@ -184,6 +186,14 @@ class AppRouter {
         name: RouteNames.addExpenseWizard,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AddExpenseWizardPage(),
+      ),
+      GoRoute(
+        path: RouteNames.analysis,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<AnalysisCubit>()..load(),
+          child: const AnalysisPage(),
+        ),
       ),
       GoRoute(
         path: RouteNames.savingsLab,

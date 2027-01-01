@@ -74,25 +74,9 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     super.dispose();
   }
 
-  // In _GoalDetailPageState
+  /// The list reloads after every change to a goal or its contributions.
   void _handleBlocStateChange(GoalListState state) {
-    if (mounted && _isLoadingGoal) {
-      // Find the updated goal directly from the new state
-      final updatedGoal = state.goals.firstWhereOrNull(
-        (g) => g.id == widget.goalId,
-      );
-      if (updatedGoal != null && updatedGoal != _currentGoal) {
-        log.fine(
-          "[GoalDetail] Bloc update detected, updating UI from new state.",
-        );
-        // Update the local state with the new data from the BLoC
-        // This avoids another round trip to the database.
-        setState(() {
-          _currentGoal = updatedGoal;
-        });
-        // You would still need to reload contributions separately if they changed.
-      }
-    }
+    if (mounted && state.status == GoalListStatus.success) _loadData();
   }
 
   Future<void> _loadData() async {
@@ -252,19 +236,42 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       confirmColor: Theme.of(context).colorScheme.error,
     );
     if (confirmed == true && context.mounted) {
-      // Use sl directly if context is problematic across async gaps
-      final logContribBloc = sl<LogContributionBloc>();
-      // Initialize the bloc with the contribution to be deleted
-      logContribBloc.add(
-        InitializeContribution(
-          goalId: contribution.goalId,
-          initialContribution: contribution,
-        ),
+      final bloc = sl<LogContributionBloc>();
+      final outcome = bloc.stream.firstWhere(
+        (state) =>
+            state.status == LogContributionStatus.success ||
+            state.status == LogContributionStatus.error,
       );
-      logContribBloc.add(const DeleteContribution());
-      return true; // Indicate dialog should close
+      bloc
+        ..add(
+          InitializeContribution(
+            goalId: contribution.goalId,
+            initialContribution: contribution,
+          ),
+        )
+        ..add(const DeleteContribution());
+      final result = await outcome;
+      await bloc.close();
+      if (!context.mounted) return false;
+      if (result.status == LogContributionStatus.success) {
+        setState(() {
+          _contributions = [
+            for (final c in _contributions)
+              if (c.id != contribution.id) c,
+          ];
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.errorMessage ?? 'The contribution could not be deleted.',
+            ),
+          ),
+        );
+      }
     }
-    return false; // Indicate dialog should not close
+    // The list above already leaves the deleted one out.
+    return false;
   }
 
   Widget _buildProgressIndicatorWidget(

@@ -309,6 +309,8 @@ class _Comparison extends StatelessWidget {
     ('Spending, income, budgets and goals', true),
     ('Groups and splitting', true),
     ('Safe to spend and no-spend challenge', true),
+    ('8 basic analyses', true),
+    ('12 deep analyses', false),
     ('Hidden subscription finder', false),
     ('Month-end forecast', false),
     ('What-if savings planner', false),

@@ -14,6 +14,9 @@ class LoadCategories extends CategoryManagementEvent {
 }
 
 class AddCategory extends CategoryManagementEvent {
+  /// Set if something already refers to the new category, such as the
+  /// transaction it was made for.
+  final String? id;
   final String name;
   final String iconName;
   final String colorHex;
@@ -21,6 +24,7 @@ class AddCategory extends CategoryManagementEvent {
   final String? parentId;
 
   const AddCategory({
+    this.id,
     required this.name,
     required this.iconName,
     required this.colorHex,
@@ -28,7 +32,7 @@ class AddCategory extends CategoryManagementEvent {
     this.parentId,
   });
   @override
-  List<Object?> get props => [name, iconName, colorHex, type, parentId];
+  List<Object?> get props => [id, name, iconName, colorHex, type, parentId];
 }
 
 class UpdateCategory extends CategoryManagementEvent {

@@ -1,4 +1,5 @@
 // For List comparison
+import 'package:flutter/material.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/budgets/data/datasources/budget_local_data_source.dart';
@@ -281,7 +282,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
         }
 
         final periodsOverlap =
-            newStart.isBefore(existingEnd) && existingStart.isBefore(newEnd);
+            !DateUtils.dateOnly(newStart).isAfter(existingEnd) &&
+            !DateUtils.dateOnly(existingStart).isAfter(newEnd);
         if (periodsOverlap) {
           log.fine(
             "Overlap found: One-time budgets '${newBudget.name}' ($newStart - $newEnd) and '${existing.name}' ($existingStart - $existingEnd) share categories: $intersection",

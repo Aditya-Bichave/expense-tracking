@@ -40,7 +40,7 @@ class AccountDependencies {
     sl.registerLazySingleton(() => AddAssetAccountUseCase(sl()));
     sl.registerLazySingleton(() => GetAssetAccountsUseCase(sl()));
     sl.registerLazySingleton(() => UpdateAssetAccountUseCase(sl()));
-    sl.registerLazySingleton(() => DeleteAssetAccountUseCase(sl()));
+    sl.registerLazySingleton(() => DeleteAssetAccountUseCase(sl(), sl()));
     // Blocs
     sl.registerFactoryParam<AddEditAccountBloc, AssetAccount?, void>(
       (initialAccount, _) => AddEditAccountBloc(

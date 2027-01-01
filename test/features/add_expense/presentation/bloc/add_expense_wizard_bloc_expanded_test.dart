@@ -1,3 +1,7 @@
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
@@ -16,6 +20,7 @@ import 'package:expense_tracker/features/groups/domain/entities/group_type.dart'
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/profile/data/models/profile_model.dart';
+import 'package:expense_tracker/features/add_expense/domain/models/payer_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:mocktail/mocktail.dart';
@@ -46,7 +51,22 @@ class MockXFile extends Mock implements XFile {}
 
 class FakeAddExpenseWizardState extends Fake implements AddExpenseWizardState {}
 
+class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
+
+class MockAssetAccountRepository extends Mock
+    implements AssetAccountRepository {}
+
 void main() {
+  final addPersonal = MockAddExpenseUseCase();
+  final accounts = MockAssetAccountRepository();
+  final tPersonal = Expense(
+    id: 'e',
+    title: 'Coffee',
+    amount: 50,
+    date: DateTime(2026),
+    accountId: 'cash',
+  );
+
   late AddExpenseWizardBloc bloc;
   late MockAddExpenseRepository repository;
   late MockGroupsRepository groupsRepository;
@@ -105,6 +125,18 @@ void main() {
   });
 
   setUp(() {
+    registerFallbackValue(AddExpenseParams(tPersonal));
+    when(() => addPersonal(any())).thenAnswer((_) async => Right(tPersonal));
+    when(() => accounts.getAssetAccounts()).thenAnswer(
+      (_) async => const Right([
+        AssetAccount(
+          id: 'cash',
+          name: 'Cash',
+          type: AssetType.cash,
+          currentBalance: 0,
+        ),
+      ]),
+    );
     repository = MockAddExpenseRepository();
     groupsRepository = MockGroupsRepository();
     splitEngine = MockSplitPreviewEngine();
@@ -137,6 +169,8 @@ void main() {
       imageCompressionService: imageCompressionService,
       supabase: supabase,
       profileBox: profileBox,
+      addExpense: addPersonal,
+      accountRepository: accounts,
       uuid: uuid,
     );
   });
@@ -181,8 +215,12 @@ void main() {
     );
 
     blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
-      'DateChanged updates expenseDate',
+      'DateChanged updates the day and keeps the time',
       build: () => bloc,
+      seed: () => AddExpenseWizardState(
+        expenseDate: DateTime(2023, 10, 12, 18, 30),
+        transactionId: 't',
+      ),
       act: (bloc) {
         final date = DateTime(2023, 10, 10);
         bloc.add(DateChanged(date));
@@ -191,7 +229,7 @@ void main() {
         isA<AddExpenseWizardState>().having(
           (s) => s.expenseDate,
           'expenseDate',
-          DateTime(2023, 10, 10),
+          DateTime(2023, 10, 10, 18, 30),
         ),
       ],
     );
@@ -273,11 +311,14 @@ void main() {
     blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
       'SubmitExpense fails with repository error',
       build: () {
-        when(
-          () => repository.createExpense(any()),
-        ).thenThrow(Exception('Failed to create'));
+        when(() => addPersonal(any())).thenThrow(Exception('Failed to create'));
         return bloc;
       },
+      seed: () => AddExpenseWizardState(
+        expenseDate: DateTime(2026),
+        transactionId: 't',
+        accountId: 'cash',
+      ),
       act: (bloc) => bloc
         ..add(const AmountChanged(50.0))
         ..add(const SubmitExpense()),
@@ -293,7 +334,7 @@ void main() {
             .having(
               (s) => s.errorMessage,
               'errorMessage',
-              contains('Exception: Failed to create'),
+              'Could not save the expense. Try again.',
             ),
       ],
     );
@@ -308,7 +349,77 @@ void main() {
         isA<AddExpenseWizardState>()
             .having((s) => s.status, 'status reset', FormStatus.initial)
             .having((s) => s.transactionId, 'new tx id', 'test-uuid'),
+        isA<AddExpenseWizardState>().having(
+          (s) => s.accountId,
+          'first account',
+          'cash',
+        ),
       ],
+    );
+
+    blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
+      'a changed amount also changes what another payer paid',
+      build: () => bloc,
+      seed: () => AddExpenseWizardState(
+        expenseDate: DateTime(2026),
+        transactionId: 't',
+        groupId: 'group-1',
+        groupMembers: testMembers,
+        amountTotal: 40,
+        payers: const [PayerModel(userId: 'user-2', amountPaid: 40)],
+      ),
+      act: (bloc) => bloc.add(const AmountChanged(90)),
+      verify: (bloc) {
+        expect(bloc.state.payers, const [
+          PayerModel(userId: 'user-2', amountPaid: 90),
+        ]);
+        expect(bloc.state.splits.map((s) => s.computedAmount), [45, 45]);
+      },
+    );
+
+    blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
+      'a receipt that cannot be uploaded now is kept for the sync',
+      build: () {
+        final image = MockXFile();
+        when(() => image.path).thenReturn('/small.jpg');
+        when(
+          () => imageCompressionService.compressImage(any()),
+        ).thenAnswer((_) async => image);
+        when(
+          () => storageFileApi.upload(
+            any(),
+            any(),
+            fileOptions: any(named: 'fileOptions'),
+          ),
+        ).thenThrow(Exception('offline'));
+        return bloc;
+      },
+      act: (bloc) => bloc.add(const ReceiptSelected('/receipt.jpg')),
+      verify: (bloc) {
+        expect(bloc.state.receiptLocalPath, '/receipt.jpg');
+        expect(bloc.state.receiptCloudUrl, isNull);
+        expect(bloc.state.isUploadingReceipt, isFalse);
+      },
+    );
+
+    blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
+      'changing back to personal clears the group and its receipt',
+      build: () => bloc,
+      seed: () => AddExpenseWizardState(
+        expenseDate: DateTime(2026),
+        transactionId: 't',
+        groupId: 'group-1',
+        selectedGroup: testGroup,
+        receiptLocalPath: '/receipt.jpg',
+        receiptCloudUrl: 'group-1/t.jpg',
+      ),
+      act: (bloc) => bloc.add(const GroupSelected(null)),
+      verify: (bloc) {
+        expect(bloc.state.groupId, isNull);
+        expect(bloc.state.selectedGroup, isNull);
+        expect(bloc.state.receiptLocalPath, isNull);
+        expect(bloc.state.receiptCloudUrl, isNull);
+      },
     );
   });
 }

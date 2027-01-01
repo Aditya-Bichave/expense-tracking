@@ -49,7 +49,8 @@ class RecurringListBloc extends Bloc<RecurringListEvent, RecurringListState> {
     LoadRecurringRules event,
     Emitter<RecurringListState> emit,
   ) async {
-    emit(RecurringListLoading());
+    // Reloading keeps the list, and the place in it, on the screen.
+    if (state is! RecurringListLoaded) emit(RecurringListLoading());
     final failureOrRules = await getRecurringRules(NoParams());
     failureOrRules.fold(
       (failure) => emit(RecurringListError(failure.message)),

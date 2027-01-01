@@ -315,7 +315,9 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
         if (m.categoryId == oldId) {
           final updated = m.withCategory(
             newId,
-            CategorizationStatus.categorized,
+            newId == Category.uncategorized.id
+                ? CategorizationStatus.uncategorized
+                : CategorizationStatus.categorized,
           );
           futures.add(localDataSource.updateExpense(updated));
           updatedCount++;

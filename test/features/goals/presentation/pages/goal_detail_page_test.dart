@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -148,6 +150,42 @@ void main() {
       verify(
         () => mockGoalListBloc.add(const ArchiveGoal(goalId: '1')),
       ).called(1);
+    });
+
+    testWidgets('shows a contribution that was logged on this page', (
+      tester,
+    ) async {
+      var goal = mockGoal;
+      when(
+        () => mockGoalRepository.getGoalById(any()),
+      ).thenAnswer((_) async => Right(goal));
+      when(
+        () => mockGetContributionsUseCase.call(any()),
+      ).thenAnswer((_) async => const Right([]));
+      final states = StreamController<GoalListState>.broadcast();
+      addTearDown(states.close);
+      whenListen(
+        mockGoalListBloc,
+        states.stream,
+        initialState: const GoalListState(),
+      );
+
+      await pumpWidgetWithProviders(tester: tester, widget: buildTestWidget());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('50%'), findsOneWidget);
+
+      goal = Goal(
+        id: '1',
+        name: 'Test Goal',
+        targetAmount: 1000,
+        totalSaved: 750,
+        status: GoalStatus.active,
+        createdAt: DateTime(2023),
+      );
+      states.add(const GoalListState(status: GoalListStatus.success));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('75%'), findsOneWidget);
     });
   });
 }

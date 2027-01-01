@@ -181,9 +181,11 @@ class _LogContributionSheetState extends State<LogContributionSheet> {
                     RegExp(r'^\d*[,.]?\d{0,2}'),
                   ),
                 ],
-                validator: (value) {
-                  return null;
-                },
+                validator: (value) =>
+                    (double.tryParse((value ?? '').replaceAll(',', '.')) ?? 0) >
+                        0
+                    ? null
+                    : 'Enter an amount',
               ),
               SizedBox(height: 16),
 

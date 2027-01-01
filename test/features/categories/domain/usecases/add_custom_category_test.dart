@@ -48,6 +48,32 @@ void main() {
     verify(() => mockRepository.addCustomCategory(any<Category>())).called(1);
   });
 
+  test('keeps the id its transaction already refers to', () async {
+    when(
+      () => mockRepository.getAllCategories(),
+    ).thenAnswer((_) async => const Right([]));
+    when(
+      () => mockRepository.addCustomCategory(any()),
+    ).thenAnswer((_) async => const Right(null));
+
+    await useCase(
+      const AddCustomCategoryParams(
+        id: 'from-form',
+        name: 'New Cat',
+        iconName: 'icon',
+        colorHex: '#000000',
+        type: CategoryType.expense,
+      ),
+    );
+
+    final saved =
+        verify(
+              () => mockRepository.addCustomCategory(captureAny<Category>()),
+            ).captured.single
+            as Category;
+    expect(saved.id, 'from-form');
+  });
+
   test('should return ValidationFailure when name is empty', () async {
     // Arrange
     final params = AddCustomCategoryParams(

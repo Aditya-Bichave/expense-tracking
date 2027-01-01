@@ -193,6 +193,11 @@ class MainShell extends StatelessWidget {
                 ),
               const Divider(),
               ListTile(
+                leading: const Icon(Icons.insights_rounded),
+                title: const Text('Analysis'),
+                onTap: () => Navigator.pop(sheet, RouteNames.analysis),
+              ),
+              ListTile(
                 leading: const Icon(Icons.auto_awesome_rounded),
                 title: const Text('Savings Lab'),
                 onTap: () => Navigator.pop(sheet, RouteNames.savingsLab),

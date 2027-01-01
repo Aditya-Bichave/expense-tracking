@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -26,7 +27,7 @@ class AccountListBloc extends Bloc<AccountListEvent, AccountListState> {
   }) : _getAssetAccountsUseCase = getAssetAccountsUseCase,
        _deleteAssetAccountUseCase = deleteAssetAccountUseCase,
        super(const AccountListInitial()) {
-    on<LoadAccounts>(_onLoadAccounts);
+    on<LoadAccounts>(_onLoadAccounts, transformer: restartable());
     on<DeleteAccountRequested>(_onDeleteAccountRequested);
     on<_DataChanged>(_onDataChanged);
     on<ResetState>(_onResetState); // Add handler
@@ -72,12 +73,8 @@ class AccountListBloc extends Bloc<AccountListEvent, AccountListState> {
     _DataChanged event,
     Emitter<AccountListState> emit,
   ) async {
-    if (state is! AccountListLoading) {
-      log.info(
-        "[AccountListBloc] Handling _DataChanged event. Dispatching LoadAccounts(forceReload: true).",
-      );
-      add(const LoadAccounts(forceReload: true));
-    }
+    // A load that is under way may have read the data before this change.
+    add(const LoadAccounts(forceReload: true));
   }
 
   Future<void> _onLoadAccounts(

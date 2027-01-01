@@ -24,12 +24,6 @@ class UpdateAssetAccountUseCase
       log.warning("Validation failed: Account name cannot be empty.");
       return const Left(ValidationFailure("Account name cannot be empty."));
     }
-    if (!RegExp(r'^[a-zA-Z0-9 ]+$').hasMatch(name)) {
-      log.warning("Validation failed: Account name must be alphanumeric.");
-      return const Left(
-        ValidationFailure("Account name must be alphanumeric."),
-      );
-    }
     // Add other validations if needed (e.g., initialBalance >= 0)
     return await repository.updateAssetAccount(params.account);
   }

@@ -30,35 +30,54 @@ void main() {
 
   const invalidAccount = AssetAccount(
     id: '1',
-    name: 'Invalid@Name!',
+    name: '   ',
     type: AssetType.cash,
     currentBalance: 0,
   );
 
-  test('AddAssetAccountUseCase fails for non-alphanumeric name', () async {
+  test('AddAssetAccountUseCase fails without a name', () async {
     final result = await addUseCase(AddAssetAccountParams(invalidAccount));
 
     expect(
       result,
-      equals(
-        const Left(ValidationFailure('Account name must be alphanumeric.')),
-      ),
+      equals(const Left(ValidationFailure('Account name cannot be empty.'))),
     );
     verifyZeroInteractions(repository);
   });
 
-  test('UpdateAssetAccountUseCase fails for non-alphanumeric name', () async {
+  test('UpdateAssetAccountUseCase fails without a name', () async {
     final result = await updateUseCase(
       UpdateAssetAccountParams(invalidAccount),
     );
 
     expect(
       result,
-      equals(
-        const Left(ValidationFailure('Account name must be alphanumeric.')),
-      ),
+      equals(const Left(ValidationFailure('Account name cannot be empty.'))),
     );
     verifyZeroInteractions(repository);
+  });
+
+  test('names with accents, signs and other scripts are fine', () async {
+    for (final name in ['Café', 'Food & Travel', 'बचत', 'HDFC – Savings']) {
+      final account = AssetAccount(
+        id: '1',
+        name: name,
+        type: AssetType.cash,
+        currentBalance: 0,
+      );
+      when(
+        () => repository.addAssetAccount(account),
+      ).thenAnswer((_) async => Right(account));
+      when(
+        () => repository.updateAssetAccount(account),
+      ).thenAnswer((_) async => Right(account));
+
+      expect(await addUseCase(AddAssetAccountParams(account)), Right(account));
+      expect(
+        await updateUseCase(UpdateAssetAccountParams(account)),
+        Right(account),
+      );
+    }
   });
 
   test('AddAssetAccountUseCase succeeds for valid name', () async {

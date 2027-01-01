@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart'; // Import Demo Service
 import 'package:expense_tracker/features/settings/data/datasources/settings_local_data_source.dart';
@@ -25,6 +26,7 @@ class SettingsDependencies {
       () => SettingsBloc(
         settingsRepository: sl<SettingsRepository>(),
         demoModeService: sl<DemoModeService>(), // Provide the dependency
+        prefs: sl<SharedPreferences>(),
       ),
     );
 

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
@@ -529,6 +530,22 @@ class TransactionListBloc
         ),
       );
       add(const LoadTransactions(forceReload: true));
+      _publish({
+        if (expenseIds.isNotEmpty) TransactionType.expense,
+        if (incomeIds.isNotEmpty) TransactionType.income,
+      }, DataChangeReason.updated);
+    }
+  }
+
+  /// Balances, budgets, charts and the backup all depend on transactions.
+  void _publish(Set<TransactionType> types, DataChangeReason reason) {
+    for (final type in types) {
+      publishDataChangedEvent(
+        type: type == TransactionType.expense
+            ? DataChangeType.expense
+            : DataChangeType.income,
+        reason: reason,
+      );
     }
   }
 
@@ -585,6 +602,7 @@ class TransactionListBloc
         log.info(
           "[TransactionListBloc] DeleteTransaction successful for ${txn.id}. State already updated optimistically.",
         );
+        _publish({txn.type}, DataChangeReason.deleted);
       },
     );
   }
@@ -686,6 +704,7 @@ class TransactionListBloc
             clearDeleteError: true,
           ),
         );
+        _publish({event.transactionType}, DataChangeReason.updated);
       },
     );
   }
@@ -694,20 +713,8 @@ class TransactionListBloc
     _DataChanged event,
     Emitter<TransactionListState> emit,
   ) async {
-    // Avoid triggering reload if already loading/reloading
-    if (state.status != ListStatus.loading &&
-        state.status != ListStatus.reloading) {
-      log.info(
-        "[TransactionListBloc] _DataChanged received. Triggering LoadTransactions.",
-      );
-      add(
-        const LoadTransactions(forceReload: true),
-      ); // Force reload to get latest data
-    } else {
-      log.info(
-        "[TransactionListBloc] _DataChanged received, but already loading/reloading. Skipping explicit reload.",
-      );
-    }
+    // A load that is under way may have read the data before this change.
+    add(const LoadTransactions(forceReload: true));
   }
 
   // Helper to map Failures to user-friendly strings

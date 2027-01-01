@@ -50,7 +50,8 @@ class CsvExportHelper {
         headers,
         for (final row in dataRows) [for (final cell in row) _safeCell(cell)],
       ];
-      return csv.encode(csvData);
+      // Without this mark Excel reads "₹" and accents as other characters.
+      return '\uFEFF${csv.encode(csvData)}';
     } catch (e, s) {
       log.severe("Error generating CSV string: $e\n$s");
       throw ExportFailure("CSV Generation Error: $e");

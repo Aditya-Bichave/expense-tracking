@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_schedule.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -246,7 +247,7 @@ class AddEditRecurringRuleBloc
       state.startTime?.minute ?? 0,
     );
 
-    final ruleToSave = RecurringRule(
+    final draft = RecurringRule(
       id: state.isEditMode ? state.initialRule!.id : uuid.v4(),
       description: event.description, // Use fresh data from the event
       amount: amount, // Use the newly parsed amount
@@ -270,6 +271,26 @@ class AddEditRecurringRuleBloc
       occurrencesGenerated: state.isEditMode
           ? state.initialRule!.occurrencesGenerated
           : 0,
+    );
+
+    final from = draft.occurrencesGenerated > 0
+        ? DateTime(
+            draft.nextOccurrenceDate.year,
+            draft.nextOccurrenceDate.month,
+            draft.nextOccurrenceDate.day,
+            startDateTime.hour,
+            startDateTime.minute,
+          )
+        : startDateTime;
+    final next = draft.firstOccurrenceFrom(from);
+    final ruleToSave = draft.copyWith(
+      nextOccurrenceDate: next,
+      // One that had ended goes on if its end was moved.
+      status:
+          draft.status == RuleStatus.completed &&
+              draft.runsOn(next, draft.occurrencesGenerated)
+          ? RuleStatus.active
+          : draft.status,
     );
 
     final result = state.isEditMode

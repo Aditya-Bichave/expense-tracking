@@ -14,6 +14,8 @@ import 'package:expense_tracker/features/transactions/presentation/widgets/trans
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:expense_tracker/ui_kit/glass/liquid_glass.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -41,14 +43,19 @@ class GlassHome extends StatelessWidget {
     final savings = context.watch<SavingsCubit>().state;
     final snapshot = savings.snapshot;
     String money(double value) => CurrencyFormatter.format(value, symbol);
+    final mustChooseBackup = context.select<CloudBackupCubit, bool>(
+      (cubit) => cubit.state.status == CloudBackupStatus.choose,
+    );
 
     final sections = <Widget>[
       _Greeting(streak: snapshot?.noSpendStreak ?? 0),
+      if (mustChooseBackup) const BackupChoice(),
       _SafeToSpend(snapshot: snapshot, money: money),
       _Balance(overview: overview, money: money),
       const _QuickActions(),
       if (snapshot != null && snapshot.insights.isNotEmpty)
         InsightStrip(insights: snapshot.insights, money: money),
+      const _AnalysisLink(),
       if (snapshot != null)
         QuietWeek(days: snapshot.lastSevenDays, goal: savings.quietGoal),
       if (overview.activeBudgetsSummary.isNotEmpty ||
@@ -507,6 +514,37 @@ class _Recent extends StatelessWidget {
               currencySymbol: symbol,
               onTap: () => onOpen(context, item),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnalysisLink extends StatelessWidget {
+  const _AnalysisLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit;
+    return LiquidGlass(
+      onTap: () => context.push(RouteNames.analysis),
+      child: Row(
+        children: [
+          Icon(Icons.insights_rounded, size: 32, color: kit.colors.primary),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Analysis', style: kit.typography.title),
+                Text(
+                  'Where it goes, why, and what comes next',
+                  style: kit.typography.caption,
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
         ],
       ),
     );

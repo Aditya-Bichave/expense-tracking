@@ -92,4 +92,29 @@ void main() {
     expect(weekly(RuleStatus.active).occurrencesUntil(until), hasLength(2));
     expect(weekly(RuleStatus.paused).occurrencesUntil(until), isEmpty);
   });
+
+  test('the first booking waits for the chosen weekday or day of month', () {
+    // 1 January 2026 is a Thursday.
+    final weekly = _rule(
+      frequency: Frequency.weekly,
+      start: DateTime(2026, 1, 1, 9),
+    ).copyWith(dayOfWeek: DateTime.monday);
+    expect(
+      weekly.firstOccurrenceFrom(weekly.startDate),
+      DateTime(2026, 1, 5, 9),
+    );
+
+    final monthly = _rule(
+      frequency: Frequency.monthly,
+      start: DateTime(2026, 1, 20, 9),
+    ).copyWith(dayOfMonth: 15);
+    expect(
+      monthly.firstOccurrenceFrom(monthly.startDate),
+      DateTime(2026, 2, 15, 9),
+    );
+    expect(
+      monthly.firstOccurrenceFrom(DateTime(2026, 1, 3, 9)),
+      DateTime(2026, 1, 15, 9),
+    );
+  });
 }

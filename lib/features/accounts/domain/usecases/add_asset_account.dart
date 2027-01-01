@@ -22,12 +22,6 @@ class AddAssetAccountUseCase
       log.warning("Validation failed: Account name cannot be empty.");
       return const Left(ValidationFailure("Account name cannot be empty."));
     }
-    if (!RegExp(r'^[a-zA-Z0-9 ]+$').hasMatch(name)) {
-      log.warning("Validation failed: Account name must be alphanumeric.");
-      return const Left(
-        ValidationFailure("Account name must be alphanumeric."),
-      );
-    }
     // Initial balance validation could be added here if needed (e.g., >= 0)
     // if (params.account.initialBalance < 0) {
     //   return Left(ValidationFailure("Initial balance cannot be negative."));

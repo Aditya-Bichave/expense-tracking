@@ -56,8 +56,8 @@ class DemoData {
   static const String catSalaryId = 'salary';
   static const String catFreelanceId = 'freelance';
   static const String catRentId = 'rent';
-  static const String catSubscriptionsId = 'subscription';
-  static const String catOtherId = 'other';
+  static const String catSubscriptionsId = 'subscriptions';
+  static const String catOtherId = 'other_income';
   // --- FIXED: Use string literal directly ---
   static const String catUncategorizedId = 'uncategorized';
   // --- END FIX ---

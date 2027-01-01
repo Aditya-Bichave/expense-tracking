@@ -9,13 +9,20 @@ void main() {
       expect(parseCurrency('\$1,234.56', 'en_US'), 1234.56);
     });
 
-    // German parsing depends on intl library correctly loading locale data,
-    // which might fail in some test environments.
-    // test('parses German formatted numbers', () {
-    //   expect(parseCurrency('1234,56', 'de_DE'), 1234.56);
-    //   expect(parseCurrency('1.234,56', 'de_DE'), 1234.56);
-    //   expect(parseCurrency('1234,56 €', 'de_DE'), 1234.56);
-    // });
+    test('reads one or two digits after a comma as decimals', () {
+      for (final locale in ['en_US', 'US', 'de_DE']) {
+        expect(parseCurrency('12,50', locale), 12.5);
+        expect(parseCurrency('12,5', locale), 12.5);
+        expect(parseCurrency('1.234,56 €', locale), 1234.56);
+        expect(parseCurrency('-12,50', locale), -12.5);
+        expect(parseCurrency(',50', locale), 0.5);
+      }
+    });
+
+    test('keeps three digits after a comma as thousands', () {
+      expect(parseCurrency('1,234', 'en_US'), 1234);
+      expect(parseCurrency('12,34,567.80', 'en_IN'), 1234567.8);
+    });
 
     test('parses numbers when locale is a country code', () {
       expect(

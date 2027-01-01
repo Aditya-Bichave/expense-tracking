@@ -3,6 +3,7 @@ abstract class RouteNames {
   static const String login = '/login';
   static const String verifyOtp = '/verify-otp';
   static const String dashboard = '/dashboard';
+  static const String analysis = '/analysis';
   static const String transactionsList = '/transactions';
   static const String budgetsAndCats = '/plan';
   static const String accounts = '/accounts';

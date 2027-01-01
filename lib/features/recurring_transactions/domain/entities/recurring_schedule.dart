@@ -32,6 +32,22 @@ extension RecurringSchedule on RecurringRule {
     }
   }
 
+  /// The first day on or after [date] that fits the chosen day of the week or
+  /// month. The steps after it keep to that day.
+  DateTime firstOccurrenceFrom(DateTime date) {
+    switch (frequency) {
+      case Frequency.weekly when dayOfWeek != null:
+        return date.addDays((dayOfWeek! - date.weekday) % 7);
+      case Frequency.monthly when dayOfMonth != null:
+        final sameMonth = _onDay(date, date, dayOfMonth!);
+        return sameMonth.isBefore(date)
+            ? _onDay(date, DateTime(date.year, date.month + 1), dayOfMonth!)
+            : sameMonth;
+      case _:
+        return date;
+    }
+  }
+
   /// Whether the rule still runs on [date], given how often it already ran.
   /// The end date is the last day on which it does, whatever the time.
   bool runsOn(DateTime date, int alreadyGenerated) =>

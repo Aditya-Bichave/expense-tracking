@@ -54,7 +54,15 @@ class Budget extends Equatable {
       final effectiveEndDate = (endDate != null)
           ? DateTime(endDate!.year, endDate!.month, endDate!.day, 23, 59, 59)
           : DateTime(1900);
-      return (effectiveStartDate, effectiveEndDate);
+      // Budgets saved by older versions can start at the end of their first day.
+      return (
+        DateTime(
+          effectiveStartDate.year,
+          effectiveStartDate.month,
+          effectiveStartDate.day,
+        ),
+        effectiveEndDate,
+      );
     }
   }
 

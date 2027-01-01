@@ -18,7 +18,10 @@ class RecurringRuleListItem extends StatelessWidget {
     super.key,
     required this.rule,
     required this.onTap,
+    this.onPauseResume,
   });
+
+  final VoidCallback? onPauseResume;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +60,11 @@ class RecurringRuleListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Next: ${DateFormat.yMd().format(rule.nextOccurrenceDate)} • Repeats ${rule.frequency.name}',
+                      '${switch (rule.status) {
+                        RuleStatus.paused => 'Paused',
+                        RuleStatus.completed => 'Ended',
+                        RuleStatus.active => 'Next: ${DateFormat.yMd().format(rule.nextOccurrenceDate)}',
+                      }} • Repeats ${rule.frequency.name}',
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
@@ -75,12 +82,17 @@ class RecurringRuleListItem extends StatelessWidget {
                           : context.kit.colors.success,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  if (rule.status == RuleStatus.paused)
-                    Icon(
-                      Icons.pause_circle_filled,
-                      color: theme.disabledColor,
-                      size: 16,
+                  if (rule.status != RuleStatus.completed)
+                    IconButton(
+                      tooltip: rule.status == RuleStatus.paused
+                          ? 'Resume'
+                          : 'Pause',
+                      onPressed: onPauseResume,
+                      icon: Icon(
+                        rule.status == RuleStatus.paused
+                            ? Icons.play_circle_outline
+                            : Icons.pause_circle_outline,
+                      ),
                     ),
                 ],
               ),

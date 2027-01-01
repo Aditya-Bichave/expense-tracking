@@ -10,8 +10,10 @@ import 'package:expense_tracker/features/savings/presentation/pages/savings_lab_
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/subscription/presentation/subscription_cubit.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -19,6 +21,8 @@ import '../../helpers/pump_app.dart';
 class _Savings extends MockCubit<SavingsState> implements SavingsCubit {}
 
 class _Plan extends MockCubit<SubscriptionState> implements SubscriptionCubit {}
+
+class _Backup extends MockCubit<CloudBackupState> implements CloudBackupCubit {}
 
 class _Session extends MockCubit<SessionState> implements SessionCubit {}
 
@@ -80,6 +84,8 @@ void main() {
       const Stream<SubscriptionState>.empty(),
       initialState: SubscriptionState(isPro: isPro),
     );
+    final backup = _Backup();
+    when(() => backup.state).thenReturn(const CloudBackupState());
     final session = _Session();
     whenListen(
       session,
@@ -96,6 +102,7 @@ void main() {
         BlocProvider<SavingsCubit>.value(value: savings),
         BlocProvider<SubscriptionCubit>.value(value: plan),
         BlocProvider<SessionCubit>.value(value: session),
+        BlocProvider<CloudBackupCubit>.value(value: backup),
       ],
     );
     await tester.pump(const Duration(seconds: 3));

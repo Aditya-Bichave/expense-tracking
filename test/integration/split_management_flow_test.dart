@@ -1,3 +1,7 @@
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'package:expense_tracker/features/add_expense/domain/logic/split_preview_engine.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
@@ -28,7 +32,22 @@ import '../helpers/pump_app.dart';
 class MockImageCompressionService extends Mock
     implements ImageCompressionService {}
 
+class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
+
+class MockAssetAccountRepository extends Mock
+    implements AssetAccountRepository {}
+
 void main() {
+  final addPersonal = MockAddExpenseUseCase();
+  final accounts = MockAssetAccountRepository();
+  final tPersonal = Expense(
+    id: 'e',
+    title: 'Coffee',
+    amount: 50,
+    date: DateTime(2026),
+    accountId: 'cash',
+  );
+
   final sl = GetIt.instance;
 
   late MockAddExpenseRepository mockAddExpenseRepository;
@@ -72,6 +91,18 @@ void main() {
   });
 
   setUp(() async {
+    registerFallbackValue(AddExpenseParams(tPersonal));
+    when(() => addPersonal(any())).thenAnswer((_) async => Right(tPersonal));
+    when(() => accounts.getAssetAccounts()).thenAnswer(
+      (_) async => const Right([
+        AssetAccount(
+          id: 'cash',
+          name: 'Cash',
+          type: AssetType.cash,
+          currentBalance: 0,
+        ),
+      ]),
+    );
     await sl.reset();
 
     mockAddExpenseRepository = MockAddExpenseRepository();
@@ -98,6 +129,8 @@ void main() {
         imageCompressionService: mockImageCompressionService,
         supabase: mockSupabase,
         profileBox: mockProfileBox,
+        addExpense: addPersonal,
+        accountRepository: accounts,
       ),
     );
 

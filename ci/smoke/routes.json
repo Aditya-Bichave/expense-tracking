@@ -2,6 +2,7 @@
   "/accounts",
   "/accounts/add_account",
   "/add-expense-wizard",
+  "/analysis",
   "/dashboard",
   "/dashboard/budget_performance",
   "/dashboard/goal_progress",

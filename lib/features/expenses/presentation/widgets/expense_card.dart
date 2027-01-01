@@ -146,13 +146,15 @@ class ExpenseCard extends StatelessWidget {
                 kit.spacing.hgapXxs,
                 Row(
                   children: [
-                    Text(
-                      'Acc: $accountName',
-                      style: kit.typography.caption.copyWith(
-                        color: kit.colors.textSecondary,
+                    Flexible(
+                      child: Text(
+                        'Acc: $accountName',
+                        style: kit.typography.caption.copyWith(
+                          color: kit.colors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     kit.spacing.wXs,
                     Text(

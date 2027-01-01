@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
@@ -126,15 +128,22 @@ class BudgetPerformanceReport {
         (startDate, endDate),
       _ => (period.start, period.end),
     };
-    final afterEnd = end.addDays(1);
+    final firstDay = Bucket.day.startOf(start);
+    final afterEnd = Bucket.day.startOf(end).addDays(1);
 
     var spent = 0.0;
     for (final expense in expenses) {
-      if (!expense.date.isBefore(start) && expense.date.isBefore(afterEnd)) {
+      if (!expense.date.isBefore(firstDay) && expense.date.isBefore(afterEnd)) {
         spent += expense.amount;
       }
     }
 
+    // A monthly budget is compared over as many months as the report covers.
+    final days = Bucket.day.unitsBefore(period.end, period.start) + 1;
+    final months = budget.period == BudgetPeriodType.recurringMonthly
+        ? max(1, (days / 30.44).round())
+        : 1;
+    budget = budget.copyWith(targetAmount: budget.targetAmount * months);
     final target = budget.targetAmount;
     final variance = target - spent;
     final status = BudgetWithStatus.calculate(

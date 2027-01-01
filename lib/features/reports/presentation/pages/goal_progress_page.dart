@@ -206,8 +206,9 @@ class _GoalProgressPageState extends State<GoalProgressPage> {
               progressColor: progressColor,
             ),
             SizedBox(height: kit.spacing.xs),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
               children: [
                 AppText(
                   'Saved: ${CurrencyFormatter.format(goal.totalSaved, currencySymbol)}',

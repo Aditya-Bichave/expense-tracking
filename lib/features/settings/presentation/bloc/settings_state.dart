@@ -30,7 +30,7 @@ class SettingsState extends Equatable {
 
   // --- Static Defaults & Data ---
   static const defaultThemeMode = ThemeMode.system;
-  static const defaultPaletteIdentifier = AppTheme.glassElectric;
+  static const defaultPaletteIdentifier = AppTheme.glassPulse;
   static const defaultUIMode = UIMode.glass;
   static const String defaultCountryCode = AppCountries.defaultCountryCode;
 

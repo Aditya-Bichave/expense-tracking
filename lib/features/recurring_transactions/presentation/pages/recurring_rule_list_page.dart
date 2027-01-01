@@ -70,6 +70,9 @@ class RecurringRuleListPage extends StatelessWidget {
                     },
                     child: RecurringRuleListItem(
                       rule: rule,
+                      onPauseResume: () => context
+                          .read<RecurringListBloc>()
+                          .add(PauseResumeRule(rule.id)),
                       onTap: () {
                         context.push(
                           '${RouteNames.recurring}/${RouteNames.editRecurring}/${rule.id}',

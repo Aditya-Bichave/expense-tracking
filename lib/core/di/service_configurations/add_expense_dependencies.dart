@@ -35,6 +35,8 @@ class AddExpenseDependencies {
         supabase: sl(),
         uuid: sl(),
         profileBox: sl(),
+        addExpense: sl(),
+        accountRepository: sl(),
       ),
     );
   }

@@ -89,7 +89,8 @@ void main() {
     expect(find.text('Personal'), findsOneWidget);
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Category'), findsOneWidget);
-    expect(find.text('Attach Receipt'), findsOneWidget);
+    // Receipts are stored for group expenses only.
+    expect(find.text('Attach Receipt'), findsNothing);
     expect(find.text('Notes (Optional)'), findsOneWidget);
     expect(find.text('Food'), findsOneWidget); // Category chip
   });

@@ -222,6 +222,8 @@ class GetTransactionsUseCase
           return getLower(txn.title).contains(searchTermLower) ||
               (txn.category != null &&
                   getLower(txn.category!.name).contains(searchTermLower)) ||
+              (txn.notes != null &&
+                  getLower(txn.notes!).contains(searchTermLower)) ||
               txn.amount.toStringAsFixed(2).contains(searchTermLower);
         }).toList();
         log.info(

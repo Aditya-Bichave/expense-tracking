@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_local_data_source.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_predefined_data_source.dart';
@@ -98,6 +99,7 @@ class CategoriesDependencies {
         addCustomCategoryUseCase: sl(),
         updateCustomCategoryUseCase: sl(),
         deleteCustomCategoryUseCase: sl(),
+        dataChangeStream: sl<Stream<DataChangedEvent>>(),
       ),
     );
   }
