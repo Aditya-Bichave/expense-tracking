@@ -63,11 +63,18 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
   @override
   void initState() {
     super.initState();
+    // The bloc takes over the entry a moment later, so it is read directly.
+    final state = context.read<AddEditRecurringRuleBloc>().state;
     final rule = widget.initialRule;
-    _descriptionController = TextEditingController(text: rule?.description);
-    _amountController = TextEditingController(text: rule?.amount.toString());
+    final amount = rule?.amount ?? state.amount;
+    _descriptionController = TextEditingController(
+      text: rule?.description ?? state.description,
+    );
+    _amountController = TextEditingController(
+      text: amount == 0 ? '' : amount.toString(),
+    );
     _occurrencesController = TextEditingController(
-      text: rule?.totalOccurrences?.toString(),
+      text: (rule?.totalOccurrences ?? state.totalOccurrences)?.toString(),
     );
   }
 

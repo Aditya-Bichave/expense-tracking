@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
@@ -427,23 +429,16 @@ void main() {
       expect(find.text('An error occurred.'), findsOneWidget);
     });
 
-    testWidgets('the listener re-syncs controllers when the state changes', (
-      tester,
-    ) async {
-      whenListen(
-        ruleBloc,
-        Stream<AddEditRecurringRuleState>.fromIterable([
-          stateWith(description: 'Synced from bloc', amount: 77.25),
-        ]),
-        initialState: stateWith(),
-      );
+    testWidgets('another choice does not erase what was typed', (tester) async {
+      final states = StreamController<AddEditRecurringRuleState>();
+      addTearDown(states.close);
+      whenListen(ruleBloc, states.stream, initialState: stateWith());
 
       await pumpPage(tester);
+      await tester.enterText(find.byType(TextFormField).at(1), '77.25');
+      states.add(stateWith(frequency: Frequency.weekly));
+      await tester.pumpAndSettle();
 
-      expect(
-        find.widgetWithText(TextFormField, 'Synced from bloc'),
-        findsOneWidget,
-      );
       expect(find.widgetWithText(TextFormField, '77.25'), findsOneWidget);
     });
   });

@@ -91,7 +91,7 @@ void main() {
         final at = tester.getCenter(buttons.last);
         problems.add(
           '$route: a floating button is covered at $at by '
-          '${tester.hitTestOnBinding(at).path.take(6).join(' < ')}',
+          '${find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data)}',
         );
       }
       final problem = tester.takeException();

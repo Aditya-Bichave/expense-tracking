@@ -22,7 +22,10 @@ import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/profile/data/models/profile_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_audit_log_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_model.dart';
+import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/core/widgets/app_text_form_field.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+// ignore: unused_import, only loaded, never used
 import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart'
     deferred as later;
 import 'package:expense_tracker/router.dart';
@@ -54,6 +57,7 @@ Future<void> startRealApp({
     await box.clear();
   }
   _boxes.clear();
+  DemoModeService().exitDemoMode();
   await sl.reset();
   await Hive.close();
   final messenger =
@@ -63,13 +67,22 @@ Future<void> startRealApp({
     'com.llfbandit.app_links/events',
     'dev.fluttercommunity.plus/connectivity_status',
     'plugins.flutter.io/local_auth',
-    'dev.fluttercommunity.plus/package_info',
   ]) {
     messenger.setMockMethodCallHandler(
       MethodChannel(channel),
       (_) async => null,
     );
   }
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('dev.fluttercommunity.plus/package_info'),
+    (_) async => {
+      'appName': 'Financial OS',
+      'packageName': 'test',
+      'version': '1.0.0',
+      'buildNumber': '1',
+      'buildSignature': '',
+    },
+  );
   // Assets are normally read in real time, which a test's clock does not wait
   // for. Answers kept from an earlier test belong to that test's clock.
   rootBundle.clear();
@@ -204,6 +217,11 @@ Future<void> openApp(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // The router lives as long as the process and hears only the first test.
+  final changes = sl<SettingsBloc>().stream.listen(
+    (_) => AppRouter.router.refresh(),
+  );
+  addTearDown(changes.cancel);
   await tester.pumpWidget(App(key: UniqueKey()));
   await settle(tester);
   AppRouter.router.go(location, extra: extra);
@@ -263,8 +281,11 @@ extension AppActions on WidgetTester {
     if (finder.evaluate().isEmpty) {
       fail('Nothing to press for $target on: $screenText');
     }
-    await ensureVisible(finder.last);
-    await pump();
+    // Scrolling to what is there already can turn a page sideways.
+    if (finder.last.hitTestable().evaluate().isEmpty) {
+      await ensureVisible(finder.last);
+      await pump();
+    }
     await tap(finder.last);
     await settle(this);
   }

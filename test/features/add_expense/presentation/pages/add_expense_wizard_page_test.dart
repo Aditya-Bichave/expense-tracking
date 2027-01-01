@@ -70,7 +70,7 @@ void main() {
     await tester.pump();
 
     // Tap Next FAB
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
     expect(find.text('Details'), findsOneWidget);

@@ -5,7 +5,7 @@ import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expen
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
-import 'package:expense_tracker/ui_kit/components/buttons/app_fab.dart';
+import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 
 class NumpadScreen extends StatefulWidget {
@@ -86,16 +86,18 @@ class _NumpadScreenState extends State<NumpadScreen> {
             ),
           ),
           _buildNumpad(context),
-          kit.spacing.gapLg,
+          // Below the keys: a floating button would lie on some of them.
+          Padding(
+            padding: kit.spacing.allLg,
+            child: AppButton(
+              onPressed: (double.tryParse(_amountStr) ?? 0) > 0
+                  ? widget.onNext
+                  : null,
+              label: 'Next',
+              isFullWidth: true,
+            ),
+          ),
         ],
-      ),
-      floatingActionButton: AppFAB(
-        onPressed: (double.tryParse(_amountStr) ?? 0) > 0
-            ? widget.onNext
-            : null,
-        label: 'Next',
-        icon: const Icon(Icons.arrow_forward),
-        extended: true,
       ),
     );
   }

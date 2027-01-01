@@ -30,7 +30,12 @@ class AddEditBudgetBloc extends Bloc<AddEditBudgetEvent, AddEditBudgetState> {
   }) : _addBudgetUseCase = addBudgetUseCase,
        _updateBudgetUseCase = updateBudgetUseCase,
        _categoryRepository = categoryRepository,
-       super(AddEditBudgetState(initialBudget: initialBudget)) {
+       super(
+         AddEditBudgetState(
+           status: AddEditBudgetStatus.loading,
+           initialBudget: initialBudget,
+         ),
+       ) {
     on<InitializeBudgetForm>(_onInitializeBudgetForm);
     on<SaveBudget>(_onSaveBudget);
     on<ClearBudgetFormMessage>(_onClearMessage);

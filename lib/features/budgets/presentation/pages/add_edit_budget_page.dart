@@ -72,8 +72,7 @@ class AddEditBudgetPage extends StatelessWidget {
           ),
           body: BlocBuilder<AddEditBudgetBloc, AddEditBudgetState>(
             builder: (context, state) {
-              if ((state.status == AddEditBudgetStatus.initial ||
-                      state.status == AddEditBudgetStatus.loading) &&
+              if (state.status == AddEditBudgetStatus.loading &&
                   state.availableCategories.isEmpty) {
                 // The form takes over the budget's categories once, so it has
                 // to wait until they are known.
