@@ -103,22 +103,19 @@ void main() {
     );
     await Hive.close();
 
-    // Right key: the value round-trips. Asserted first, because opening with the
-    // wrong key runs Hive's crash recovery and discards the frame from disk.
+    // If the cipher had been dropped -- as the dead initializer did for 14 of
+    // the 15 boxes -- the payload would be plaintext and this would succeed.
+    await expectLater(
+      Hive.openBox<ExpenseModel>(
+        HiveBoxNames.expenses,
+        encryptionCipher: HiveAesCipher(keyOf(7)),
+      ),
+      throwsA(isA<HiveError>()),
+    );
+
+    // The failed attempt must leave the data readable with the right key.
     final sameKey = await AppHiveBoxes.open(keyOf(0));
     expect(sameKey.expenseBox.get('k')?.title, 'Coffee');
-    await Hive.close();
-
-    // Wrong key: the frame fails its checksum and crash recovery drops it, so
-    // the value is simply gone. If the cipher had been dropped -- as the dead
-    // initializer did for 14 of the 15 boxes -- the payload would be plaintext
-    // and this read would succeed.
-    final wrongKey = await AppHiveBoxes.open(keyOf(7));
-    expect(
-      wrongKey.expenseBox.get('k'),
-      isNull,
-      reason: 'A wrong encryption key must not be able to read the data.',
-    );
   });
 
   test('the generated registrar covers SettlementModel', () {

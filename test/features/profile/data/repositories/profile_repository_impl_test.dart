@@ -19,6 +19,17 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class MockUser extends Mock implements User {}
 
 void main() {
+  setUpAll(
+    () => registerFallbackValue(
+      const ProfileModel(
+        id: 'fallback',
+        fullName: '',
+        currency: 'USD',
+        timezone: 'UTC',
+      ),
+    ),
+  );
+
   late ProfileRepositoryImpl repository;
   late MockProfileLocalDataSource mockLocalDataSource;
   late MockProfileRemoteDataSource mockRemoteDataSource;
