@@ -222,12 +222,12 @@ class _TransactionListPageState extends State<TransactionListPage> {
     }
     if (!context.mounted) return;
 
+    final accounts = context.read<AccountListBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) {
         return BlocProvider.value(
-          // Ensure AccountListBloc is available
-          value: BlocProvider.of<AccountListBloc>(context),
+          value: accounts,
           child: TransactionFilterDialog(
             availableCategories: categories, // Pass fetched categories
             initialStartDate: currentState.startDate,

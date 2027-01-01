@@ -21,10 +21,12 @@ class CategoryManagementScreen extends StatelessWidget {
     log.info(
       "[CategoryMgmtScreen] Navigating to Add/Edit. Category: ${category?.name}",
     );
+    // Read now: this page may be gone while the other is still open.
+    final bloc = context.read<CategoryManagementBloc>();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => BlocProvider.value(
-          value: BlocProvider.of<CategoryManagementBloc>(context),
+          value: bloc,
           child: AddEditCategoryScreen(initialCategory: category),
         ),
       ),

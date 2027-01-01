@@ -12,12 +12,6 @@ abstract class UserHistoryLocalDataSource {
 
   /// Deletes a rule by its unique ruleId.
   Future<void> deleteRule(String ruleId);
-
-  /// Retrieves all stored history rules (potentially for debugging or advanced management).
-  Future<List<UserHistoryRuleModel>> getAllRules();
-
-  /// Clears all history rules.
-  Future<void> clearAllRules();
 }
 
 class HiveUserHistoryLocalDataSource implements UserHistoryLocalDataSource {
@@ -89,18 +83,6 @@ class HiveUserHistoryLocalDataSource implements UserHistoryLocalDataSource {
   }
 
   @override
-  Future<List<UserHistoryRuleModel>> getAllRules() async {
-    try {
-      final rules = historyBox.values.toList();
-      log.info("Retrieved ${rules.length} user history rules from Hive.");
-      return rules;
-    } catch (e, s) {
-      log.severe("Failed to get all user history rules from cache: $e\n$s");
-      throw CacheFailure('Failed to get history rules: ${e.toString()}');
-    }
-  }
-
-  @override
   Future<void> saveRule(UserHistoryRuleModel rule) async {
     try {
       // Simple approach: Use ruleId as the key. Assumes ruleId is unique.
@@ -114,22 +96,6 @@ class HiveUserHistoryLocalDataSource implements UserHistoryLocalDataSource {
         "Failed to save user history rule (ID: ${rule.ruleId}) to cache$e$s",
       );
       throw CacheFailure('Failed to save history rule: ${e.toString()}');
-    }
-  }
-
-  @override
-  Future<void> clearAllRules() async {
-    try {
-      final count = await historyBox.clear();
-      _invalidateIndex();
-      log.info(
-        "Cleared user history rules box in Hive ($count items removed).",
-      );
-    } catch (e, s) {
-      log.severe("Failed to clear user history rules cache: $e\n$s");
-      throw CacheFailure(
-        'Failed to clear history rules cache: ${e.toString()}',
-      );
     }
   }
 }

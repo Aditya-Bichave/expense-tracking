@@ -2,6 +2,7 @@ import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
 import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_section.dart';
 import 'package:expense_tracker/core/error/plain_message.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
@@ -54,15 +55,18 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _launchURL(BuildContext context, String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (!await launchUrl(url)) {
-      if (context.mounted) {
-        AppToast.show(
-          context,
-          'Could not launch $urlString',
-          type: AppToastType.error,
-        );
-      }
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(urlString));
+    } catch (e, s) {
+      log.warning('Failed to open $urlString: $e\n$s');
+    }
+    if (!opened && context.mounted) {
+      AppToast.show(
+        context,
+        'Could not open $urlString',
+        type: AppToastType.error,
+      );
     }
   }
 

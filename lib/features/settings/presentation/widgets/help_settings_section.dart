@@ -1,4 +1,5 @@
 import 'package:expense_tracker/core/constants/app_constants.dart';
+import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,19 +65,28 @@ class HelpSettingsSection extends StatelessWidget {
                 ),
                 onTap: !isEnabled
                     ? null
-                    : () {
-                        log.info("Share button tapped.");
+                    : () async {
                         final box = context.findRenderObject() as RenderBox?;
-                        SharePlus.instance.share(
-                          ShareParams(
-                            text:
-                                'Check out ${AppConstants.appName}! It shows me what is safe to spend and where I can save.',
-                            subject: AppConstants.appName,
-                            sharePositionOrigin: box != null
-                                ? box.localToGlobal(Offset.zero) & box.size
-                                : null,
-                          ),
-                        );
+                        try {
+                          await SharePlus.instance.share(
+                            ShareParams(
+                              text:
+                                  'Check out ${AppConstants.appName}! It shows me what is safe to spend and where I can save.',
+                              subject: AppConstants.appName,
+                              sharePositionOrigin: box != null
+                                  ? box.localToGlobal(Offset.zero) & box.size
+                                  : null,
+                            ),
+                          );
+                        } catch (e, s) {
+                          log.warning('Sharing failed: $e\n$s');
+                          if (!context.mounted) return;
+                          AppToast.show(
+                            context,
+                            'Sharing is not available on this device.',
+                            type: AppToastType.error,
+                          );
+                        }
                       },
               );
             },

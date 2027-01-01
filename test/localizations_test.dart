@@ -14,14 +14,14 @@ void main() {
           builder: (context) => Column(
             children: [
               Text(AppLocalizations.of(context)!.incomeVsExpense),
-              Text(AppLocalizations.of(context)!.accounts),
+              Text(AppLocalizations.of(context)!.expense),
             ],
           ),
         ),
       ),
     );
     expect(find.text('Income vs Expense'), findsOneWidget);
-    expect(find.text('Accounts'), findsOneWidget);
+    expect(find.text('Expense'), findsOneWidget);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -32,13 +32,13 @@ void main() {
           builder: (context) => Column(
             children: [
               Text(AppLocalizations.of(context)!.incomeVsExpense),
-              Text(AppLocalizations.of(context)!.accounts),
+              Text(AppLocalizations.of(context)!.expense),
             ],
           ),
         ),
       ),
     );
     expect(find.text('الدخل مقابل المصروفات'), findsOneWidget);
-    expect(find.text('الحسابات'), findsOneWidget);
+    expect(find.text('مصروف'), findsOneWidget);
   });
 }

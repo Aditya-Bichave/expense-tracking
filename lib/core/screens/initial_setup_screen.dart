@@ -116,11 +116,12 @@ class _InitialSetupScreenState extends State<InitialSetupScreen> {
   }
 
   void _showCurrencyPicker(BuildContext context) {
+    final bloc = context.read<SettingsBloc>();
     bridgeShowModalBottomSheet(
       context: context,
       builder: (builderContext) {
         return BlocProvider.value(
-          value: BlocProvider.of<SettingsBloc>(context),
+          value: bloc,
           child: const CurrencyPickerSheet(),
         );
       },

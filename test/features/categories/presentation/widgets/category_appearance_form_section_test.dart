@@ -31,7 +31,7 @@ void main() {
         ),
       );
 
-      expect(find.text('food'), findsOneWidget);
+      expect(find.text('Tap to choose another'), findsOneWidget);
       expect(find.text('#4CAF50'), findsOneWidget); // Hex for Colors.green
       final icon = tester.widget<Icon>(
         find.byIcon(Icons.restaurant_menu_outlined),

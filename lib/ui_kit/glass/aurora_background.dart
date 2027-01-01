@@ -30,9 +30,6 @@ class AuroraBackground extends StatefulWidget {
 
   final Widget child;
 
-  static bool isPresent(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_AuroraMarker>() != null;
-
   @override
   State<AuroraBackground> createState() => _AuroraBackgroundState();
 }
@@ -70,40 +67,31 @@ class _AuroraBackgroundState extends State<AuroraBackground>
     final accent = context.glassAccent;
     final isDark = theme.brightness == Brightness.dark;
 
-    return _AuroraMarker(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: _AuroraPainter(
-                flow: _eased,
-                base: isDark ? accent.ink : accent.paper,
-                colors: [
-                  isDark ? accent.light : accent.dark,
-                  accent.glowA,
-                  accent.glowB,
-                ],
-                strength: isDark ? 0.55 : 0.62,
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _AuroraPainter(
+              flow: _eased,
+              base: isDark ? accent.ink : accent.paper,
+              colors: [
+                isDark ? accent.light : accent.dark,
+                accent.glowA,
+                accent.glowB,
+              ],
+              strength: isDark ? 0.55 : 0.62,
             ),
           ),
-          // Every Scaffold inside shows the light instead of covering it.
-          Theme(
-            data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
-            child: widget.child,
-          ),
-        ],
-      ),
+        ),
+        // Every Scaffold inside shows the light instead of covering it.
+        Theme(
+          data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
+          child: widget.child,
+        ),
+      ],
     );
   }
-}
-
-class _AuroraMarker extends InheritedWidget {
-  const _AuroraMarker({required super.child});
-
-  @override
-  bool updateShouldNotify(_AuroraMarker oldWidget) => false;
 }
 
 class _AuroraPainter extends CustomPainter {

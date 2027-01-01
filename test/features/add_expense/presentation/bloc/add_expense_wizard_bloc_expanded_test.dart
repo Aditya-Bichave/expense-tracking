@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
@@ -421,5 +423,107 @@ void main() {
         expect(bloc.state.receiptCloudUrl, isNull);
       },
     );
+
+    final otherGroup = GroupEntity(
+      id: 'group-2',
+      name: 'Trip',
+      type: GroupType.trip,
+      currency: 'EUR',
+      createdBy: 'user-1',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('people of a group chosen before do not join the next one', () async {
+      final slow = Completer<Either<Failure, List<GroupMember>>>();
+      when(
+        () => groupsRepository.getGroupMembers('group-1'),
+      ).thenAnswer((_) => slow.future);
+      when(
+        () => groupsRepository.getGroupMembers('group-2'),
+      ).thenAnswer((_) async => Right([testMembers.first]));
+
+      bloc.add(GroupSelected(testGroup));
+      await pumpEventQueue();
+      expect(bloc.state.isSplitValid, isFalse);
+      bloc.add(GroupSelected(otherGroup));
+      await pumpEventQueue();
+      slow.complete(Right(testMembers));
+      await pumpEventQueue();
+
+      expect(bloc.state.groupId, 'group-2');
+      expect(bloc.state.groupMembers, [testMembers.first]);
+      expect(bloc.state.splits.map((s) => s.userId), ['user-1']);
+      expect(bloc.state.isSplitValid, isTrue);
+    });
+
+    test('a group whose people cannot be loaded cannot be saved', () async {
+      when(
+        () => groupsRepository.getGroupMembers('group-1'),
+      ).thenAnswer((_) async => Right(testMembers));
+      when(
+        () => groupsRepository.getGroupMembers('group-2'),
+      ).thenAnswer((_) async => const Left(CacheFailure('x')));
+
+      bloc
+        ..add(const AmountChanged(10))
+        ..add(GroupSelected(testGroup));
+      await pumpEventQueue();
+      bloc.add(GroupSelected(otherGroup));
+      await pumpEventQueue();
+
+      expect(bloc.state.status, FormStatus.error);
+      expect(bloc.state.splits, isEmpty);
+      bloc.add(const SubmitExpense());
+      await pumpEventQueue();
+      verifyNever(() => repository.createExpense(any()));
+    });
+
+    test('every way of splitting follows what is entered', () async {
+      when(
+        () => groupsRepository.getGroupMembers('group-1'),
+      ).thenAnswer((_) async => Right(testMembers));
+      Future<List<double>> after(List<AddExpenseWizardEvent> events) async {
+        events.forEach(bloc.add);
+        await pumpEventQueue();
+        return [for (final s in bloc.state.splits) s.computedAmount];
+      }
+
+      expect(await after([const AmountChanged(90), GroupSelected(testGroup)]), [
+        45,
+        45,
+      ]);
+      expect(
+        await after([
+          const SplitModeChanged(SplitMode.shares),
+          const SplitValueChanged('user-1', 2),
+        ]),
+        [60, 30],
+      );
+      expect(await after([const AmountChanged(30)]), [20, 10]);
+      await after([
+        const SplitValueChanged('user-1', 0),
+        const SplitValueChanged('user-2', 0),
+      ]);
+      expect(bloc.state.isSplitValid, isFalse);
+      expect(
+        await after([
+          const SplitModeChanged(SplitMode.exact),
+          const SplitValueChanged('user-1', 10),
+        ]),
+        [10, 0],
+      );
+      expect(bloc.state.isSplitValid, isFalse);
+      await after([const SplitValueChanged('user-2', 20)]);
+      expect(bloc.state.isSplitValid, isTrue);
+      await after([
+        const SplitModeChanged(SplitMode.percent),
+        const SplitValueChanged('user-1', 80),
+      ]);
+      expect(bloc.state.isSplitValid, isFalse);
+      bloc.add(const SubmitExpense());
+      await pumpEventQueue();
+      expect(bloc.state.errorMessage, 'Invalid splits');
+    });
   });
 }

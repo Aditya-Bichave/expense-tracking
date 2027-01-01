@@ -1,4 +1,17 @@
+import 'package:dartz/dartz.dart' hide State;
 import 'package:expense_tracker/core/data/demo_data.dart';
+import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/core/error/failure.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
+import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
+import 'package:expense_tracker/features/categories/domain/entities/user_history_rule.dart';
+import 'package:expense_tracker/features/categories/domain/repositories/user_history_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
+import 'package:expense_tracker/features/goals/domain/repositories/goal_contribution_repository.dart';
+import 'package:expense_tracker/features/goals/domain/repositories/goal_repository.dart';
+import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
+import 'package:expense_tracker/features/recurring_transactions/domain/repositories/recurring_transaction_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -109,5 +122,91 @@ void main() {
     await tester.tapOn(find.byTooltip('Pause'));
     expect(find.textContaining('went wrong'), findsOneWidget);
     await closeApp(tester);
+  });
+
+  testWidgets('no repository throws', (tester) async {
+    await tester.runAsync(() async {
+      final expense = DemoData.sampleExpenses.first.toEntity();
+      final income = DemoData.sampleIncomes.first.toEntity();
+      final account = DemoData.sampleAccounts.first.toEntity(0);
+      final budget = DemoData.sampleBudgets.first.toEntity();
+      final goal = DemoData.sampleGoals.first.toEntity();
+      final contribution = DemoData.sampleContributions.first.toEntity();
+      final rule = DemoData.sampleRecurringRules.first.toEntity();
+      final now = DateTime.now();
+      await breakStorage();
+      final expenses = sl<ExpenseRepository>();
+      final incomes = sl<IncomeRepository>();
+      final accounts = sl<AssetAccountRepository>();
+      final budgets = sl<BudgetRepository>();
+      final goals = sl<GoalRepository>();
+      final contributions = sl<GoalContributionRepository>();
+      final rules = sl<RecurringTransactionRepository>();
+      final history = sl<UserHistoryRepository>();
+      const status = CategorizationStatus.categorized;
+      final results = <Future<Either<Failure, Object?>>>[
+        expenses.getExpenses(),
+        expenses.getExpenseById('x'),
+        expenses.addExpense(expense),
+        expenses.updateExpense(expense),
+        expenses.deleteExpense('x'),
+        expenses.restoreExpense('x'),
+        expenses.purgeExpense('x'),
+        expenses.listDeletedExpenses(),
+        expenses.purgeExpiredExpenses(now),
+        expenses.getTotalExpensesForAccount('x'),
+        expenses.getExpenseSummary(),
+        expenses.updateExpenseCategorization('x', 'food', status, 1),
+        expenses.reassignExpensesCategory('food', 'other'),
+        incomes.getIncomes(),
+        incomes.getIncomeById('x'),
+        incomes.addIncome(income),
+        incomes.updateIncome(income),
+        incomes.deleteIncome('x'),
+        incomes.restoreIncome('x'),
+        incomes.purgeIncome('x'),
+        incomes.listDeletedIncomes(),
+        incomes.purgeExpiredIncomes(now),
+        incomes.getTotalIncomeForAccount('x'),
+        incomes.updateIncomeCategorization('x', 'salary', status, 1),
+        incomes.reassignIncomesCategory('salary', 'other'),
+        accounts.getAssetAccounts(),
+        accounts.addAssetAccount(account),
+        accounts.updateAssetAccount(account),
+        accounts.deleteAssetAccount('x'),
+        budgets.getBudgets(),
+        budgets.getBudgetById('x'),
+        budgets.addBudget(budget),
+        budgets.updateBudget(budget),
+        budgets.deleteBudget('x'),
+        budgets.calculateAmountSpent(
+          budget: budget,
+          periodStart: now,
+          periodEnd: now,
+        ),
+        goals.getGoals(),
+        goals.getGoalById('x'),
+        goals.addGoal(goal),
+        goals.updateGoal(goal),
+        goals.archiveGoal('x'),
+        goals.deleteGoal('x'),
+        contributions.getAllContributions(),
+        contributions.getContributionsForGoal('x'),
+        contributions.addContribution(contribution),
+        contributions.updateContribution(contribution),
+        contributions.deleteContribution('x'),
+        contributions.auditGoalTotals(),
+        rules.getRecurringRules(),
+        rules.getRecurringRuleById('x'),
+        rules.addRecurringRule(rule),
+        rules.updateRecurringRule(rule),
+        rules.deleteRecurringRule('x'),
+        rules.getAuditLogsForRule('x'),
+        history.findRule(RuleType.description, 'coffee'),
+      ];
+      for (final (i, result) in (await Future.wait(results)).indexed) {
+        expect(result.isLeft(), isTrue, reason: 'operation $i: $result');
+      }
+    });
   });
 }

@@ -69,18 +69,14 @@ class ReportPageWrapper extends StatelessWidget {
           final exportHelper = sl<CsvExportHelper>();
           final fileName =
               '${title.toLowerCase().replaceAll(' ', '_')}_export_${DateTime.now().toIso8601String().split('T').first}.csv';
-          await exportHelper.saveCsvFile(
-            context: context,
+          final message = await exportHelper.saveCsvFile(
             csvData: csvData,
             fileName: fileName,
           );
-          if (!context.mounted) return;
+          if (!context.mounted || message == null) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: AppText(
-                "CSV export successful!",
-                color: kit.colors.onPrimary,
-              ),
+              content: AppText(message, color: kit.colors.onPrimary),
               backgroundColor: kit.colors.success,
             ),
           );
@@ -90,7 +86,7 @@ class ReportPageWrapper extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: AppText(
-                "Error saving CSV: $e",
+                plainMessage(e is Failure ? e.message : null),
                 color: kit.colors.onError,
               ),
               backgroundColor: kit.colors.error,

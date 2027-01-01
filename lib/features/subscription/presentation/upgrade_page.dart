@@ -8,6 +8,7 @@ import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart'
 import 'package:expense_tracker/ui_kit/glass/liquid_glass.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:flutter/foundation.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -48,11 +49,16 @@ class _UpgradePageState extends State<UpgradePage> {
   Future<void> _go(Future<Uri?> Function() request) async {
     final url = await request();
     if (url == null) return;
-    final opened = await launchUrl(
-      url,
-      mode: LaunchMode.externalApplication,
-      webOnlyWindowName: '_self',
-    );
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_self',
+      );
+    } catch (e, s) {
+      log.warning('Failed to open the billing page: $e\n$s');
+    }
     if (!opened && mounted) {
       AppToast.show(
         context,

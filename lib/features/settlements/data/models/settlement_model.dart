@@ -1,4 +1,3 @@
-import 'package:expense_tracker/features/settlements/domain/entities/settlement.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -31,30 +30,6 @@ class SettlementModel extends HiveObject {
     required this.currency,
     required this.createdAt,
   });
-
-  factory SettlementModel.fromEntity(Settlement entity) {
-    return SettlementModel(
-      id: entity.id,
-      groupId: entity.groupId,
-      fromUserId: entity.fromUserId,
-      toUserId: entity.toUserId,
-      amount: entity.amount,
-      currency: entity.currency,
-      createdAt: entity.createdAt,
-    );
-  }
-
-  Settlement toEntity() {
-    return Settlement(
-      id: id,
-      groupId: groupId,
-      fromUserId: fromUserId,
-      toUserId: toUserId,
-      amount: amount,
-      currency: currency,
-      createdAt: createdAt,
-    );
-  }
 
   factory SettlementModel.fromJson(Map<String, dynamic> json) =>
       _$SettlementModelFromJson(json);

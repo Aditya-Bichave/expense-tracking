@@ -206,11 +206,10 @@ void main() {
 
     when(
       () => mockCsvExportHelper.saveCsvFile(
-        context: any(named: 'context'),
         csvData: any(named: 'csvData'),
         fileName: any(named: 'fileName'),
       ),
-    ).thenAnswer((_) async => {});
+    ).thenAnswer((_) async => 'Report exported');
 
     await tester.pumpWidget(createWidgetUnderTest());
 

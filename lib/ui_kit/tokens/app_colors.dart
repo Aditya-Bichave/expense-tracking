@@ -84,5 +84,4 @@ class AppColors {
 
   // --- Alpha Helpers ---
   Color get overlay => _scheme.shadow.withValues(alpha: 0.1);
-  Color get barrier => _scheme.scrim.withValues(alpha: 0.5);
 }

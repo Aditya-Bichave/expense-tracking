@@ -2,6 +2,7 @@ import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/reports/presentation/bloc/report_filter/report_filter_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart'; // Added
+import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
@@ -30,9 +31,14 @@ class ReportFilterControls extends StatelessWidget {
             )
             .timeout(const Duration(seconds: 5));
       } catch (_) {}
-      if (!context.mounted ||
-          filterBloc.state.optionsStatus != FilterOptionsStatus.loaded) {
-        return; // Don't show sheet if loading failed or stream closed early
+      if (!context.mounted) return;
+      if (filterBloc.state.optionsStatus != FilterOptionsStatus.loaded) {
+        AppToast.show(
+          context,
+          'The filters could not be loaded. Try again.',
+          type: AppToastType.error,
+        );
+        return;
       }
     }
 
@@ -128,6 +134,32 @@ class _ReportFilterSheetContentState extends State<ReportFilterSheetContent> {
     Navigator.pop(context);
   }
 
+  /// Lets people pick some of [items]; picking none means all of them.
+  Widget _choice(
+    String what,
+    IconData icon,
+    List<MultiSelectItem<String>> items,
+    List<String> selected,
+    ValueChanged<List<String>> onSelected,
+  ) => MultiSelectDialogField<String>(
+    items: items,
+    initialValue: selected,
+    title: Text('Choose ${what.toLowerCase()}'),
+    buttonText: Text(
+      selected.isEmpty ? 'All $what' : '$what: ${selected.length} selected',
+      overflow: TextOverflow.ellipsis,
+    ),
+    buttonIcon: Icon(icon),
+    decoration: BridgeDecoration(
+      border: Border.all(color: Theme.of(context).dividerColor),
+      borderRadius: context.kit.radii.small,
+    ),
+    chipDisplay: MultiSelectChipDisplay.none(),
+    onConfirm: (ids) => setState(() => onSelected(ids)),
+    searchable: true,
+    searchHint: 'Search ${what.toLowerCase()}',
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -149,21 +181,6 @@ class _ReportFilterSheetContentState extends State<ReportFilterSheetContent> {
         final goalItems = state.availableGoals
             .map((g) => MultiSelectItem<String>(g.id, g.name))
             .toList();
-
-        // Ensure local temp state reflects latest BLoC state if options just loaded
-        if (state.optionsStatus == FilterOptionsStatus.loaded &&
-            _tempSelectedCategoryIds.isEmpty &&
-            _tempSelectedAccountIds.isEmpty &&
-            _tempSelectedBudgetIds.isEmpty &&
-            _tempSelectedGoalIds.isEmpty) {
-          _tempStartDate = state.startDate;
-          _tempEndDate = state.endDate;
-          _tempSelectedCategoryIds = List.from(state.selectedCategoryIds);
-          _tempSelectedAccountIds = List.from(state.selectedAccountIds);
-          _tempSelectedBudgetIds = List.from(state.selectedBudgetIds);
-          _tempSelectedGoalIds = List.from(state.selectedGoalIds);
-          _tempSelectedTransactionType = state.selectedTransactionType;
-        }
 
         return Padding(
           padding: EdgeInsets.only(
@@ -254,136 +271,37 @@ class _ReportFilterSheetContentState extends State<ReportFilterSheetContent> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Account Multi-Select
-                      if (state.optionsStatus != FilterOptionsStatus.error)
-                        MultiSelectDialogField<String>(
-                          items: accountItems,
-                          initialValue: _tempSelectedAccountIds,
-                          title: const Text("Select Accounts"),
-                          buttonText: Text(
-                            _tempSelectedAccountIds.isEmpty
-                                ? "All Accounts"
-                                : "${_tempSelectedAccountIds.length} Accounts Selected",
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          buttonIcon: const Icon(
-                            Icons.account_balance_wallet_outlined,
-                          ),
-                          decoration: BridgeDecoration(
-                            border: Border.all(color: theme.dividerColor),
-                            borderRadius: context.kit.radii.small,
-                          ),
-                          chipDisplay: MultiSelectChipDisplay.none(),
-                          onConfirm: (values) =>
-                              setState(() => _tempSelectedAccountIds = values),
-                          searchable: true,
-                          searchHint: "Search Accounts",
-                        )
-                      else
-                        Text(
-                          "Error loading accounts",
-                          style: BridgeTextStyle(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
+                      _choice(
+                        'Accounts',
+                        Icons.account_balance_wallet_outlined,
+                        accountItems,
+                        _tempSelectedAccountIds,
+                        (ids) => _tempSelectedAccountIds = ids,
+                      ),
                       const SizedBox(height: 16),
-
-                      // Category Multi-Select
-                      if (state.optionsStatus != FilterOptionsStatus.error)
-                        MultiSelectDialogField<String>(
-                          items: categoryItems,
-                          initialValue: _tempSelectedCategoryIds,
-                          title: const Text("Select Categories"),
-                          buttonText: Text(
-                            _tempSelectedCategoryIds.isEmpty
-                                ? "All Categories"
-                                : "${_tempSelectedCategoryIds.length} Categories Selected",
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          buttonIcon: Icon(Icons.category_outlined),
-                          decoration: BridgeDecoration(
-                            border: Border.all(color: theme.dividerColor),
-                            borderRadius: context.kit.radii.small,
-                          ),
-                          chipDisplay: MultiSelectChipDisplay.none(),
-                          onConfirm: (values) =>
-                              setState(() => _tempSelectedCategoryIds = values),
-                          searchable: true,
-                          searchHint: "Search Categories",
-                        )
-                      else
-                        Text(
-                          "Error loading categories",
-                          style: BridgeTextStyle(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
+                      _choice(
+                        'Categories',
+                        Icons.category_outlined,
+                        categoryItems,
+                        _tempSelectedCategoryIds,
+                        (ids) => _tempSelectedCategoryIds = ids,
+                      ),
                       const SizedBox(height: 16),
-
-                      // Budget Multi-Select
-                      if (state.optionsStatus != FilterOptionsStatus.error)
-                        MultiSelectDialogField<String>(
-                          items: budgetItems,
-                          initialValue: _tempSelectedBudgetIds,
-                          title: const Text(
-                            "Select Budgets (For Budget Report)",
-                          ),
-                          buttonText: Text(
-                            _tempSelectedBudgetIds.isEmpty
-                                ? "All Budgets"
-                                : "${_tempSelectedBudgetIds.length} Budgets Selected",
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          buttonIcon: Icon(Icons.pie_chart_outline),
-                          decoration: BridgeDecoration(
-                            border: Border.all(color: theme.dividerColor),
-                            borderRadius: context.kit.radii.small,
-                          ),
-                          chipDisplay: MultiSelectChipDisplay.none(),
-                          onConfirm: (values) =>
-                              setState(() => _tempSelectedBudgetIds = values),
-                          searchable: true,
-                          searchHint: "Search Budgets",
-                        )
-                      else
-                        Text(
-                          "Error loading budgets",
-                          style: BridgeTextStyle(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
+                      _choice(
+                        'Budgets',
+                        Icons.pie_chart_outline,
+                        budgetItems,
+                        _tempSelectedBudgetIds,
+                        (ids) => _tempSelectedBudgetIds = ids,
+                      ),
                       const SizedBox(height: 16),
-
-                      // Goal Multi-Select
-                      if (state.optionsStatus != FilterOptionsStatus.error)
-                        MultiSelectDialogField<String>(
-                          items: goalItems,
-                          initialValue: _tempSelectedGoalIds,
-                          title: const Text("Select Goals (For Goal Report)"),
-                          buttonText: Text(
-                            _tempSelectedGoalIds.isEmpty
-                                ? "All Goals"
-                                : "${_tempSelectedGoalIds.length} Goals Selected",
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          buttonIcon: Icon(Icons.savings_outlined),
-                          decoration: BridgeDecoration(
-                            border: Border.all(color: theme.dividerColor),
-                            borderRadius: context.kit.radii.small,
-                          ),
-                          chipDisplay: MultiSelectChipDisplay.none(),
-                          onConfirm: (values) =>
-                              setState(() => _tempSelectedGoalIds = values),
-                          searchable: true,
-                          searchHint: "Search Goals",
-                        )
-                      else
-                        Text(
-                          "Error loading goals",
-                          style: BridgeTextStyle(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
+                      _choice(
+                        'Goals',
+                        Icons.savings_outlined,
+                        goalItems,
+                        _tempSelectedGoalIds,
+                        (ids) => _tempSelectedGoalIds = ids,
+                      ),
                       const SizedBox(height: 24),
 
                       // Action Buttons

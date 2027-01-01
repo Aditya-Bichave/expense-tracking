@@ -96,14 +96,6 @@ class SinglePayerSelected extends AddExpenseWizardEvent {
   List<Object?> get props => [userId];
 }
 
-class PayerChanged extends AddExpenseWizardEvent {
-  final String userId;
-  final double amount;
-  const PayerChanged(this.userId, this.amount);
-  @override
-  List<Object?> get props => [userId, amount];
-}
-
 class SubmitExpense extends AddExpenseWizardEvent {
   const SubmitExpense();
 }

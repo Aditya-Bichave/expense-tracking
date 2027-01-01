@@ -66,7 +66,6 @@ class AddExpenseWizardBloc
     on<ReceiptSelected>(_onReceiptSelected);
     on<SplitModeChanged>(_onSplitModeChanged);
     on<SplitValueChanged>(_onSplitValueChanged);
-    on<PayerChanged>(_onPayerChanged);
     on<SinglePayerSelected>(_onSinglePayerSelected);
     on<SubmitExpense>(_onSubmitExpense);
     on<ClearWizardMessage>(_onClearMessage);
@@ -160,6 +159,7 @@ class AddExpenseWizardBloc
         state.copyWith(
           clearGroup: true,
           clearReceipt: true, // personal expenses have no receipts
+          isUploadingReceipt: false,
           groupMembers: [],
           payers: [],
           splits: [],
@@ -176,25 +176,40 @@ class AddExpenseWizardBloc
         groupId: group.id,
         // A receipt is stored in the folder of its group.
         clearReceipt: group.id != state.groupId,
+        isUploadingReceipt:
+            group.id == state.groupId && state.isUploadingReceipt,
         currency: group.currency,
         splitMode: SplitMode.equal,
+        // Nobody from the group chosen before may end up in this one.
+        groupMembers: [],
+        payers: [],
+        splits: [],
+        isSplitValid: false,
       ),
     );
 
     final result = await groupsRepository.getGroupMembers(group.id);
+    // Another group was chosen while this one was loading.
+    if (state.groupId != group.id) return;
     result.fold(
-      (failure) => log.warning('Failed to load group members: $failure'),
+      (failure) {
+        log.warning('Failed to load group members: $failure');
+        emit(
+          state.copyWith(
+            status: FormStatus.error,
+            errorMessage:
+                'The people in this group could not be loaded. Choose it again.',
+          ),
+        );
+      },
       (members) {
         emit(state.copyWith(groupMembers: members));
-        _setDefaultSplits(emit, members);
+        _setDefaultSplits(emit);
       },
     );
   }
 
-  void _setDefaultSplits(
-    Emitter<AddExpenseWizardState> emit,
-    List<dynamic> members,
-  ) {
+  void _setDefaultSplits(Emitter<AddExpenseWizardState> emit) {
     final payer = PayerModel(
       userId: currentUserId,
       amountPaid: state.amountTotal,
@@ -204,7 +219,13 @@ class AddExpenseWizardBloc
       state.groupMembers,
     );
 
-    emit(state.copyWith(payers: [payer], splits: splits, isSplitValid: true));
+    emit(
+      state.copyWith(
+        payers: [payer],
+        splits: splits,
+        isSplitValid: splits.isNotEmpty,
+      ),
+    );
   }
 
   void _recalculateSplits(Emitter<AddExpenseWizardState> emit) {
@@ -249,11 +270,13 @@ class AddExpenseWizardBloc
     Emitter<AddExpenseWizardState> emit,
     List<SplitModel> splits,
   ) {
-    bool valid = true;
+    bool valid = splits.isNotEmpty;
     if (state.splitMode == SplitMode.percent) {
       valid = SplitPreviewEngine.validatePercent(splits);
     } else if (state.splitMode == SplitMode.exact) {
       valid = SplitPreviewEngine.validateExact(splits, state.amountTotal);
+    } else if (state.splitMode == SplitMode.shares) {
+      valid = splits.any((split) => split.shareValue > 0);
     }
     emit(state.copyWith(isSplitValid: valid));
   }
@@ -323,6 +346,8 @@ class AddExpenseWizardBloc
           );
 
       // The bucket is private, so the path is stored rather than a URL.
+      // The receipt went away with the group it was stored for.
+      if (state.receiptLocalPath != event.localPath) return;
       emit(
         state.copyWith(isUploadingReceipt: false, receiptCloudUrl: uploadPath),
       );
@@ -421,25 +446,6 @@ class AddExpenseWizardBloc
 
     emit(state.copyWith(splits: calculatedSplits));
     _validateSplits(emit, calculatedSplits);
-  }
-
-  void _onPayerChanged(
-    PayerChanged event,
-    Emitter<AddExpenseWizardState> emit,
-  ) {
-    List<PayerModel> currentPayers = List.from(state.payers);
-    final index = currentPayers.indexWhere((p) => p.userId == event.userId);
-    if (index >= 0) {
-      currentPayers[index] = PayerModel(
-        userId: event.userId,
-        amountPaid: event.amount,
-      );
-    } else {
-      currentPayers.add(
-        PayerModel(userId: event.userId, amountPaid: event.amount),
-      );
-    }
-    emit(state.copyWith(payers: currentPayers));
   }
 
   void _onSinglePayerSelected(

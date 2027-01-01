@@ -38,8 +38,6 @@ class SettingsState extends Equatable {
   String get currencySymbol =>
       AppCountries.getCurrencyForCountry(selectedCountryCode);
 
-  bool get isSetupCompleted => setupSkipped;
-
   // --- Constructor ---
   const SettingsState({
     this.status = SettingsStatus.initial,

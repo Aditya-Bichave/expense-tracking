@@ -302,26 +302,32 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         : names.join(', ');
   }
 
-  void _openExpense(
+  Future<void> _openExpense(
     BuildContext context,
     GroupEntity? group, [
     GroupExpense? expense,
-  ]) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: context.read<GroupExpensesBloc>()),
-          BlocProvider.value(value: context.read<GroupMembersBloc>()),
-          BlocProvider.value(value: context.read<GroupBalancesBloc>()),
-        ],
-        child: AddGroupExpensePage(
-          groupId: widget.groupId,
-          currency: expense?.currency ?? group?.currency ?? 'USD',
-          initialExpense: expense,
+  ]) {
+    // Read now: this page may be gone while the other is still open.
+    final expenses = context.read<GroupExpensesBloc>();
+    final members = context.read<GroupMembersBloc>();
+    final balances = context.read<GroupBalancesBloc>();
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: expenses),
+            BlocProvider.value(value: members),
+            BlocProvider.value(value: balances),
+          ],
+          child: AddGroupExpensePage(
+            groupId: widget.groupId,
+            currency: expense?.currency ?? group?.currency ?? 'USD',
+            initialExpense: expense,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   GroupEntity? _currentGroup(BuildContext context) {
     final groupsState = context.watch<GroupsBloc>().state;
