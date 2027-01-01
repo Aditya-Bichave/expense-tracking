@@ -11,8 +11,8 @@
     "e2e:report": "playwright show-report playwright-report"
   },
   "dependencies": {
-    "@playwright/test": "1.58.2",
-    "dotenv": "17.3.1",
+    "@playwright/test": "1.66.1",
+    "dotenv": "18.0.10",
     "http-server": "^14.1.1"
   }
 }
