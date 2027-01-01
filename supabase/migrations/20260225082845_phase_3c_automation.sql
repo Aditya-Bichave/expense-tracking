@@ -6,7 +6,7 @@ alter table public.profiles add column if not exists upi_id text;
 
 -- Add Audit columns to expenses
 -- created_at and updated_at already exist
-alter table public.expenses
+alter table public.expenses 
 add column if not exists created_by uuid references auth.users(id),
 add column if not exists updated_by uuid references auth.users(id);
 
@@ -33,10 +33,10 @@ begin
     if new.created_by is null then
        new.created_by := auth.uid();
     end if;
-    -- If created_by is still null (e.g. cron), allow it or handle?
-    -- If auth.uid() is null (cron), created_by might be null.
+    -- If created_by is still null (e.g. cron), allow it or handle? 
+    -- If auth.uid() is null (cron), created_by might be null. 
     -- In cron case, we pass creator_id explicitly in insert.
-
+    
     if new.updated_by is null then
        new.updated_by := new.created_by;
     end if;
@@ -44,9 +44,9 @@ begin
     -- Prevent changing created_by/created_at
     new.created_by := old.created_by;
     new.created_at := old.created_at;
-
+    
     -- Set updated info
-    new.updated_by := auth.uid();
+    new.updated_by := auth.uid(); 
     -- Note: If auth.uid() is null (cron updating), we might want to preserve old or set to specific system ID.
     -- For now, keep as is.
     new.updated_at := now();
@@ -79,7 +79,7 @@ begin
   p_currency := payload->>'currency';
   p_notes := payload->>'notes';
 
-  -- If group_id in payload is null, try to use from recurring rule?
+  -- If group_id in payload is null, try to use from recurring rule? 
   -- The payload should contain it ideally.
 
   insert into public.expenses (group_id, created_by, title, amount, currency, notes, occurred_at)
@@ -98,7 +98,7 @@ declare
   new_date timestamptz;
   execution_time timestamptz := now();
 begin
-  for r in
+  for r in 
     select * from public.recurring_rules
     where is_active = true and next_due_date <= execution_time
     for update skip locked

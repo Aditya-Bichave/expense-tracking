@@ -3,13 +3,6 @@
 -- See docs/core/SECURITY_MODEL.md.
 
 -- ---------------------------------------------------------------------------
--- 1. Columns the app writes that no earlier migration creates
--- ---------------------------------------------------------------------------
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS upi_id TEXT;
-ALTER TABLE public.settlements ADD COLUMN IF NOT EXISTS note TEXT;
-ALTER TABLE public.settlements ADD COLUMN IF NOT EXISTS proof_url TEXT;
-
--- ---------------------------------------------------------------------------
 -- 2. Membership helpers
 --
 -- A policy on group_members that itself selects from group_members fails with
@@ -78,33 +71,39 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA private TO anon, authenticated, service
 
 -- ---------------------------------------------------------------------------
 -- 3. RLS policies
--- Names cover both earlier migrations and the SQL that used to live in
--- supabase/rls, which was applied by hand.
+-- Policies add up: one forgotten old policy keeps its hole open. Several were
+-- created by hand under other names, so all of them go before the new ones come.
 -- ---------------------------------------------------------------------------
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.groups ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.expense_payers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.expense_splits ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.settlements ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.recurring_rules ENABLE ROW LEVEL SECURITY;
+DO $$
+DECLARE
+  tbl text;
+  pol name;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY[
+    'profiles', 'groups', 'group_members', 'group_invites', 'expenses',
+    'expense_payers', 'expense_splits', 'settlements', 'recurring_rules',
+    'user_fcm_tokens', 'nudge_logs', 'group_budgets', 'group_goals',
+    'group_goal_contributions', 'recurring_expenses'
+  ] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
+    FOR pol IN
+      SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = tbl
+    LOOP
+      EXECUTE format('DROP POLICY %I ON public.%I', pol, tbl);
+    END LOOP;
+  END LOOP;
+END;
+$$;
 
 -- profiles
-DROP POLICY IF EXISTS "Users can read own profile" ON public.profiles;
-DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
 CREATE POLICY "Users can view own profile" ON public.profiles
   FOR SELECT TO authenticated USING (id = auth.uid());
-DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 CREATE POLICY "Users can insert own profile" ON public.profiles
   FOR INSERT TO authenticated WITH CHECK (id = auth.uid());
-DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile" ON public.profiles
   FOR UPDATE TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
 
 -- groups
-DROP POLICY IF EXISTS "Members can view groups" ON public.groups;
-DROP POLICY IF EXISTS "Users can view joined groups" ON public.groups;
 -- INSERT ... RETURNING checks this before the trigger adds the creator as a
 -- member, hence the second branch.
 CREATE POLICY "Users can view joined groups" ON public.groups
@@ -112,57 +111,41 @@ CREATE POLICY "Users can view joined groups" ON public.groups
     private.is_group_member(id)
     OR (created_by = auth.uid() AND NOT private.group_has_members(id))
   );
-DROP POLICY IF EXISTS "Users can create groups" ON public.groups;
 CREATE POLICY "Users can create groups" ON public.groups
   FOR INSERT TO authenticated WITH CHECK (created_by = auth.uid());
-DROP POLICY IF EXISTS "Admins can update groups" ON public.groups;
 CREATE POLICY "Admins can update groups" ON public.groups
   FOR UPDATE TO authenticated
   USING (private.is_group_admin(id)) WITH CHECK (private.is_group_admin(id));
-DROP POLICY IF EXISTS "Admins can delete groups" ON public.groups;
 CREATE POLICY "Admins can delete groups" ON public.groups
   FOR DELETE TO authenticated USING (private.is_group_admin(id));
 
 -- group_members. Joining happens only through the invite function or the
 -- group-creation trigger, so there is no INSERT policy.
-DROP POLICY IF EXISTS "Admins can add members" ON public.group_members;
-DROP POLICY IF EXISTS "Members can view other members" ON public.group_members;
-DROP POLICY IF EXISTS "Users can view members of their groups" ON public.group_members;
 CREATE POLICY "Users can view members of their groups" ON public.group_members
   FOR SELECT TO authenticated USING (private.is_group_member(group_id));
-DROP POLICY IF EXISTS "Admins can update members" ON public.group_members;
-DROP POLICY IF EXISTS "Admins can update member roles" ON public.group_members;
 CREATE POLICY "Admins can update member roles" ON public.group_members
   FOR UPDATE TO authenticated
   USING (private.is_group_admin(group_id)) WITH CHECK (private.is_group_admin(group_id));
-DROP POLICY IF EXISTS "Admins can kick members" ON public.group_members;
 CREATE POLICY "Admins can kick members" ON public.group_members
   FOR DELETE TO authenticated USING (private.is_group_admin(group_id));
-DROP POLICY IF EXISTS "Members can leave" ON public.group_members;
-DROP POLICY IF EXISTS "Users can leave group" ON public.group_members;
 CREATE POLICY "Users can leave group" ON public.group_members
   FOR DELETE TO authenticated USING (user_id = auth.uid());
 
 -- group_invites
-DROP POLICY IF EXISTS "Admins manage invites" ON public.group_invites;
 CREATE POLICY "Admins manage invites" ON public.group_invites
   FOR ALL TO authenticated
   USING (private.is_group_admin(group_id))
   WITH CHECK (private.is_group_admin(group_id) AND created_by = auth.uid());
 
 -- expenses
-DROP POLICY IF EXISTS "Members can view expenses" ON public.expenses;
 CREATE POLICY "Members can view expenses" ON public.expenses
   FOR SELECT TO authenticated USING (private.is_group_member(group_id));
-DROP POLICY IF EXISTS "Members can insert expenses" ON public.expenses;
 CREATE POLICY "Members can insert expenses" ON public.expenses
   FOR INSERT TO authenticated
   WITH CHECK (private.can_write_group(group_id) AND created_by = auth.uid());
-DROP POLICY IF EXISTS "Members can update expenses" ON public.expenses;
 CREATE POLICY "Members can update expenses" ON public.expenses
   FOR UPDATE TO authenticated
   USING (private.can_write_group(group_id)) WITH CHECK (private.can_write_group(group_id));
-DROP POLICY IF EXISTS "Creators and admins can delete expenses" ON public.expenses;
 CREATE POLICY "Creators and admins can delete expenses" ON public.expenses
   FOR DELETE TO authenticated USING (
     (created_by = auth.uid() AND private.can_write_group(group_id))
@@ -170,37 +153,29 @@ CREATE POLICY "Creators and admins can delete expenses" ON public.expenses
   );
 
 -- expense_payers and expense_splits follow their parent expense
-DROP POLICY IF EXISTS "Members can view payers" ON public.expense_payers;
 CREATE POLICY "Members can view payers" ON public.expense_payers
   FOR SELECT TO authenticated
   USING (private.is_group_member(private.expense_group_id(expense_id)));
-DROP POLICY IF EXISTS "Members can insert payers" ON public.expense_payers;
 CREATE POLICY "Members can insert payers" ON public.expense_payers
   FOR INSERT TO authenticated
   WITH CHECK (private.can_write_group(private.expense_group_id(expense_id)));
-DROP POLICY IF EXISTS "Members can delete payers" ON public.expense_payers;
 CREATE POLICY "Members can delete payers" ON public.expense_payers
   FOR DELETE TO authenticated
   USING (private.can_write_group(private.expense_group_id(expense_id)));
 
-DROP POLICY IF EXISTS "Members can view splits" ON public.expense_splits;
 CREATE POLICY "Members can view splits" ON public.expense_splits
   FOR SELECT TO authenticated
   USING (private.is_group_member(private.expense_group_id(expense_id)));
-DROP POLICY IF EXISTS "Members can insert splits" ON public.expense_splits;
 CREATE POLICY "Members can insert splits" ON public.expense_splits
   FOR INSERT TO authenticated
   WITH CHECK (private.can_write_group(private.expense_group_id(expense_id)));
-DROP POLICY IF EXISTS "Members can delete splits" ON public.expense_splits;
 CREATE POLICY "Members can delete splits" ON public.expense_splits
   FOR DELETE TO authenticated
   USING (private.can_write_group(private.expense_group_id(expense_id)));
 
 -- settlements: you can only record a payment you made, for a positive amount
-DROP POLICY IF EXISTS "Members can view settlements" ON public.settlements;
 CREATE POLICY "Members can view settlements" ON public.settlements
   FOR SELECT TO authenticated USING (private.is_group_member(group_id));
-DROP POLICY IF EXISTS "Members can create settlements" ON public.settlements;
 CREATE POLICY "Members can create settlements" ON public.settlements
   FOR INSERT TO authenticated WITH CHECK (
     private.can_write_group(group_id)
@@ -215,20 +190,60 @@ CREATE POLICY "Members can create settlements" ON public.settlements
 
 -- recurring_rules: the cron job creates expenses from these with elevated
 -- rights, so both group references must be a group the owner can write to.
-DROP POLICY IF EXISTS "Users can insert own recurring rules" ON public.recurring_rules;
+CREATE POLICY "Users can select own recurring rules" ON public.recurring_rules
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Users can delete own recurring rules" ON public.recurring_rules
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
 CREATE POLICY "Users can insert own recurring rules" ON public.recurring_rules
   FOR INSERT TO authenticated WITH CHECK (
     user_id = auth.uid()
     AND private.can_write_group((expense_payload->>'group_id')::uuid)
     AND (group_id IS NULL OR group_id = (expense_payload->>'group_id')::uuid)
   );
-DROP POLICY IF EXISTS "Users can update own recurring rules" ON public.recurring_rules;
 CREATE POLICY "Users can update own recurring rules" ON public.recurring_rules
   FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (
     user_id = auth.uid()
     AND private.can_write_group((expense_payload->>'group_id')::uuid)
     AND (group_id IS NULL OR group_id = (expense_payload->>'group_id')::uuid)
   );
+
+-- user_fcm_tokens. nudge_logs has no policy: only edge functions may use it.
+CREATE POLICY "Users manage their own tokens" ON public.user_fcm_tokens
+  FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+
+-- Group budgets, goals and recurring expenses
+CREATE POLICY "Members can view group budgets" ON public.group_budgets
+  FOR SELECT TO authenticated USING (private.is_group_member(group_id));
+CREATE POLICY "Admins can manage group budgets" ON public.group_budgets
+  FOR ALL TO authenticated
+  USING (private.is_group_admin(group_id)) WITH CHECK (private.is_group_admin(group_id));
+CREATE POLICY "Members can view group goals" ON public.group_goals
+  FOR SELECT TO authenticated USING (private.is_group_member(group_id));
+CREATE POLICY "Members can manage group goals" ON public.group_goals
+  FOR ALL TO authenticated
+  USING (private.can_write_group(group_id)) WITH CHECK (private.can_write_group(group_id));
+-- The subqueries read group_goals under its own policies.
+CREATE POLICY "Members can view contributions" ON public.group_goal_contributions
+  FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.group_goals g WHERE g.id = goal_id));
+CREATE POLICY "Members can insert contributions" ON public.group_goal_contributions
+  FOR INSERT TO authenticated WITH CHECK (
+    user_id = auth.uid() AND EXISTS (
+      SELECT 1 FROM public.group_goals g
+      WHERE g.id = goal_id AND private.can_write_group(g.group_id)
+    )
+  );
+CREATE POLICY "Members can delete contributions" ON public.group_goal_contributions
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Members can view recurring expenses" ON public.recurring_expenses
+  FOR SELECT TO authenticated USING (private.is_group_member(group_id));
+CREATE POLICY "Members can manage recurring expenses" ON public.recurring_expenses
+  FOR ALL TO authenticated
+  USING (private.can_write_group(group_id))
+  WITH CHECK (private.can_write_group(group_id) AND created_by = auth.uid());
+
+-- Replaced by private.is_group_member.
+DROP FUNCTION IF EXISTS public.is_member_of(uuid);
 
 -- ---------------------------------------------------------------------------
 -- 4. Membership integrity triggers
@@ -259,6 +274,9 @@ BEGIN
   RETURN OLD;
 END;
 $$;
+CREATE OR REPLACE TRIGGER ensure_admin_before_leave
+  BEFORE DELETE ON public.group_members
+  FOR EACH ROW EXECUTE FUNCTION public.check_last_admin_leave();
 
 CREATE OR REPLACE FUNCTION public.check_net_balance_before_leave()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER
@@ -281,6 +299,9 @@ BEGIN
   RETURN OLD;
 END;
 $$;
+CREATE OR REPLACE TRIGGER ensure_settled_before_leave
+  BEFORE DELETE ON public.group_members
+  FOR EACH ROW EXECUTE FUNCTION public.check_net_balance_before_leave();
 
 -- Only the role of a membership may change, and never the last admin's.
 CREATE OR REPLACE FUNCTION public.guard_group_member_update()
@@ -302,8 +323,7 @@ BEGIN
   RETURN NEW;
 END;
 $$;
-DROP TRIGGER IF EXISTS guard_group_member_update ON public.group_members;
-CREATE TRIGGER guard_group_member_update
+CREATE OR REPLACE TRIGGER guard_group_member_update
   BEFORE UPDATE ON public.group_members
   FOR EACH ROW EXECUTE FUNCTION public.guard_group_member_update();
 
@@ -348,9 +368,7 @@ LEFT JOIN received ON received.group_id = gm.group_id AND received.user_id = gm.
 -- ---------------------------------------------------------------------------
 -- 6. Expense RPCs: check the caller, not a caller-supplied id
 -- ---------------------------------------------------------------------------
--- Superseded overloads with no idempotency key and weaker checks.
-DROP FUNCTION IF EXISTS public.create_expense_transaction(
-  uuid, uuid, numeric, text, text, text, timestamptz, text, jsonb, jsonb);
+-- Superseded overload with no idempotency key and weaker checks.
 DROP FUNCTION IF EXISTS public.create_expense_transaction_from_json(jsonb, uuid);
 
 CREATE OR REPLACE FUNCTION public.create_expense_transaction(
@@ -434,7 +452,7 @@ BEGIN
   SELECT
     v_expense_id,
     (s->>'user_id')::uuid,
-    -- split_type predates share_type and is NOT NULL. It has no 'share' value,
+    -- split_type predates share_type. It has no 'share' value,
     -- and a resolved share is an exact amount.
     (CASE UPPER(s->>'share_type')
        WHEN 'EQUAL' THEN 'equal'
@@ -553,22 +571,28 @@ BEGIN
 END;
 $$;
 
+-- These keep the body they have; without a fixed search_path a caller could make
+-- them use a table of their own.
+ALTER FUNCTION public.process_due_recurring_rules() SET search_path = public, pg_temp;
+ALTER FUNCTION public.trigger_set_audit_fields() SET search_path = public, pg_temp;
+ALTER FUNCTION public.update_updated_at_column() SET search_path = public, pg_temp;
+
 -- ---------------------------------------------------------------------------
 -- 7. Invites: redeem atomically so max_uses cannot be raced past
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.redeem_group_invite(p_token_hash text, p_user_id uuid)
-RETURNS TABLE (status text, group_id uuid, group_name text, role public.member_role)
+RETURNS TABLE (status text, group_id uuid, group_name text, role public.group_role)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp AS $$
 DECLARE
   v_invite public.group_invites;
   v_name text;
-  v_role public.member_role;
+  v_role public.group_role;
 BEGIN
   SELECT * INTO v_invite FROM public.group_invites gi
   WHERE gi.token_hash = p_token_hash FOR UPDATE;
   IF NOT FOUND THEN
-    RETURN QUERY SELECT 'invalid', NULL::uuid, NULL::text, NULL::public.member_role;
+    RETURN QUERY SELECT 'invalid', NULL::uuid, NULL::text, NULL::public.group_role;
     RETURN;
   END IF;
 
@@ -581,11 +605,11 @@ BEGIN
   END IF;
 
   IF v_invite.expires_at < now() THEN
-    RETURN QUERY SELECT 'expired', NULL::uuid, NULL::text, NULL::public.member_role;
+    RETURN QUERY SELECT 'expired', NULL::uuid, NULL::text, NULL::public.group_role;
     RETURN;
   END IF;
   IF v_invite.max_uses > 0 AND v_invite.uses_count >= v_invite.max_uses THEN
-    RETURN QUERY SELECT 'limit_reached', NULL::uuid, NULL::text, NULL::public.member_role;
+    RETURN QUERY SELECT 'limit_reached', NULL::uuid, NULL::text, NULL::public.group_role;
     RETURN;
   END IF;
 
@@ -595,7 +619,7 @@ BEGIN
   SET uses_count = COALESCE(gi.uses_count, 0) + 1, updated_at = now()
   WHERE gi.id = v_invite.id;
 
-  RETURN QUERY SELECT 'joined', v_invite.group_id, v_name, COALESCE(v_invite.role, 'member'::public.member_role);
+  RETURN QUERY SELECT 'joined', v_invite.group_id, v_name, COALESCE(v_invite.role, 'member'::public.group_role);
 END;
 $$;
 
@@ -608,14 +632,14 @@ REVOKE ALL ON FUNCTION
   public.update_expense_with_relations(uuid, jsonb, jsonb, jsonb),
   public.create_expense_transaction_from_json(jsonb, uuid, text),
   public.process_due_recurring_rules(),
-  public.increment_invite_uses(uuid),
   public.redeem_group_invite(text, uuid),
   public.handle_new_user(),
   public.handle_new_group(),
   public.trigger_set_audit_fields(),
   public.check_last_admin_leave(),
   public.check_net_balance_before_leave(),
-  public.guard_group_member_update()
+  public.guard_group_member_update(),
+  public.update_group_goal_amount()
 FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION
@@ -624,7 +648,6 @@ GRANT EXECUTE ON FUNCTION
 TO authenticated;
 
 GRANT EXECUTE ON FUNCTION
-  public.increment_invite_uses(uuid),
   public.redeem_group_invite(text, uuid)
 TO service_role;
 

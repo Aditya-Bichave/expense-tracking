@@ -1,5 +1,5 @@
 -- SUPERSEDED, DO NOT RUN. The policies in force are in supabase/migrations
--- (last changed by 20270101000000_security_hardening.sql). Running this file
+-- (last changed by 20270101000001_security_hardening.sql). Running this file
 -- would bring back weaker ones.
 
 CREATE POLICY "Members can view expenses" ON expenses FOR SELECT USING (EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = expenses.group_id AND gm.user_id = auth.uid()));

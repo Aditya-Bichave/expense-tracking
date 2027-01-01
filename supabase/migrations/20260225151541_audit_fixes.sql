@@ -6,9 +6,8 @@ ADD COLUMN IF NOT EXISTS receipt_url TEXT,
 ADD COLUMN IF NOT EXISTS client_generated_id TEXT;
 
 -- Add unique constraint for idempotency
--- Using a partial index to allow multiple nulls if client_generated_id is not provided
-CREATE UNIQUE INDEX IF NOT EXISTS idx_expenses_client_generated_id
-ON public.expenses(client_generated_id)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_expenses_client_generated_id 
+ON public.expenses(client_generated_id) 
 WHERE client_generated_id IS NOT NULL;
 
 -- 2. Update create_expense_transaction RPC
@@ -136,7 +135,7 @@ $$;
 
 -- 3. Update create_expense_transaction_from_json Helper
 CREATE OR REPLACE FUNCTION public.create_expense_transaction_from_json(
-  payload jsonb,
+  payload jsonb, 
   creator_id uuid,
   p_client_generated_id text DEFAULT NULL
 )
@@ -164,28 +163,28 @@ BEGIN
   p_amount := (payload->>'amount')::numeric;
   p_currency := payload->>'currency';
   p_notes := payload->>'notes';
-  p_receipt_url := payload->>'receipt_url'; -- Extract if present
+  p_receipt_url := payload->>'receipt_url';
 
   INSERT INTO public.expenses (
-    group_id,
-    created_by,
-    title,
+    group_id, 
+    created_by, 
+    title, 
     description,
-    amount,
-    currency,
-    notes,
+    amount, 
+    currency, 
+    notes, 
     occurred_at,
     receipt_url,
     client_generated_id
   )
   VALUES (
-    p_group_id,
-    creator_id,
+    p_group_id, 
+    creator_id, 
+    p_title, 
     p_title,
-    p_title,
-    p_amount,
-    p_currency,
-    p_notes,
+    p_amount, 
+    p_currency, 
+    p_notes, 
     now(),
     p_receipt_url,
     p_client_generated_id
@@ -196,7 +195,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- 4. Update Recurring Processor to use Deterministic IDs
+-- 4. Update Recurring Processor
 CREATE OR REPLACE FUNCTION public.process_due_recurring_rules()
 RETURNS void AS $$
 DECLARE
@@ -211,17 +210,14 @@ BEGIN
     FOR UPDATE SKIP LOCKED
   LOOP
     BEGIN
-      -- Generate Deterministic ID: rule_id + due_date (ISO string)
       deterministic_id := r.id::text || '_' || r.next_due_date::text;
 
-      -- Execute with ID
       PERFORM public.create_expense_transaction_from_json(
-        r.expense_payload,
+        r.expense_payload, 
         r.user_id,
         deterministic_id
       );
 
-      -- Reschedule
       IF r.frequency = 'DAILY' THEN
         new_date := r.next_due_date + interval '1 day';
       ELSIF r.frequency = 'WEEKLY' THEN
@@ -231,7 +227,7 @@ BEGIN
       ELSIF r.frequency = 'YEARLY' THEN
         new_date := r.next_due_date + interval '1 year';
       ELSE
-         new_date := r.next_due_date + interval '1 day'; -- Fallback
+         new_date := r.next_due_date + interval '1 day';
       END IF;
 
       UPDATE public.recurring_rules

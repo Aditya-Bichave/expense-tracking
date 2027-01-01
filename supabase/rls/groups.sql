@@ -1,5 +1,5 @@
 -- SUPERSEDED, DO NOT RUN. The policies in force are in supabase/migrations
--- (last changed by 20270101000000_security_hardening.sql). Running this file
+-- (last changed by 20270101000001_security_hardening.sql). Running this file
 -- would bring back weaker ones.
 
 CREATE POLICY "Users can create groups" ON groups FOR INSERT WITH CHECK (auth.uid() = created_by);
