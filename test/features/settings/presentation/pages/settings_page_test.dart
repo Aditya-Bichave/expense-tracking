@@ -52,7 +52,7 @@ class _FakeDataManagementEvent extends Fake implements DataManagementEvent {}
 class _FakeAuthEvent extends Fake implements AuthEvent {}
 
 /// A url_launcher platform that reports every launch attempt as refused, which
-/// is what drives the "Could not launch" toast.
+/// is what drives the "Could not open" toast.
 class _RefusingUrlLauncher extends Fake
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform {
@@ -339,7 +339,7 @@ void main() {
   });
 
   group('SettingsPage external links', () {
-    // Regression: the failure toast used to read a bare "Could not launch "
+    // Regression: the failure toast used to read a bare "Could not open "
     // with the URL dropped by the same lost interpolation as the error toasts.
     testWidgets('a refused launch names the URL it could not open', (
       tester,
@@ -362,7 +362,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Could not launch ${ExternalUrls.help}'),
+        find.text('Could not open ${ExternalUrls.help}'),
         findsOneWidget,
       );
     });
