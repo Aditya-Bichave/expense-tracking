@@ -91,7 +91,7 @@ class AppTextField extends StatelessWidget {
             filled: true,
             fillColor: enabled
                 ? kit.colors.surfaceContainer
-                : kit.colors.surface.withOpacity(0.5),
+                : kit.colors.surface.withValues(alpha: 0.5),
           ),
           style: kit.typography.body,
           obscureText: obscureText,

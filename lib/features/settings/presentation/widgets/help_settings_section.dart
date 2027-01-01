@@ -67,12 +67,15 @@ class HelpSettingsSection extends StatelessWidget {
                     : () {
                         log.info("Share button tapped.");
                         final box = context.findRenderObject() as RenderBox?;
-                        Share.share(
-                          'Check out Spend Savvy! It helps me track my expenses and stay on budget.',
-                          subject: 'Spend Savvy - Expense Tracker',
-                          sharePositionOrigin: box != null
-                              ? box.localToGlobal(Offset.zero) & box.size
-                              : null,
+                        SharePlus.instance.share(
+                          ShareParams(
+                            text:
+                                'Check out Spend Savvy! It helps me track my expenses and stay on budget.',
+                            subject: 'Spend Savvy - Expense Tracker',
+                            sharePositionOrigin: box != null
+                                ? box.localToGlobal(Offset.zero) & box.size
+                                : null,
+                          ),
                         );
                       },
               );

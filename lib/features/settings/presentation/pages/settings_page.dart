@@ -228,7 +228,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (isOverallLoading)
                   Positioned.fill(
                     child: Container(
-                      color: Colors.black.withOpacity(0.5),
+                      color: Colors.black.withValues(alpha: 0.5),
                       child: Center(
                         child: AppCard(
                           padding: kit.spacing.allLg,

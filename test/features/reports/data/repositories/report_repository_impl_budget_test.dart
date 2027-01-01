@@ -45,7 +45,6 @@ void main() {
     // Stub unrelated repositories
     final mockIncomeRepository = MockIncomeRepository();
     final mockCategoryRepository = MockCategoryRepository();
-    final mockAccountRepository = MockAssetAccountRepository();
     final mockGoalRepository = MockGoalRepository();
     final mockGoalContributionRepository = MockGoalContributionRepository();
 
@@ -53,7 +52,6 @@ void main() {
       expenseRepository: mockExpenseRepository,
       incomeRepository: mockIncomeRepository,
       categoryRepository: mockCategoryRepository,
-      accountRepository: mockAccountRepository,
       budgetRepository: mockBudgetRepo,
       goalRepository: mockGoalRepository,
       goalContributionRepository: mockGoalContributionRepository,

@@ -101,8 +101,8 @@ class TrashBinView extends StatelessWidget {
                   return AppListTile(
                     leading: CircleAvatar(
                       backgroundColor: isExpense
-                          ? kit.colors.error.withOpacity(0.1)
-                          : kit.colors.success.withOpacity(0.1),
+                          ? kit.colors.error.withValues(alpha: 0.1)
+                          : kit.colors.success.withValues(alpha: 0.1),
                       child: Icon(
                         isExpense ? Icons.arrow_downward : Icons.arrow_upward,
                         color: isExpense

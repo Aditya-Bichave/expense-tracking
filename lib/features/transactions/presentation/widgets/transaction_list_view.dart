@@ -102,7 +102,7 @@ class _TransactionListViewState extends State<TransactionListView> {
               Icon(
                 Icons.receipt_long_outlined,
                 size: 60,
-                color: theme.colorScheme.secondary.withOpacity(0.7),
+                color: theme.colorScheme.secondary.withValues(alpha: 0.7),
               ),
               const SizedBox(height: 16),
               Text(
@@ -271,7 +271,9 @@ class _TransactionListViewState extends State<TransactionListView> {
           },
           child: isSelected
               ? ColoredBox(
-                  color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.3,
+                  ),
                   child: animatedCard,
                 )
               : animatedCard,

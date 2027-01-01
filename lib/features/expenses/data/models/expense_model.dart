@@ -136,6 +136,53 @@ class ExpenseModel extends HiveObject {
     );
   }
 
+  /// A copy in another category. Everything else is kept.
+  ExpenseModel withCategory(
+    String? categoryId,
+    CategorizationStatus status, [
+    double? confidenceScore,
+  ]) => _copy(
+    categoryId: categoryId,
+    categorizationStatusValue: status.value,
+    confidenceScoreValue: confidenceScore,
+    deletedAt: deletedAt,
+  );
+
+  /// A copy that is in the trash since [deletedAt], or back out of it if null.
+  ExpenseModel withDeletedAt(DateTime? deletedAt) => _copy(
+    categoryId: categoryId,
+    categorizationStatusValue: categorizationStatusValue,
+    confidenceScoreValue: confidenceScoreValue,
+    deletedAt: deletedAt,
+  );
+
+  ExpenseModel _copy({
+    required String? categoryId,
+    required String categorizationStatusValue,
+    required double? confidenceScoreValue,
+    required DateTime? deletedAt,
+  }) => ExpenseModel(
+    id: id,
+    title: title,
+    amount: amount,
+    date: date,
+    accountId: accountId,
+    isRecurring: isRecurring,
+    merchantId: merchantId,
+    groupId: groupId,
+    createdBy: createdBy,
+    currency: currency,
+    notes: notes,
+    receiptUrl: receiptUrl,
+    clientGeneratedId: clientGeneratedId,
+    payers: payers,
+    splits: splits,
+    categoryId: categoryId,
+    categorizationStatusValue: categorizationStatusValue,
+    confidenceScoreValue: confidenceScoreValue,
+    deletedAt: deletedAt,
+  );
+
   Expense toEntity() {
     return Expense(
       id: id,

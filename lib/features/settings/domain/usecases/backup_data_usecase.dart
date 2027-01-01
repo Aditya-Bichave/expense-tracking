@@ -108,29 +108,18 @@ class BackupDataUseCase implements UseCase<String?, BackupParams> {
           "[BackupUseCase] Platform is Non-Web. Prompting user for save file location...",
         );
         try {
-          final String? outputFile = await _filePickerService.saveFile(
+          final savedTo = await _filePickerService.saveFile(
             dialogTitle: 'Save Backup File',
             fileName: backupFilename,
-            allowedExtensions: ['json'],
+            bytes: utf8.encode(payloadString),
+            mimeType: 'application/json',
           );
-
-          if (outputFile == null) {
+          if (savedTo == null) {
             log.info("[BackupUseCase] User cancelled file picker.");
             return const Left(BackupFailure("Backup cancelled by user."));
           }
-          log.info("[BackupUseCase] User selected path: $outputFile");
-
-          String finalPath = outputFile;
-          if (!finalPath.toLowerCase().endsWith('.json')) {
-            finalPath += '.json';
-            log.info("[BackupUseCase] Appended .json extension: $finalPath");
-          }
-
-          log.info("[BackupUseCase] Writing JSON to file: $finalPath...");
-          final file = File(finalPath);
-          await file.writeAsString(payloadString, flush: true);
-          log.info("[BackupUseCase] File written successfully.");
-          return Right(finalPath);
+          log.info("[BackupUseCase] Backup file written.");
+          return Right(savedTo);
         } on PlatformException catch (e, s) {
           log.severe(
             "[BackupUseCase] PlatformException during saveFile: $e\n$s",

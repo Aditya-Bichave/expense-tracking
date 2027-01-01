@@ -250,12 +250,12 @@ class TransactionFormState extends State<TransactionForm> {
     final isExpense = _transactionType == TransactionType.expense;
 
     final List<Color> expenseColors = [
-      context.kit.colors.errorContainer.withOpacity(0.7),
+      context.kit.colors.errorContainer.withValues(alpha: 0.7),
       context.kit.colors.errorContainer,
     ];
     final List<Color> incomeColors = [
       context.kit.colors.primaryContainer,
-      context.kit.colors.primaryContainer.withOpacity(0.7),
+      context.kit.colors.primaryContainer.withValues(alpha: 0.7),
     ];
 
     return Form(

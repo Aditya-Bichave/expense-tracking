@@ -145,11 +145,11 @@ class AppButton extends StatelessWidget {
     );
 
     final buttonStyle = ButtonStyle(
-      backgroundColor: MaterialStateProperty.all(backgroundColor),
-      foregroundColor: MaterialStateProperty.all(foregroundColor),
-      elevation: MaterialStateProperty.all(0),
-      padding: MaterialStateProperty.all(padding),
-      shape: MaterialStateProperty.all(
+      backgroundColor: WidgetStateProperty.all(backgroundColor),
+      foregroundColor: WidgetStateProperty.all(foregroundColor),
+      elevation: WidgetStateProperty.all(0),
+      padding: WidgetStateProperty.all(padding),
+      shape: WidgetStateProperty.all(
         RoundedRectangleBorder(
           borderRadius: kit.radii.button,
           side: borderColor != null
@@ -157,7 +157,9 @@ class AppButton extends StatelessWidget {
               : BorderSide.none,
         ),
       ),
-      overlayColor: MaterialStateProperty.all(foregroundColor.withOpacity(0.1)),
+      overlayColor: WidgetStateProperty.all(
+        foregroundColor.withValues(alpha: 0.1),
+      ),
     );
 
     Widget button = ElevatedButton(

@@ -1,68 +1,49 @@
-import 'package:expense_tracker/features/auth/presentation/pages/e2e_bypass_page.dart';
-// lib/router.dart
 import 'dart:async';
+
+import 'package:expense_tracker/core/auth/session_cubit.dart';
+import 'package:expense_tracker/core/auth/session_state.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/screens/initial_setup_screen.dart';
-import 'package:expense_tracker/core/utils/e2e_ready.dart';
-import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
-import 'package:expense_tracker/features/accounts/presentation/pages/add_edit_account_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/pages/accounts_tab_page.dart';
-import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
+import 'package:expense_tracker/features/accounts/presentation/pages/add_edit_account_page.dart';
+import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
+import 'package:expense_tracker/features/auth/presentation/pages/e2e_bypass_page.dart';
+import 'package:expense_tracker/features/auth/presentation/pages/lock_screen.dart';
+import 'package:expense_tracker/features/auth/presentation/pages/login_page.dart';
+import 'package:expense_tracker/features/auth/presentation/pages/verify_otp_page.dart';
 import 'package:expense_tracker/features/budgets/presentation/pages/add_edit_budget_page.dart';
 import 'package:expense_tracker/features/budgets/presentation/pages/budget_detail_page.dart';
 import 'package:expense_tracker/features/budgets_cats/presentation/pages/budgets_cats_tab_page.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/categories/presentation/pages/add_edit_category_screen.dart';
 import 'package:expense_tracker/features/categories/presentation/pages/category_management_screen.dart';
 import 'package:expense_tracker/features/dashboard/presentation/pages/dashboard_page.dart';
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
-import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
-import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
 import 'package:expense_tracker/features/goals/presentation/pages/add_edit_goal_page.dart';
-import 'package:expense_tracker/features/goals/presentation/pages/goal_detail_page.dart';
-import 'package:expense_tracker/features/income/domain/entities/income.dart';
+import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
+import 'package:expense_tracker/features/groups/presentation/pages/create_group_page.dart';
+import 'package:expense_tracker/features/groups/presentation/pages/group_detail_page.dart';
+import 'package:expense_tracker/features/groups/presentation/pages/group_list_page.dart';
+import 'package:expense_tracker/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:expense_tracker/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/add_edit_recurring_rule_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/recurring_rule_list_page.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/budget_performance_report/budget_performance_report_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/goal_progress_report/goal_progress_report_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/income_expense_report/income_expense_report_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/report_filter/report_filter_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/spending_category_report/spending_category_report_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/bloc/spending_time_report/spending_time_report_bloc.dart';
-import 'package:expense_tracker/features/reports/presentation/pages/budget_performance_page.dart';
-import 'package:expense_tracker/features/reports/presentation/pages/goal_progress_page.dart';
-import 'package:expense_tracker/features/reports/presentation/pages/income_vs_expense_page.dart';
-import 'package:expense_tracker/features/reports/presentation/pages/spending_by_category_page.dart';
-import 'package:expense_tracker/features/reports/presentation/pages/spending_over_time_page.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart';
+import 'package:expense_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:expense_tracker/features/settings/presentation/pages/trash_bin_page.dart';
-import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/transactions/presentation/pages/add_edit_transaction_page.dart';
-import 'package:expense_tracker/features/transactions/presentation/pages/transaction_detail_page.dart';
 import 'package:expense_tracker/features/transactions/presentation/pages/transaction_list_page.dart';
-import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/main_shell.dart';
+import 'package:expense_tracker/router/e2e_route_observer.dart';
+import 'package:expense_tracker/router/entity_pages.dart';
+import 'package:expense_tracker/router/report_routes.dart';
+import 'package:expense_tracker/ui_kit/showcase/ui_kit_showcase_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:expense_tracker/features/auth/presentation/pages/login_page.dart';
-import 'package:expense_tracker/features/groups/presentation/pages/create_group_page.dart';
-import 'package:expense_tracker/features/auth/presentation/pages/verify_otp_page.dart';
-import 'package:expense_tracker/features/groups/presentation/pages/group_list_page.dart';
-import 'package:expense_tracker/features/groups/presentation/pages/group_detail_page.dart';
-import 'package:expense_tracker/features/profile/presentation/pages/profile_setup_page.dart';
-import 'package:expense_tracker/features/profile/presentation/bloc/profile_bloc.dart';
-import 'package:expense_tracker/features/auth/presentation/pages/lock_screen.dart';
-import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
-import 'package:expense_tracker/core/auth/session_state.dart';
-import 'package:expense_tracker/core/auth/session_cubit.dart';
-import 'package:expense_tracker/ui_kit/showcase/ui_kit_showcase_page.dart';
-import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
+export 'package:expense_tracker/router/e2e_route_observer.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   late final List<StreamSubscription<dynamic>> _subscriptions;
@@ -205,7 +186,7 @@ class AppRouter {
                 name: RouteNames.dashboard,
                 pageBuilder: (context, state) =>
                     const NoTransitionPage(child: DashboardPage()),
-                routes: _buildReportSubRoutes(_rootNavigatorKey),
+                routes: reportRoutes(_rootNavigatorKey),
               ),
             ],
           ),
@@ -256,16 +237,14 @@ class AppRouter {
                         '${RouteNames.editTransaction}/:${RouteNames.paramTransactionId}',
                     name: RouteNames.editTransaction,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildEditTransactionPage(context, state),
+                    builder: editTransactionPage,
                   ),
                   GoRoute(
                     path:
                         '${RouteNames.transactionDetail}/:${RouteNames.paramTransactionId}',
                     name: RouteNames.transactionDetail,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildTransactionDetailPage(context, state),
+                    builder: transactionDetailPage,
                   ),
                 ],
               ),
@@ -340,8 +319,7 @@ class AppRouter {
                             '${RouteNames.editCategory}/:${RouteNames.paramId}',
                         name: RouteNames.editCategory,
                         parentNavigatorKey: _rootNavigatorKey,
-                        builder: (context, state) =>
-                            _buildEditCategoryPage(context, state),
+                        builder: editCategoryPage,
                       ),
                     ],
                   ),
@@ -355,15 +333,15 @@ class AppRouter {
                     path: '${RouteNames.editBudget}/:${RouteNames.paramId}',
                     name: RouteNames.editBudget,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildEditBudgetPage(context, state),
+                    builder: editBudgetPage,
                   ),
                   GoRoute(
                     path: '${RouteNames.budgetDetail}/:${RouteNames.paramId}',
                     name: RouteNames.budgetDetail,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildBudgetDetailPage(context, state),
+                    builder: (context, state) => BudgetDetailPage(
+                      budgetId: state.pathParameters[RouteNames.paramId]!,
+                    ),
                   ),
                   GoRoute(
                     path: RouteNames.addGoal,
@@ -375,15 +353,13 @@ class AppRouter {
                     path: '${RouteNames.editGoal}/:${RouteNames.paramId}',
                     name: RouteNames.editGoal,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildEditGoalPage(context, state),
+                    builder: editGoalPage,
                   ),
                   GoRoute(
                     path: '${RouteNames.goalDetail}/:${RouteNames.paramId}',
                     name: RouteNames.goalDetail,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildGoalDetailPage(context, state),
+                    builder: goalDetailPage,
                   ),
                 ],
               ),
@@ -408,8 +384,7 @@ class AppRouter {
                         '${RouteNames.editAccount}/:${RouteNames.paramAccountId}',
                     name: RouteNames.editAccount,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        _buildEditAccountPage(context, state),
+                    builder: editAccountPage,
                   ),
                 ],
               ),
@@ -434,8 +409,7 @@ class AppRouter {
                     path: '${RouteNames.editRecurring}/:${RouteNames.paramId}',
                     name: RouteNames.editRecurring,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        const AddEditRecurringRulePage(),
+                    builder: editRecurringRulePage,
                   ),
                 ],
               ),
@@ -469,393 +443,4 @@ class AppRouter {
       ),
     ],
   );
-
-  static List<RouteBase> _buildReportSubRoutes(
-    GlobalKey<NavigatorState> parentKey,
-  ) {
-    return [
-      GoRoute(
-        path: RouteNames.reportSpendingCategory,
-        name: RouteNames.reportSpendingCategory,
-        parentNavigatorKey: parentKey,
-        pageBuilder: (context, state) {
-          final filterBloc = sl<ReportFilterBloc>();
-          return MaterialPage(
-            key: state.pageKey,
-            child: BlocProvider<ReportFilterBloc>(
-              create: (_) => filterBloc,
-              child: BlocProvider<SpendingCategoryReportBloc>(
-                create: (_) =>
-                    sl<SpendingCategoryReportBloc>(param1: filterBloc),
-                child: const SpendingByCategoryPage(),
-              ),
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: RouteNames.reportSpendingTime,
-        name: RouteNames.reportSpendingTime,
-        parentNavigatorKey: parentKey,
-        pageBuilder: (context, state) {
-          final filterBloc = sl<ReportFilterBloc>();
-          return MaterialPage(
-            key: state.pageKey,
-            child: BlocProvider<ReportFilterBloc>(
-              create: (_) => filterBloc,
-              child: BlocProvider<SpendingTimeReportBloc>(
-                create: (_) => sl<SpendingTimeReportBloc>(param1: filterBloc),
-                child: const SpendingOverTimePage(),
-              ),
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: RouteNames.reportIncomeExpense,
-        name: RouteNames.reportIncomeExpense,
-        parentNavigatorKey: parentKey,
-        pageBuilder: (context, state) {
-          final filterBloc = sl<ReportFilterBloc>();
-          return MaterialPage(
-            key: state.pageKey,
-            child: BlocProvider<ReportFilterBloc>(
-              create: (_) => filterBloc,
-              child: BlocProvider<IncomeExpenseReportBloc>(
-                create: (_) => sl<IncomeExpenseReportBloc>(param1: filterBloc),
-                child: const IncomeVsExpensePage(),
-              ),
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: RouteNames.reportBudgetPerformance,
-        name: RouteNames.reportBudgetPerformance,
-        parentNavigatorKey: parentKey,
-        pageBuilder: (context, state) {
-          final filterBloc = sl<ReportFilterBloc>();
-          return MaterialPage(
-            key: state.pageKey,
-            child: BlocProvider<ReportFilterBloc>(
-              create: (_) => filterBloc,
-              child: BlocProvider<BudgetPerformanceReportBloc>(
-                create: (_) =>
-                    sl<BudgetPerformanceReportBloc>(param1: filterBloc),
-                child: const BudgetPerformancePage(),
-              ),
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: RouteNames.reportGoalProgress,
-        name: RouteNames.reportGoalProgress,
-        parentNavigatorKey: parentKey,
-        pageBuilder: (context, state) {
-          final filterBloc = sl<ReportFilterBloc>();
-          return MaterialPage(
-            key: state.pageKey,
-            child: BlocProvider<ReportFilterBloc>(
-              create: (_) => filterBloc,
-              child: BlocProvider<GoalProgressReportBloc>(
-                create: (_) => sl<GoalProgressReportBloc>(param1: filterBloc),
-                child: const GoalProgressPage(),
-              ),
-            ),
-          );
-        },
-      ),
-    ];
-  }
-
-  static Widget _buildTransactionDetailPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final id = state.pathParameters[RouteNames.paramTransactionId];
-    TransactionEntity? transaction;
-    if (state.extra is TransactionEntity) {
-      transaction = state.extra is TransactionEntity
-          ? state.extra as TransactionEntity
-          : throw Exception(
-              "Transaction ID required",
-            ); // Fallback not possible since its required
-    } else {
-      log.warning(
-        "[AppRouter] Txn Detail route received 'extra' of unexpected type or null. Extra: ${state.extra?.runtimeType}",
-      );
-    }
-    if (id == null) {
-      log.severe("[AppRouter] Txn Detail route missing ID!");
-      return BridgeScaffold(
-        appBar: AppBar(),
-        body: const Center(
-          child: Text("Error: Could not load transaction details"),
-        ),
-      );
-    }
-    if (transaction != null && transaction.id != id) {
-      log.warning(
-        "[AppRouter] Txn Detail route ID mismatch (Path: $id, Extra: ${transaction.id}). Ignoring extra.",
-      );
-      transaction = null;
-    }
-    return TransactionDetailPage(transactionId: id, transaction: transaction);
-  }
-
-  static Widget _buildEditTransactionPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final transactionId = state.pathParameters[RouteNames.paramTransactionId];
-    dynamic initialData = state.extra;
-    if (initialData != null &&
-        !(initialData is Expense ||
-            initialData is Income ||
-            initialData is TransactionEntity)) {
-      log.warning(
-        "[AppRouter] Edit Txn route received 'extra' of unexpected type: ${state.extra?.runtimeType}. Ignoring.",
-      );
-      initialData = null;
-    }
-    // Validate ID if initialData has one
-    String? extraId;
-    if (initialData is TransactionEntity) {
-      extraId = initialData.id;
-    } else if (initialData is Expense) {
-      extraId = initialData.id;
-    } else if (initialData is Income) {
-      extraId = initialData.id;
-    }
-
-    if (transactionId != null && extraId != null && transactionId != extraId) {
-      log.warning(
-        "[AppRouter] Edit Txn route ID mismatch (Path: $transactionId, Extra: $extraId). Ignoring extra.",
-      );
-      initialData = null;
-    }
-
-    if (transactionId == null && initialData == null) {
-      log.severe(
-        "[AppRouter] Edit Txn route called without transaction ID or initial data!",
-      );
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Transaction Data")),
-      );
-    }
-    return AddEditTransactionPage(initialTransactionData: initialData);
-  }
-
-  static Widget _buildEditCategoryPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final categoryId = state.pathParameters[RouteNames.paramId];
-    Category? category = state.extra is Category
-        ? (state.extra is Category ? state.extra as Category : null)
-        : null;
-    final Map<String, dynamic>? extraMap = state.extra is Map<String, dynamic>
-        ? (state.extra is Map<String, dynamic>
-              ? state.extra as Map<String, dynamic>
-              : null)
-        : null;
-    final CategoryType? initialType = extraMap?['initialType'] as CategoryType?;
-
-    if (categoryId == null) {
-      log.severe("[AppRouter] Edit Category route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Category ID")),
-      );
-    }
-    if (category != null && category.id != categoryId) {
-      log.warning(
-        "[AppRouter] Edit Category route ID mismatch (Path: $categoryId, Extra: ${category.id}). Ignoring extra.",
-      );
-      category = null;
-    }
-    return AddEditCategoryScreen(
-      initialCategory: category,
-      initialType: initialType,
-    );
-  }
-
-  static Widget _buildEditAccountPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final accountId = state.pathParameters[RouteNames.paramAccountId];
-    AssetAccount? account = state.extra is AssetAccount
-        ? state.extra as AssetAccount
-        : null;
-    if (accountId == null) {
-      log.severe("[AppRouter] Edit Account route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Account ID")),
-      );
-    }
-    if (account != null && account.id != accountId) {
-      log.warning(
-        "[AppRouter] Edit Account route ID mismatch (Path: $accountId, Extra: ${account.id}). Ignoring extra.",
-      );
-      account = null;
-    }
-    return AddEditAccountPage(accountId: accountId, account: account);
-  }
-
-  static Widget _buildEditBudgetPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final budgetId = state.pathParameters[RouteNames.paramId];
-    Budget? budget = state.extra is Budget ? state.extra as Budget : null;
-    if (budgetId == null) {
-      log.severe("[AppRouter] Edit Budget route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Budget ID")),
-      );
-    }
-    if (budget != null && budget.id != budgetId) {
-      log.warning(
-        "[AppRouter] Edit Budget route ID mismatch (Path: $budgetId, Extra: ${budget.id}). Ignoring extra.",
-      );
-      budget = null;
-    }
-    return AddEditBudgetPage(initialBudget: budget);
-  }
-
-  static Widget _buildBudgetDetailPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final budgetId = state.pathParameters[RouteNames.paramId];
-    if (budgetId == null) {
-      log.severe("[AppRouter] Budget Detail route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Budget ID")),
-      );
-    }
-    return BudgetDetailPage(budgetId: budgetId);
-  }
-
-  static Widget _buildEditGoalPage(BuildContext context, GoRouterState state) {
-    final goalId = state.pathParameters[RouteNames.paramId];
-    Goal? goal = state.extra is Goal ? state.extra as Goal : null;
-    if (goalId == null) {
-      log.severe("[AppRouter] Edit Goal route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Goal ID")),
-      );
-    }
-    if (goal != null && goal.id != goalId) {
-      log.warning(
-        "[AppRouter] Edit Goal route ID mismatch (Path: $goalId, Extra: ${goal.id}). Ignoring extra.",
-      );
-      goal = null;
-    }
-    return AddEditGoalPage(initialGoal: goal);
-  }
-
-  static Widget _buildGoalDetailPage(
-    BuildContext context,
-    GoRouterState state,
-  ) {
-    final goalId = state.pathParameters[RouteNames.paramId];
-    Goal? goal = state.extra is Goal ? state.extra as Goal : null;
-    if (goalId == null) {
-      log.severe("[AppRouter] Goal Detail route called without ID!");
-      return const BridgeScaffold(
-        appBar: null,
-        body: Center(child: Text("Error: Missing Goal ID")),
-      );
-    }
-    if (goal != null && goal.id != goalId) {
-      log.warning(
-        "[AppRouter] Goal Detail route ID mismatch (Path: $goalId, Extra: ${goal.id}). Ignoring extra.",
-      );
-      goal = null;
-    }
-    return GoalDetailPage(goalId: goalId, initialGoal: goal);
-  }
-}
-
-class GoRouterObserver extends NavigatorObserver {
-  void _signalRouteSettled() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      signalE2EReady();
-    });
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    final String pushedRoute =
-        route.settings.name ??
-        _sanitizeArgs(route.settings.arguments) ??
-        route.toString();
-    final String? previousRouteName =
-        previousRoute?.settings.name ??
-        _sanitizeArgs(previousRoute?.settings.arguments);
-    log.fine('GoRouter Pushed: ${previousRouteName ?? 'null'} -> $pushedRoute');
-    _signalRouteSettled();
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    final String poppedRoute =
-        route.settings.name ??
-        _sanitizeArgs(route.settings.arguments) ??
-        route.toString();
-    final String? previousRouteName =
-        previousRoute?.settings.name ??
-        _sanitizeArgs(previousRoute?.settings.arguments);
-    log.fine(
-      'GoRouter Popped: $poppedRoute -> Returning to ${previousRouteName ?? 'null'}',
-    );
-    _signalRouteSettled();
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    final String removedRoute =
-        route.settings.name ??
-        _sanitizeArgs(route.settings.arguments) ??
-        route.toString();
-    final String? previousRouteName =
-        previousRoute?.settings.name ??
-        _sanitizeArgs(previousRoute?.settings.arguments);
-    log.fine(
-      'GoRouter Removed: $removedRoute (Previous was: ${previousRouteName ?? 'null'})',
-    );
-    _signalRouteSettled();
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    final String oldRouteName =
-        oldRoute?.settings.name ??
-        _sanitizeArgs(oldRoute?.settings.arguments) ??
-        'null';
-    final String newRouteName =
-        newRoute?.settings.name ??
-        _sanitizeArgs(newRoute?.settings.arguments) ??
-        'null';
-    log.fine('GoRouter Replaced: $oldRouteName with $newRouteName');
-    _signalRouteSettled();
-  }
-
-  String? _sanitizeArgs(Object? args) {
-    if (args == null) return null;
-    // Allow numbers and booleans (usually IDs or flags)
-    if (args is num || args is bool) {
-      return args.toString();
-    }
-    // Mask Strings (could be PII like phone numbers) and complex objects
-    return '<${args.runtimeType}>';
-  }
 }

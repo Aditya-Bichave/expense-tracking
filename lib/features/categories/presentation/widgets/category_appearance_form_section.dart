@@ -125,7 +125,9 @@ class CategoryAppearanceFormSection extends StatelessWidget {
               decoration: BridgeDecoration(
                 color: selectedColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: theme.dividerColor.withOpacity(0.5)),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.5),
+                ),
               ),
             ),
           ),

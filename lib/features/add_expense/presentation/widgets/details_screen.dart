@@ -172,7 +172,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         return ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: topCategories.length,
-                          separatorBuilder: (_, __) => kit.spacing.wSm,
+                          separatorBuilder: (_, _) => kit.spacing.wSm,
                           itemBuilder: (context, index) {
                             final cat = topCategories[index];
                             final isSelected = state.categoryId == cat.id;

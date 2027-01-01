@@ -52,7 +52,7 @@ void main() {
     final theme = Theme.of(context);
     expect(
       textWidget.style?.color,
-      theme.colorScheme.onSurface.withOpacity(0.7),
+      theme.colorScheme.onSurface.withValues(alpha: 0.7),
     );
   });
 }

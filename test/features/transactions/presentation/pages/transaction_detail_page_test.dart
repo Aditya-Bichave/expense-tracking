@@ -193,12 +193,12 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, __) => buildTestWidget(transaction: mockTransaction),
+            builder: (_, _) => buildTestWidget(transaction: mockTransaction),
           ),
           GoRoute(
             path: '/edit/:transactionId',
             name: RouteNames.editTransaction,
-            builder: (_, __) => const SizedBox.shrink(),
+            builder: (_, _) => const SizedBox.shrink(),
           ),
         ],
       );

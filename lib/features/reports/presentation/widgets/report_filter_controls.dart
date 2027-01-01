@@ -211,7 +211,7 @@ class _ReportFilterSheetContentState extends State<ReportFilterSheetContent> {
 
                       // Transaction Type Filter
                       DropdownButtonFormField<TransactionType?>(
-                        value:
+                        initialValue:
                             _tempSelectedTransactionType, // Use local temp state
                         decoration: InputDecoration(
                           labelText: 'Transaction Type',

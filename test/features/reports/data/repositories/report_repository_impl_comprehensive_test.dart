@@ -43,7 +43,6 @@ void main() {
   late MockExpenseRepository mockExpenseRepository;
   late MockIncomeRepository mockIncomeRepository;
   late MockCategoryRepository mockCategoryRepository;
-  late MockAssetAccountRepository mockAccountRepository;
   late MockBudgetRepository mockBudgetRepository;
   late MockGoalRepository mockGoalRepository;
   late MockGoalContributionRepository mockGoalContributionRepository;
@@ -52,7 +51,6 @@ void main() {
     mockExpenseRepository = MockExpenseRepository();
     mockIncomeRepository = MockIncomeRepository();
     mockCategoryRepository = MockCategoryRepository();
-    mockAccountRepository = MockAssetAccountRepository();
     mockBudgetRepository = MockBudgetRepository();
     mockGoalRepository = MockGoalRepository();
     mockGoalContributionRepository = MockGoalContributionRepository();
@@ -61,7 +59,6 @@ void main() {
       expenseRepository: mockExpenseRepository,
       incomeRepository: mockIncomeRepository,
       categoryRepository: mockCategoryRepository,
-      accountRepository: mockAccountRepository,
       budgetRepository: mockBudgetRepository,
       goalRepository: mockGoalRepository,
       goalContributionRepository: mockGoalContributionRepository,
@@ -372,7 +369,7 @@ void main() {
         // Monthly granularity -> grouped to 1st of month
         // Current: Oct 1, Previous: Sep 1
         expect(report.spendingData.first.currentAmount, 100.0);
-        expect(report.spendingData.first.amount.previousValue, null);
+        expect(report.spendingData.first.amount.previousValue, 80.0);
       },
     );
   });
@@ -466,11 +463,9 @@ void main() {
         expect(result.isRight(), true);
         final report = result.getOrElse(() => throw Exception('Failed'));
 
-        // Similar to time series, `periodStart` is used as key.
-        // Oct 1 vs Sep 1.
+        // October is compared with September.
         expect(report.periodData.first.currentTotalIncome, 1000.0);
-        // Previous value will be null because keys don't match
-        expect(report.periodData.first.totalIncome.previousValue, null);
+        expect(report.periodData.first.totalIncome.previousValue, 900.0);
       },
     );
   });

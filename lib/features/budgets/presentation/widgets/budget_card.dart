@@ -110,8 +110,8 @@ class BudgetCard extends StatelessWidget {
         lineHeight: 6.0,
         percent: percentage,
         barRadius: const Radius.circular(3),
-        backgroundColor: theme.colorScheme.surfaceContainerHighest.withOpacity(
-          0.5,
+        backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.5,
         ),
         progressColor: color,
         animation: false,

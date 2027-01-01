@@ -62,7 +62,7 @@ class CategorizationStatusWidget extends StatelessWidget {
                   padding: buttonPadding,
                   minimumSize: buttonMinSize,
                   visualDensity: VisualDensity.compact,
-                  side: BorderSide(color: successColor.withOpacity(0.5)),
+                  side: BorderSide(color: successColor.withValues(alpha: 0.5)),
                   shape: RoundedRectangleBorder(
                     borderRadius: context.kit.radii.medium,
                   ),

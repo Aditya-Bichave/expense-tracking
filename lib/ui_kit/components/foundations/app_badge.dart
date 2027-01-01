@@ -30,11 +30,11 @@ class AppBadge extends StatelessWidget {
         textColor = kit.colors.onSecondaryContainer;
         break;
       case AppBadgeType.success:
-        backgroundColor = kit.colors.success.withOpacity(0.1);
+        backgroundColor = kit.colors.success.withValues(alpha: 0.1);
         textColor = kit.colors.success;
         break;
       case AppBadgeType.warn:
-        backgroundColor = kit.colors.warn.withOpacity(0.1);
+        backgroundColor = kit.colors.warn.withValues(alpha: 0.1);
         textColor = kit.colors.warn;
         break;
       case AppBadgeType.error:

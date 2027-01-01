@@ -29,9 +29,9 @@ class StitchDashboardBody extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverAppBar(
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surface.withOpacity(0.9), // Normalized to surface
+            backgroundColor: Theme.of(context).colorScheme.surface.withValues(
+              alpha: 0.9,
+            ), // Normalized to surface
             pinned: true,
             automaticallyImplyLeading: false,
             toolbarHeight: 90,

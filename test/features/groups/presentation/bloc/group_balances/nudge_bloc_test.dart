@@ -70,7 +70,7 @@ void main() {
         isA<NudgeFailure>().having(
           (s) => s.message,
           'message',
-          contains('every few minutes'),
+          contains('once a day'),
         ),
       ],
     );

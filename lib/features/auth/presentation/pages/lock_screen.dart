@@ -58,10 +58,7 @@ class _LockScreenState extends State<LockScreen> {
     try {
       final authenticated = await auth.authenticate(
         localizedReason: 'Authenticate to unlock',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false,
-        ),
+        persistAcrossBackgrounding: true,
       );
       if (authenticated && mounted) {
         context.read<SessionCubit>().unlock();

@@ -68,18 +68,24 @@ class SpendingCategoryReportData extends Equatable {
   final ComparisonValue<double> totalSpending; // Use ComparisonValue
   final List<CategorySpendingData> spendingByCategory;
 
+  /// Null unless a comparison was asked for and could be loaded.
+  final List<CategorySpendingData>? previousSpendingByCategory;
+
   // Getter for current value (convenience)
   double get currentTotalSpending => totalSpending.currentValue;
 
   const SpendingCategoryReportData({
     required this.totalSpending,
     required this.spendingByCategory,
+    this.previousSpendingByCategory,
   });
 
   @override
-  List<Object?> get props => [totalSpending, spendingByCategory];
-
-  get previousSpendingByCategory => null;
+  List<Object?> get props => [
+    totalSpending,
+    spendingByCategory,
+    previousSpendingByCategory,
+  ];
 }
 
 // --- Spending Over Time Report ---

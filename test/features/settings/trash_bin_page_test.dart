@@ -9,6 +9,8 @@ import 'package:expense_tracker/features/income/domain/repositories/income_repos
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_state.dart';
@@ -24,6 +26,15 @@ import 'package:expense_tracker/ui_kit/tokens/app_shadows.dart';
 class MockExpenseRepository extends Mock implements ExpenseRepository {}
 
 class MockIncomeRepository extends Mock implements IncomeRepository {}
+
+class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
+    implements SettingsBloc {}
+
+Widget _withSettings(Widget child) {
+  final settings = _MockSettingsBloc();
+  when(() => settings.state).thenReturn(const SettingsState());
+  return BlocProvider<SettingsBloc>.value(value: settings, child: child);
+}
 
 void main() {
   late MockExpenseRepository mockExpenseRepository;
@@ -72,7 +83,7 @@ void main() {
       theme: theme,
       home: BlocProvider<TrashBinBloc>.value(
         value: bloc,
-        child: const TrashBinView(),
+        child: _withSettings(const TrashBinView()),
       ),
     );
   }

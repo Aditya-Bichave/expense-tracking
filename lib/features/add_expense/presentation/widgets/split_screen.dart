@@ -163,7 +163,7 @@ class SplitScreen extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   itemCount: state.splits.length,
-                  separatorBuilder: (_, __) => const AppDivider(),
+                  separatorBuilder: (_, _) => const AppDivider(),
                   itemBuilder: (context, index) {
                     final split = state.splits[index];
                     final member = state.groupMembers.firstWhere(

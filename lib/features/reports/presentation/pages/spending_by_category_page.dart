@@ -38,6 +38,9 @@ class _SpendingByCategoryPageState extends State<SpendingByCategoryPage> {
     setState(() {
       _showComparison = !_showComparison;
     });
+    context.read<SpendingCategoryReportBloc>().add(
+      LoadSpendingCategoryReport(compareToPrevious: _showComparison),
+    );
   }
 
   void _navigateToFilteredTransactions(
@@ -150,11 +153,7 @@ class _SpendingByCategoryPageState extends State<SpendingByCategoryPage> {
                 if (useBarChart) {
                   chartWidget = SpendingBarChart(
                     data: reportData.spendingByCategory,
-                    previousData:
-                        (_showComparison &&
-                            reportData.previousSpendingByCategory != null)
-                        ? reportData.previousSpendingByCategory
-                        : null,
+                    previousData: reportData.previousSpendingByCategory,
                     onTapBar: (index) => _navigateToFilteredTransactions(
                       context,
                       reportData.spendingByCategory[index],

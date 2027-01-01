@@ -1,3 +1,5 @@
+// The app uses registration tokens; see NotificationService.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:expense_tracker/core/services/notification_service.dart';

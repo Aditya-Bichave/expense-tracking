@@ -11,24 +11,17 @@ import 'package:expense_tracker/features/categories/domain/repositories/category
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/features/expenses/domain/utils/split_engine.dart';
-import 'package:expense_tracker/core/sync/outbox_repository.dart';
-import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
-import 'package:uuid/uuid.dart';
 
 class ExpenseRepositoryImpl implements ExpenseRepository {
   final ExpenseLocalDataSource localDataSource;
   final CategoryRepository categoryRepository;
   final SupabaseClient supabaseClient;
-  final OutboxRepository? outboxRepository;
-  final Uuid _uuid;
 
   ExpenseRepositoryImpl({
     required this.localDataSource,
     required this.categoryRepository,
     required this.supabaseClient,
-    this.outboxRepository,
-    Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid();
+  });
 
   Future<Either<Failure, Expense>> _hydrateSingleModel(
     ExpenseModel model,
@@ -147,40 +140,8 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
         return const Left(CacheFailure("Expense not found"));
       }
       final now = DateTime.now();
-      final updatedModel = ExpenseModel(
-        id: existing.id,
-        title: existing.title,
-        amount: existing.amount,
-        date: existing.date,
-        accountId: existing.accountId,
-        categoryId: existing.categoryId,
-        categorizationStatusValue: existing.categorizationStatusValue,
-        confidenceScoreValue: existing.confidenceScoreValue,
-        isRecurring: existing.isRecurring,
-        merchantId: existing.merchantId,
-        groupId: existing.groupId,
-        createdBy: existing.createdBy,
-        currency: existing.currency,
-        notes: existing.notes,
-        payers: existing.payers,
-        splits: existing.splits,
-        receiptUrl: existing.receiptUrl,
-        clientGeneratedId: existing.clientGeneratedId,
-        deletedAt: now,
-      );
+      final updatedModel = existing.withDeletedAt(now);
       await localDataSource.updateExpense(updatedModel);
-
-      if (outboxRepository != null) {
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'expenses',
-            operation: OpType.update,
-            payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
-            createdAt: now,
-          ),
-        );
-      }
       return const Right(null);
     } on CacheFailure catch (e) {
       return Left(e);
@@ -196,41 +157,8 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       if (existing == null) {
         return const Left(CacheFailure("Expense not found"));
       }
-      final updatedModel = ExpenseModel(
-        id: existing.id,
-        title: existing.title,
-        amount: existing.amount,
-        date: existing.date,
-        accountId: existing.accountId,
-        categoryId: existing.categoryId,
-        categorizationStatusValue: existing.categorizationStatusValue,
-        confidenceScoreValue: existing.confidenceScoreValue,
-        isRecurring: existing.isRecurring,
-        merchantId: existing.merchantId,
-        groupId: existing.groupId,
-        createdBy: existing.createdBy,
-        currency: existing.currency,
-        notes: existing.notes,
-        payers: existing.payers,
-        splits: existing.splits,
-        receiptUrl: existing.receiptUrl,
-        clientGeneratedId: existing.clientGeneratedId,
-        deletedAt: null,
-      );
+      final updatedModel = existing.withDeletedAt(null);
       await localDataSource.updateExpense(updatedModel);
-
-      if (outboxRepository != null) {
-        final now = DateTime.now();
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'expenses',
-            operation: OpType.update,
-            payload: {'id': id, 'deleted_at': null},
-            createdAt: now,
-          ),
-        );
-      }
       return const Right(null);
     } on CacheFailure catch (e) {
       return Left(e);
@@ -243,19 +171,6 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
   Future<Either<Failure, void>> purgeExpense(String id) async {
     try {
       await localDataSource.deleteExpense(id);
-
-      if (outboxRepository != null) {
-        final now = DateTime.now();
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'expenses',
-            operation: OpType.delete,
-            payload: {'id': id},
-            createdAt: now,
-          ),
-        );
-      }
       return const Right(null);
     } on CacheFailure catch (e) {
       return Left(e);
@@ -375,24 +290,10 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
         return const Left(CacheFailure("Expense not found"));
       }
 
-      // We can't use copyWith easily on Model as it doesn't exist, constructing new one
-      final updated = ExpenseModel(
-        id: existing.id,
-        title: existing.title,
-        amount: existing.amount,
-        date: existing.date,
-        accountId: existing.accountId,
-        categoryId: categoryId,
-        categorizationStatusValue: status.value,
-        confidenceScoreValue: confidenceScore,
-        isRecurring: existing.isRecurring,
-        merchantId: existing.merchantId,
-        groupId: existing.groupId,
-        createdBy: existing.createdBy,
-        currency: existing.currency,
-        notes: existing.notes,
-        payers: existing.payers,
-        splits: existing.splits,
+      final updated = existing.withCategory(
+        categoryId,
+        status,
+        confidenceScore,
       );
       await localDataSource.updateExpense(updated);
       return const Right(null);
@@ -412,23 +313,9 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       List<Future<void>> futures = [];
       for (var m in all) {
         if (m.categoryId == oldId) {
-          final updated = ExpenseModel(
-            id: m.id,
-            title: m.title,
-            amount: m.amount,
-            date: m.date,
-            accountId: m.accountId,
-            categoryId: newId,
-            categorizationStatusValue: CategorizationStatus.categorized.value,
-            confidenceScoreValue: null,
-            isRecurring: m.isRecurring,
-            merchantId: m.merchantId,
-            groupId: m.groupId,
-            createdBy: m.createdBy,
-            currency: m.currency,
-            notes: m.notes,
-            payers: m.payers,
-            splits: m.splits,
+          final updated = m.withCategory(
+            newId,
+            CategorizationStatus.categorized,
           );
           futures.add(localDataSource.updateExpense(updated));
           updatedCount++;

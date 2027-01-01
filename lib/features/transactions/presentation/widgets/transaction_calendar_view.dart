@@ -79,7 +79,7 @@ class TransactionCalendarView extends StatelessWidget {
           eventLoader: (day) => getEventsForDay(day),
           calendarStyle: CalendarStyle(
             todayDecoration: BridgeDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.3),
+              color: theme.colorScheme.primary.withValues(alpha: 0.3),
               shape: BoxShape.circle,
             ),
             selectedDecoration: BridgeDecoration(
@@ -95,7 +95,7 @@ class TransactionCalendarView extends StatelessWidget {
             markerSize: 5.0,
             markerMargin: context.space.hXxs,
             weekendTextStyle: BridgeTextStyle(
-              color: theme.colorScheme.onSurface.withOpacity(0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             selectedTextStyle: BridgeTextStyle(
               color: theme.colorScheme.onPrimary,
@@ -112,7 +112,7 @@ class TransactionCalendarView extends StatelessWidget {
             ),
             formatButtonDecoration: BridgeDecoration(
               border: Border.all(
-                color: theme.colorScheme.primary.withOpacity(0.5),
+                color: theme.colorScheme.primary.withValues(alpha: 0.5),
               ),
               borderRadius: context.kit.radii.medium,
             ),

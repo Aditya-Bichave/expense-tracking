@@ -46,7 +46,7 @@ class AppListTile extends StatelessWidget {
       dense: dense,
       contentPadding: contentPadding ?? kit.spacing.hMd,
       selected: selected,
-      selectedTileColor: kit.colors.primaryContainer.withOpacity(0.1),
+      selectedTileColor: kit.colors.primaryContainer.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(borderRadius: kit.radii.small),
     );
   }

@@ -1,7 +1,6 @@
-// ignore_for_file: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/core/network/supabase_config.dart';
+import 'package:web/web.dart' as web;
 
 class WebLocalStorage extends LocalStorage {
   final String _key = SupabaseConfig.supabasePersistSessionKey;
@@ -11,22 +10,22 @@ class WebLocalStorage extends LocalStorage {
 
   @override
   Future<bool> hasAccessToken() async {
-    return html.window.localStorage.containsKey(_key);
+    return web.window.localStorage.getItem(_key) != null;
   }
 
   @override
   Future<String?> accessToken() async {
-    return html.window.localStorage[_key];
+    return web.window.localStorage.getItem(_key);
   }
 
   @override
   Future<void> removePersistedSession() async {
-    html.window.localStorage.remove(_key);
+    web.window.localStorage.removeItem(_key);
   }
 
   @override
   Future<void> persistSession(String persistSessionString) async {
-    html.window.localStorage[_key] = persistSessionString;
+    web.window.localStorage.setItem(_key, persistSessionString);
   }
 }
 

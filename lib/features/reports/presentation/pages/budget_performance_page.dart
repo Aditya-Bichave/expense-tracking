@@ -62,10 +62,7 @@ class BudgetPerformancePage extends StatelessWidget {
             final bool showComparison = state is BudgetPerformanceReportLoaded
                 ? state.showComparison
                 : false;
-            final bool canCompare =
-                state is BudgetPerformanceReportLoaded &&
-                (state.reportData.previousPerformanceData != null ||
-                    showComparison);
+            final canCompare = state is BudgetPerformanceReportLoaded;
 
             return IconButton(
               icon: Icon(

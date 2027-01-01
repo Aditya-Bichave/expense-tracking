@@ -4,20 +4,15 @@ import 'package:expense_tracker/features/income/data/datasources/income_local_da
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/income/data/repositories/income_repository_impl.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
-import 'package:expense_tracker/core/sync/outbox_repository.dart';
-import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
 
 class MockIncomeLocalDataSource extends Mock implements IncomeLocalDataSource {}
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
-class MockOutboxRepository extends Mock implements OutboxRepository {}
-
 void main() {
   late IncomeRepositoryImpl repository;
   late MockIncomeLocalDataSource mockLocalDataSource;
   late MockCategoryRepository mockCategoryRepository;
-  late MockOutboxRepository mockOutboxRepository;
 
   setUpAll(() {
     registerFallbackValue(
@@ -29,26 +24,15 @@ void main() {
         accountId: 'a',
       ),
     );
-    registerFallbackValue(
-      SyncMutationModel(
-        id: '1',
-        table: 'incomes',
-        operation: OpType.update,
-        payload: const {},
-        createdAt: DateTime.now(),
-      ),
-    );
   });
 
   setUp(() {
     mockLocalDataSource = MockIncomeLocalDataSource();
     mockCategoryRepository = MockCategoryRepository();
-    mockOutboxRepository = MockOutboxRepository();
 
     repository = IncomeRepositoryImpl(
       localDataSource: mockLocalDataSource,
       categoryRepository: mockCategoryRepository,
-      outboxRepository: mockOutboxRepository,
     );
   });
 
@@ -62,14 +46,13 @@ void main() {
   );
 
   group('Soft Delete - IncomeRepository', () {
-    test('deleteIncome sets deletedAt and enqueues update mutation', () async {
+    test('deleteIncome sets deletedAt', () async {
       when(
         () => mockLocalDataSource.getIncomeById('inc1'),
       ).thenAnswer((_) async => tModel);
       when(
         () => mockLocalDataSource.updateIncome(any()),
       ).thenAnswer((_) async => tModel);
-      when(() => mockOutboxRepository.add(any())).thenAnswer((_) async {});
 
       final result = await repository.deleteIncome('inc1');
 
@@ -80,7 +63,6 @@ void main() {
               ).captured.single
               as IncomeModel;
       expect(capturedModel.deletedAt, isNotNull);
-      verify(() => mockOutboxRepository.add(any())).called(1);
     });
 
     test('getIncomes excludes soft-deleted items', () async {
@@ -99,54 +81,44 @@ void main() {
       verify(() => mockLocalDataSource.getIncomes()).called(1);
     });
 
-    test(
-      'restoreIncome clears deletedAt and enqueues update mutation',
-      () async {
-        final deletedModel = IncomeModel(
-          id: 'inc1',
-          title: 'Salary',
-          amount: 1000.0,
-          date: tDate,
-          accountId: 'acc1',
-          deletedAt: DateTime.now(),
-        );
+    test('restoreIncome clears deletedAt', () async {
+      final deletedModel = IncomeModel(
+        id: 'inc1',
+        title: 'Salary',
+        amount: 1000.0,
+        date: tDate,
+        accountId: 'acc1',
+        deletedAt: DateTime.now(),
+      );
 
-        when(
-          () => mockLocalDataSource.getIncomeById('inc1'),
-        ).thenAnswer((_) async => deletedModel);
-        when(
-          () => mockLocalDataSource.updateIncome(any()),
-        ).thenAnswer((_) async => tModel);
-        when(() => mockOutboxRepository.add(any())).thenAnswer((_) async {});
+      when(
+        () => mockLocalDataSource.getIncomeById('inc1'),
+      ).thenAnswer((_) async => deletedModel);
+      when(
+        () => mockLocalDataSource.updateIncome(any()),
+      ).thenAnswer((_) async => tModel);
 
-        final result = await repository.restoreIncome('inc1');
+      final result = await repository.restoreIncome('inc1');
 
-        expect(result.isRight(), true);
-        final capturedModel =
-            verify(
-                  () => mockLocalDataSource.updateIncome(captureAny()),
-                ).captured.single
-                as IncomeModel;
-        expect(capturedModel.deletedAt, isNull);
-        verify(() => mockOutboxRepository.add(any())).called(1);
-      },
-    );
+      expect(result.isRight(), true);
+      final capturedModel =
+          verify(
+                () => mockLocalDataSource.updateIncome(captureAny()),
+              ).captured.single
+              as IncomeModel;
+      expect(capturedModel.deletedAt, isNull);
+    });
 
-    test(
-      'purgeIncome removes row permanently and enqueues delete mutation',
-      () async {
-        when(
-          () => mockLocalDataSource.deleteIncome('inc1'),
-        ).thenAnswer((_) async {});
-        when(() => mockOutboxRepository.add(any())).thenAnswer((_) async {});
+    test('purgeIncome removes row permanently', () async {
+      when(
+        () => mockLocalDataSource.deleteIncome('inc1'),
+      ).thenAnswer((_) async {});
 
-        final result = await repository.purgeIncome('inc1');
+      final result = await repository.purgeIncome('inc1');
 
-        expect(result.isRight(), true);
-        verify(() => mockLocalDataSource.deleteIncome('inc1')).called(1);
-        verify(() => mockOutboxRepository.add(any())).called(1);
-      },
-    );
+      expect(result.isRight(), true);
+      verify(() => mockLocalDataSource.deleteIncome('inc1')).called(1);
+    });
 
     test(
       'purgeExpiredIncomes purges items deleted > 30 days before injected now',
@@ -175,7 +147,6 @@ void main() {
         when(
           () => mockLocalDataSource.deleteIncome('inc1'),
         ).thenAnswer((_) async {});
-        when(() => mockOutboxRepository.add(any())).thenAnswer((_) async {});
 
         final result = await repository.purgeExpiredIncomes(now);
 

@@ -27,11 +27,11 @@ class IncomeExpenseBarChart extends StatelessWidget {
     final currencySymbol = settings.currencySymbol;
     final incomeColor = context.kit.colors.success; // Consistent Income color
     final expenseColor = theme.colorScheme.error;
-    final prevIncomeColor = incomeColor.withOpacity(
-      0.4,
+    final prevIncomeColor = incomeColor.withValues(
+      alpha: 0.4,
     ); // Lighter for previous
-    final prevExpenseColor = expenseColor.withOpacity(
-      0.4,
+    final prevExpenseColor = expenseColor.withValues(
+      alpha: 0.4,
     ); // Lighter for previous
 
     if (data.isEmpty) return const Center(child: Text("No data to display"));
@@ -195,7 +195,7 @@ class IncomeExpenseBarChart extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 5,
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -305,7 +305,7 @@ class IncomeExpenseBarChart extends StatelessWidget {
     }
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style, textAlign: TextAlign.center),
     );

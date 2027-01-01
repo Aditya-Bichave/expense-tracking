@@ -78,7 +78,7 @@ void main() {
           child: Scaffold(
             body: StitchDashboardBody(
               overview: overview,
-              navigateToDetailOrEdit: (_, __) {},
+              navigateToDetailOrEdit: (_, _) {},
               onRefresh: () async {},
             ),
           ),

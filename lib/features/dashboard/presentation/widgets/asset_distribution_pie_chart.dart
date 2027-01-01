@@ -238,7 +238,7 @@ class AssetDistributionPieChartState extends State<AssetDistributionPieChart> {
         ),
         borderSide: isTouched
             ? BorderSide(color: kit.colors.surface, width: 2)
-            : BorderSide(color: colors[i].withOpacity(0)),
+            : BorderSide(color: colors[i].withValues(alpha: 0)),
       );
     });
   }

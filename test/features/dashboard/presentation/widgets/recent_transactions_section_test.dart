@@ -95,7 +95,7 @@ void main() {
             body: MockGoRouterProvider(
               router: mockGoRouter,
               child: RecentTransactionsSection(
-                navigateToDetailOrEdit: (_, __) {},
+                navigateToDetailOrEdit: (_, _) {},
               ),
             ),
           ),
@@ -133,7 +133,7 @@ void main() {
             body: MockGoRouterProvider(
               router: mockGoRouter,
               child: RecentTransactionsSection(
-                navigateToDetailOrEdit: (_, __) {},
+                navigateToDetailOrEdit: (_, _) {},
               ),
             ),
           ),
@@ -166,7 +166,7 @@ void main() {
             body: MockGoRouterProvider(
               router: mockGoRouter,
               child: RecentTransactionsSection(
-                navigateToDetailOrEdit: (_, __) {},
+                navigateToDetailOrEdit: (_, _) {},
               ),
             ),
           ),
@@ -200,7 +200,7 @@ void main() {
             body: MockGoRouterProvider(
               router: mockGoRouter,
               child: RecentTransactionsSection(
-                navigateToDetailOrEdit: (_, __) {},
+                navigateToDetailOrEdit: (_, _) {},
               ),
             ),
           ),

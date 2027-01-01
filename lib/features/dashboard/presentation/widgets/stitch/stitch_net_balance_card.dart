@@ -42,7 +42,7 @@ class StitchNetBalanceCard extends StatelessWidget {
       decoration: BridgeDecoration(
         color: kit.colors.surface,
         borderRadius: kit.radii.card, // Using card radius from token
-        border: Border.all(color: kit.colors.primary.withOpacity(0.1)),
+        border: Border.all(color: kit.colors.primary.withValues(alpha: 0.1)),
         boxShadow: kit
             .shadows
             .lg, // Using large shadow token if available, or approximated
@@ -57,7 +57,7 @@ class StitchNetBalanceCard extends StatelessWidget {
               width: 160,
               height: 160,
               decoration: BridgeDecoration(
-                color: kit.colors.primary.withOpacity(0.15),
+                color: kit.colors.primary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: BackdropFilter(
@@ -117,7 +117,7 @@ class StitchNetBalanceCard extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 30,
-                      color: kit.colors.borderSubtle.withOpacity(0.2),
+                      color: kit.colors.borderSubtle.withValues(alpha: 0.2),
                     ),
                     Expanded(
                       child: Padding(

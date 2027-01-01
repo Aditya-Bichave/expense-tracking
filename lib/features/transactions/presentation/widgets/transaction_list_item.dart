@@ -54,7 +54,7 @@ class TransactionListItem extends StatelessWidget {
 
     return AppListTile(
       leading: CircleAvatar(
-        backgroundColor: category.cachedDisplayColor.withOpacity(0.15),
+        backgroundColor: category.cachedDisplayColor.withValues(alpha: 0.15),
         child: _buildIcon(context),
       ),
       title: Text(

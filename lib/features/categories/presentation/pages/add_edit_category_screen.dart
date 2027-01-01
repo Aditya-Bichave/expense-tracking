@@ -233,12 +233,12 @@ class _CategoryFormState extends State<CategoryForm> {
     final bool isEditing = widget.initialCategory != null;
 
     final List<Color> expenseColors = [
-      theme.colorScheme.errorContainer.withOpacity(0.7),
+      theme.colorScheme.errorContainer.withValues(alpha: 0.7),
       theme.colorScheme.errorContainer,
     ];
     final List<Color> incomeColors = [
       theme.colorScheme.primaryContainer,
-      theme.colorScheme.primaryContainer.withOpacity(0.7),
+      theme.colorScheme.primaryContainer.withValues(alpha: 0.7),
     ];
 
     return Form(
@@ -377,33 +377,33 @@ class _ParentCategorySheet extends StatelessWidget {
           ),
           const Divider(height: 1),
           Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                RadioListTile<String>(
-                  value: noneSentinel,
-                  groupValue: selectedId ?? noneSentinel,
-                  title: const Text('None (Top Level)'),
-                  onChanged: (v) => Navigator.of(context).pop(v),
-                ),
-                if (candidates.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'No other top-level categories of this type yet. Create '
-                      'one first to nest this category under it.',
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                else
-                  for (final category in candidates)
-                    RadioListTile<String>(
-                      value: category.id,
-                      groupValue: selectedId ?? noneSentinel,
-                      title: Text(category.name),
-                      onChanged: (v) => Navigator.of(context).pop(v),
-                    ),
-              ],
+            child: RadioGroup<String>(
+              groupValue: selectedId ?? noneSentinel,
+              onChanged: (v) => Navigator.of(context).pop(v),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  RadioListTile<String>(
+                    value: noneSentinel,
+                    title: const Text('None (Top Level)'),
+                  ),
+                  if (candidates.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'No other top-level categories of this type yet. Create '
+                        'one first to nest this category under it.',
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  else
+                    for (final category in candidates)
+                      RadioListTile<String>(
+                        value: category.id,
+                        title: Text(category.name),
+                      ),
+                ],
+              ),
             ),
           ),
         ],

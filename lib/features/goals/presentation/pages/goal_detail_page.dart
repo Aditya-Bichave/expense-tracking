@@ -283,7 +283,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
         ? Colors.green.shade600
         : theme.colorScheme.primary;
     final backgroundColor = theme.colorScheme.surfaceContainerHighest
-        .withOpacity(0.5);
+        .withValues(alpha: 0.5);
     final bool isQuantum = uiMode == UIMode.quantum;
 
     final double radius = isQuantum ? 60.0 : 70.0;
@@ -436,7 +436,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           child: item,
         );
       },
-      separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.5),
+      separatorBuilder: (_, _) => const Divider(height: 1, thickness: 0.5),
     );
   }
   // --- End Contribution Widget ---
@@ -532,7 +532,9 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   Icon(
                     Icons.flag_outlined,
                     size: 16,
-                    color: theme.colorScheme.onSurfaceVariant.withOpacity(0.7),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(

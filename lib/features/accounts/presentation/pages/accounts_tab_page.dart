@@ -71,10 +71,10 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
     // Define gradient lists
     final assetGradientList = [
       theme.colorScheme.primaryContainer,
-      theme.colorScheme.primaryContainer.withOpacity(0.7),
+      theme.colorScheme.primaryContainer.withValues(alpha: 0.7),
     ];
     final liabilityGradientList = [
-      theme.colorScheme.errorContainer.withOpacity(0.7),
+      theme.colorScheme.errorContainer.withValues(alpha: 0.7),
       theme.colorScheme.errorContainer,
     ];
 
@@ -365,7 +365,9 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
             style: OutlinedButton.styleFrom(
               padding: context.space.vMd,
               textStyle: theme.textTheme.labelLarge,
-              side: BorderSide(color: theme.disabledColor.withOpacity(0.5)),
+              side: BorderSide(
+                color: theme.disabledColor.withValues(alpha: 0.5),
+              ),
               minimumSize: const Size.fromHeight(45),
             ),
           ),

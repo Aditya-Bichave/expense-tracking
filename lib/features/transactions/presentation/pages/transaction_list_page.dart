@@ -504,7 +504,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
                   icon: Icon(Icons.category_rounded),
                   backgroundColor: count > 0
                       ? context.kit.colors.secondaryContainer
-                      : context.kit.colors.textMuted.withOpacity(0.1),
+                      : context.kit.colors.textMuted.withValues(alpha: 0.1),
                   foregroundColor: count > 0
                       ? context.kit.colors.onSecondaryContainer
                       : context.kit.colors.textMuted,

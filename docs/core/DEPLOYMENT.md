@@ -73,8 +73,10 @@ SPA fallback in `.vercel/output/config.json`; locally, prefer `flutter run -d ch
 SPA routing and caching. It depends on no committed build output:
 
 ```bash
-docker build -t expense-tracker-web --build-arg API_BASE_URL=<url> .
-docker run -p 8080:80 expense-tracker-web
+docker build -t expense-tracker-web \
+  --build-arg SUPABASE_URL=<url> \
+  --build-arg SUPABASE_ANON_KEY=<anon key> .
+docker run -p 8080:8080 expense-tracker-web
 ```
 
 This is the supported path for hosting the app anywhere other than Vercel.

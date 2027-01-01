@@ -8,6 +8,12 @@ import 'package:uuid/uuid.dart';
 
 import 'package:simple_logger/simple_logger.dart';
 
+/// Registers this device for push notifications.
+///
+/// Uses registration tokens, which is what the `send-nudge` function sends to.
+/// Their replacement, installation ids, has to be switched on in the native
+/// projects and supported by that function first.
+// ignore_for_file: deprecated_member_use
 class NotificationService {
   final SupabaseClient _supabase;
   final FirebaseMessaging? _fcmInstance;

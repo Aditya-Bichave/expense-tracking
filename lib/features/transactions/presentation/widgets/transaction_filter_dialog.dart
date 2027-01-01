@@ -229,7 +229,7 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
 
             // --- Transaction Type ---
             DropdownButtonFormField<TransactionType?>(
-              value: _selectedTransactionType,
+              initialValue: _selectedTransactionType,
               decoration: InputDecoration(
                 labelText: 'Type',
                 prefixIcon: Icon(
@@ -298,7 +298,7 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
 
             // --- Category Selector ---
             DropdownButtonFormField<String?>(
-              value: _selectedCategoryId,
+              initialValue: _selectedCategoryId,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 prefixIcon: Icon(Icons.category_outlined, size: 20),

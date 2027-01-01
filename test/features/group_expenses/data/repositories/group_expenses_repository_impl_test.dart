@@ -142,12 +142,41 @@ void main() {
       when(
         () => mockLocalDataSource.saveExpenses(any()),
       ).thenAnswer((_) async {});
+      when(() => mockLocalDataSource.getExpenses(any())).thenReturn([]);
+      when(() => mockOutboxRepository.getPendingItems()).thenReturn([]);
 
       final result = await repository.syncExpenses('g1');
 
       expect(result.isRight(), true);
       verify(() => mockRemoteDataSource.getExpenses('g1')).called(1);
       verify(() => mockLocalDataSource.saveExpenses([tExpenseModel])).called(1);
+    });
+
+    test('does not undo a change that is still waiting to be sent', () async {
+      when(
+        () => mockConnectivity.checkConnectivity(),
+      ).thenAnswer((_) async => [ConnectivityResult.wifi]);
+      when(
+        () => mockRemoteDataSource.getExpenses(any()),
+      ).thenAnswer((_) async => [tExpenseModel]);
+      when(
+        () => mockLocalDataSource.saveExpenses(any()),
+      ).thenAnswer((_) async {});
+      when(() => mockLocalDataSource.getExpenses(any())).thenReturn([]);
+      when(() => mockOutboxRepository.getPendingItems()).thenReturn([
+        SyncMutationModel(
+          id: 'random',
+          table: 'expenses',
+          operation: OpType.delete,
+          payload: {'id': tExpenseModel.id},
+          createdAt: DateTime(2026),
+        ),
+      ]);
+
+      await repository.syncExpenses('g1');
+
+      // Saving the server's copy would bring the deleted expense back.
+      verify(() => mockLocalDataSource.saveExpenses([])).called(1);
     });
 
     test('should do nothing when offline', () async {

@@ -28,7 +28,7 @@ class AppSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(title, style: kit.typography.headline),
-              if (action != null) action!,
+              ?action,
             ],
           ),
           kit.spacing.gapSm,

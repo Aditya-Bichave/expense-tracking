@@ -174,24 +174,28 @@ class CurrencyPickerSheet extends StatelessWidget {
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(context).size.height * 0.5,
               ),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: AppCountries.availableCountries.length,
-                itemBuilder: (context, index) {
-                  final country = AppCountries.availableCountries[index];
-                  return RadioListTile<String>(
-                    title: Text('${country.name} (${country.currencySymbol})'),
-                    value: country.code,
-                    groupValue: currentCode,
-                    activeColor: theme.colorScheme.primary,
-                    onChanged: (String? value) {
-                      if (value != null) {
-                        context.read<SettingsBloc>().add(UpdateCountry(value));
-                        Navigator.pop(context);
-                      }
-                    },
-                  );
+              child: RadioGroup<String>(
+                groupValue: currentCode,
+                onChanged: (value) {
+                  if (value != null) {
+                    context.read<SettingsBloc>().add(UpdateCountry(value));
+                    Navigator.pop(context);
+                  }
                 },
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: AppCountries.availableCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = AppCountries.availableCountries[index];
+                    return RadioListTile<String>(
+                      title: Text(
+                        '${country.name} (${country.currencySymbol})',
+                      ),
+                      value: country.code,
+                      activeColor: theme.colorScheme.primary,
+                    );
+                  },
+                ),
               ),
             ),
           ],

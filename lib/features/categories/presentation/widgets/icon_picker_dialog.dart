@@ -198,7 +198,7 @@ class _IconPickerDialogContentState extends State<IconPickerDialogContent> {
                                 ),
                                 color: isSelected
                                     ? theme.colorScheme.primaryContainer
-                                          .withOpacity(0.3)
+                                          .withValues(alpha: 0.3)
                                     : theme
                                           .colorScheme
                                           .surfaceContainerHighest, // Use a background color

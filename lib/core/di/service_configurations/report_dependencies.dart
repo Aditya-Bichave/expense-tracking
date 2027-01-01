@@ -30,7 +30,6 @@ class ReportDependencies {
         expenseRepository: sl(),
         incomeRepository: sl(),
         categoryRepository: sl(),
-        accountRepository: sl(),
         budgetRepository: sl(),
         goalRepository: sl(),
         goalContributionRepository: sl(),

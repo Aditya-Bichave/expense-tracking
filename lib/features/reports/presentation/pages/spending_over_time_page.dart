@@ -319,7 +319,7 @@ class _SpendingOverTimePageState extends State<SpendingOverTimePage> {
               _navigateToFilteredTransactions(context, item, data.granularity),
         );
       },
-      separatorBuilder: (_, __) => const AppDivider(height: 0.5),
+      separatorBuilder: (_, _) => const AppDivider(height: 0.5),
     );
   }
 

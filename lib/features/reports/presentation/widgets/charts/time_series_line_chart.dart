@@ -28,8 +28,8 @@ class TimeSeriesLineChart extends StatelessWidget {
     final settings = context.watch<SettingsBloc>().state;
     final currencySymbol = settings.currencySymbol;
     final primaryColor = theme.colorScheme.primary;
-    final comparisonColor = theme.colorScheme.secondary.withOpacity(
-      0.6,
+    final comparisonColor = theme.colorScheme.secondary.withValues(
+      alpha: 0.6,
     ); // Lighter/dashed color
 
     if (data.isEmpty) {
@@ -82,7 +82,7 @@ class TimeSeriesLineChart extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 5, // Match left title intervals
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -125,7 +125,7 @@ class TimeSeriesLineChart extends StatelessWidget {
             isCurved: true,
             gradient: LinearGradient(
               // Use gradient for primary line
-              colors: [primaryColor.withOpacity(0.8), primaryColor],
+              colors: [primaryColor.withValues(alpha: 0.8), primaryColor],
             ),
             barWidth: 3,
             isStrokeCapRound: true,
@@ -136,8 +136,8 @@ class TimeSeriesLineChart extends StatelessWidget {
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  primaryColor.withOpacity(0.3),
-                  primaryColor.withOpacity(0.0),
+                  primaryColor.withValues(alpha: 0.3),
+                  primaryColor.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -333,7 +333,7 @@ class TimeSeriesLineChart extends StatelessWidget {
     }
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style, textAlign: TextAlign.center),
     );

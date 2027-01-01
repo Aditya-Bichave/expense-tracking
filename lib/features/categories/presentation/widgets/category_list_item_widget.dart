@@ -33,7 +33,7 @@ class CategoryListItemWidget extends StatelessWidget {
       padding: const EdgeInsets.only(), // Let ListTile handle padding
       child: BridgeListTile(
         leading: CircleAvatar(
-          backgroundColor: category.displayColor.withOpacity(0.15),
+          backgroundColor: category.displayColor.withValues(alpha: 0.15),
           foregroundColor: category.displayColor.computeLuminance() > 0.5
               ? Colors.black54
               : null, // Contrast foreground

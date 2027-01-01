@@ -1,3 +1,7 @@
+-- SUPERSEDED, DO NOT RUN. The policies in force are in supabase/migrations
+-- (last changed by 20270101000000_security_hardening.sql). Running this file
+-- would bring back weaker ones.
+
 CREATE POLICY "Members can view expenses" ON expenses FOR SELECT USING (EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = expenses.group_id AND gm.user_id = auth.uid()));
 CREATE POLICY "Members can insert expenses" ON expenses FOR INSERT WITH CHECK (EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = expenses.group_id AND gm.user_id = auth.uid() AND (gm.role = 'admin' OR gm.role = 'member')));
 CREATE POLICY "Members can update expenses" ON expenses FOR UPDATE USING (EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = expenses.group_id AND gm.user_id = auth.uid() AND (gm.role = 'admin' OR gm.role = 'member')));

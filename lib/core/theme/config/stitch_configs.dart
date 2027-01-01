@@ -48,8 +48,6 @@ class StitchConfig implements IThemePaletteConfig {
 
 abstract class StitchConfigs {
   static const _primaryGreen = Color(0xFF13EC5B);
-  static const _bgDark = Color(0xFF102216);
-  static const _bgLight = Color(0xFFF6F8F6);
   static const _debtRed = Color(0xFFFF4D4D);
 
   // Reuse Elemental assets for now as placeholders
@@ -126,7 +124,6 @@ abstract class StitchConfigs {
       lightColorScheme: ColorScheme.fromSeed(
         seedColor: _primaryGreen,
         primary: _primaryGreen,
-        background: _bgLight,
         surface: Colors.white,
         onSurface: Colors.black,
         error: _debtRed,
@@ -135,7 +132,6 @@ abstract class StitchConfigs {
       darkColorScheme: ColorScheme.fromSeed(
         seedColor: _primaryGreen,
         primary: _primaryGreen,
-        background: _bgDark,
         surface: const Color(0xFF1C271F), // Glass fallback
         onSurface: Colors.white,
         error: _debtRed,

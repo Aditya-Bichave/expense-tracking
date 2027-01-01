@@ -31,7 +31,7 @@ class AppStatTile extends StatelessWidget {
             Container(
               padding: kit.spacing.allSm,
               decoration: BoxDecoration(
-                color: (iconColor ?? kit.colors.primary).withOpacity(0.1),
+                color: (iconColor ?? kit.colors.primary).withValues(alpha: 0.1),
                 borderRadius: kit.radii.medium,
               ),
               child: IconTheme(

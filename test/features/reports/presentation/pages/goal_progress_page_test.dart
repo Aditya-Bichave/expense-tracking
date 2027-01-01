@@ -160,9 +160,9 @@ void main() {
     tester,
   ) async {
     // Increase screen size
-    tester.binding.window.physicalSizeTestValue = const Size(1000, 2000);
-    tester.binding.window.devicePixelRatioTestValue = 1.0;
-    addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
 
     when(() => mockBloc.state).thenReturn(
       GoalProgressReportLoaded(tReportData, isComparisonEnabled: true),

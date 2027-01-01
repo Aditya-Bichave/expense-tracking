@@ -128,7 +128,7 @@ class _CategoryPickerDialogContentState
               height: 4,
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BridgeDecoration(
-                color: context.kit.colors.borderSubtle.withOpacity(0.3),
+                color: context.kit.colors.borderSubtle.withValues(alpha: 0.3),
                 borderRadius: context.kit.radii.small,
               ),
             ),
@@ -192,8 +192,8 @@ class _CategoryPickerDialogContentState
                           Icons.category_outlined;
                       return BridgeListTile(
                         leading: CircleAvatar(
-                          backgroundColor: category.displayColor.withOpacity(
-                            0.15,
+                          backgroundColor: category.displayColor.withValues(
+                            alpha: 0.15,
                           ),
                           child: Icon(
                             iconData,

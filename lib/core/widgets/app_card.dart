@@ -62,8 +62,8 @@ class AppCard extends StatelessWidget {
       cardShape = cardShape.copyWith(
         side: BorderSide(
           color: theme.brightness == Brightness.dark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.black.withOpacity(0.05),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.05),
           width: 1,
         ),
       );
@@ -95,8 +95,8 @@ class AppCard extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                 child: Container(
                   color: theme.brightness == Brightness.dark
-                      ? Colors.white.withOpacity(0.05)
-                      : Colors.white.withOpacity(0.4),
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.white.withValues(alpha: 0.4),
                 ),
               ),
             ),
@@ -104,8 +104,12 @@ class AppCard extends StatelessWidget {
                 ? InkWell(
                     onTap: onTap,
                     // Use theme highlight/splash or default
-                    splashColor: theme.colorScheme.primary.withOpacity(0.1),
-                    highlightColor: theme.colorScheme.primary.withOpacity(0.05),
+                    splashColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.1,
+                    ),
+                    highlightColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.05,
+                    ),
                     child: cardContent,
                   )
                 : cardContent,
@@ -124,8 +128,8 @@ class AppCard extends StatelessWidget {
           ? InkWell(
               onTap: onTap,
               // Optional: Apply highlight/splash from theme if needed
-              // highlightColor: theme.highlightColor.withOpacity(0.1),
-              // splashColor: theme.splashColor.withOpacity(0.1),
+              // highlightColor: theme.highlightColor.withValues(alpha: 0.1),
+              // splashColor: theme.splashColor.withValues(alpha: 0.1),
               child: cardContent,
             )
           : cardContent,

@@ -33,7 +33,6 @@ void main() {
   late MockExpenseRepository mockExpenseRepo;
   late MockIncomeRepository mockIncomeRepo;
   late MockCategoryRepository mockCategoryRepo;
-  late MockAssetAccountRepository mockAccountRepo;
   late MockBudgetRepository mockBudgetRepo;
   late MockGoalRepository mockGoalRepo;
   late MockGoalContributionRepository mockGoalContributionRepo;
@@ -42,7 +41,6 @@ void main() {
     mockExpenseRepo = MockExpenseRepository();
     mockIncomeRepo = MockIncomeRepository();
     mockCategoryRepo = MockCategoryRepository();
-    mockAccountRepo = MockAssetAccountRepository();
     mockBudgetRepo = MockBudgetRepository();
     mockGoalRepo = MockGoalRepository();
     mockGoalContributionRepo = MockGoalContributionRepository();
@@ -51,7 +49,6 @@ void main() {
       expenseRepository: mockExpenseRepo,
       incomeRepository: mockIncomeRepo,
       categoryRepository: mockCategoryRepo,
-      accountRepository: mockAccountRepo,
       budgetRepository: mockBudgetRepo,
       goalRepository: mockGoalRepo,
       goalContributionRepository: mockGoalContributionRepo,

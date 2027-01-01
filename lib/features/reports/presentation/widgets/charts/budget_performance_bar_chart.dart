@@ -199,7 +199,7 @@ class BudgetPerformanceBarChart extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 5,
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -227,8 +227,8 @@ class BudgetPerformanceBarChart extends StatelessWidget {
       final targetColor =
           theme.colorScheme.secondary; // Use secondary for target
       final actualColor = currentItem.statusColor;
-      final prevTargetColor = targetColor.withOpacity(0.4);
-      final prevActualColor = actualColor.withOpacity(0.4);
+      final prevTargetColor = targetColor.withValues(alpha: 0.4);
+      final prevActualColor = actualColor.withValues(alpha: 0.4);
 
       return BarChartGroupData(
         x: i,

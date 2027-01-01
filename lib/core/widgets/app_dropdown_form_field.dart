@@ -36,7 +36,7 @@ class AppDropdownFormField<T> extends StatelessWidget {
     final modeTheme = context.modeTheme;
 
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(
         labelText: labelText,
         hintText: hintText,

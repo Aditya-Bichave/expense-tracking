@@ -50,7 +50,7 @@ class GoalsSubTab extends StatelessWidget {
                     Icon(
                       Icons.savings_outlined,
                       size: 60,
-                      color: theme.colorScheme.secondary.withOpacity(0.7),
+                      color: theme.colorScheme.secondary.withValues(alpha: 0.7),
                     ),
                     const SizedBox(height: 16),
                     Text(

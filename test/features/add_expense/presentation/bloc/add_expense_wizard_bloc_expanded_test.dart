@@ -211,9 +211,6 @@ void main() {
             fileOptions: any(named: 'fileOptions'),
           ),
         ).thenAnswer((_) async => '');
-        when(
-          () => storageFileApi.getPublicUrl(any()),
-        ).thenReturn('https://cloud.url/image.jpg');
         return bloc;
       },
       act: (bloc) => bloc.add(const ReceiptSelected('/path/to/image.jpg')),
@@ -229,8 +226,9 @@ void main() {
             .having((s) => s.isUploadingReceipt, 'isUploading', false)
             .having(
               (s) => s.receiptCloudUrl,
+              // The bucket is private, so a path is kept instead of a URL.
               'cloudUrl',
-              'https://cloud.url/image.jpg',
+              allOf(endsWith('.jpg'), isNot(startsWith('http'))),
             ),
       ],
     );

@@ -21,7 +21,9 @@ class DemoIndicatorWidget extends StatelessWidget {
           ? Material(
               // Use Material for elevation and background
               elevation: 4.0, // Add slight elevation
-              color: theme.colorScheme.secondaryContainer.withOpacity(0.95),
+              color: theme.colorScheme.secondaryContainer.withValues(
+                alpha: 0.95,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16.0,

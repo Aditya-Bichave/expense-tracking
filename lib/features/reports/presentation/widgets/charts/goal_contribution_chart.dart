@@ -62,11 +62,11 @@ class GoalContributionChart extends StatelessWidget {
             sortedContributions.length,
           ), // Calculate interval dynamically
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
           getDrawingVerticalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -115,7 +115,7 @@ class GoalContributionChart extends StatelessWidget {
             isCurved: true, // Smoother curve
             gradient: LinearGradient(
               // Add gradient
-              colors: [primaryColor.withOpacity(0.8), primaryColor],
+              colors: [primaryColor.withValues(alpha: 0.8), primaryColor],
             ),
             barWidth: 3, // Slightly thicker line
             isStrokeCapRound: true,
@@ -127,8 +127,8 @@ class GoalContributionChart extends StatelessWidget {
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  primaryColor.withOpacity(0.3),
-                  primaryColor.withOpacity(0.0),
+                  primaryColor.withValues(alpha: 0.3),
+                  primaryColor.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -159,7 +159,7 @@ class GoalContributionChart extends StatelessWidget {
                           'Contrib: ${CurrencyFormatter.format(originalContribution.amount, currencySymbol)}',
                       style: ChartUtils.tooltipContentStyle(
                         context,
-                        color: primaryColor.withOpacity(0.8),
+                        color: primaryColor.withValues(alpha: 0.8),
                       ),
                     ),
                     const TextSpan(text: '\n'), // New line
@@ -239,7 +239,7 @@ class GoalContributionChart extends StatelessWidget {
 
     // Avoid label overlap by checking distance to min/max (simplistic check)
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style),
     );

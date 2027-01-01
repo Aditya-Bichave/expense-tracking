@@ -80,7 +80,7 @@ class AccountSelectorDropdown extends StatelessWidget {
             : null;
 
         return DropdownButtonFormField<String>(
-          value: displayValue,
+          initialValue: displayValue,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: isRequired ? null : labelText,

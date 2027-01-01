@@ -49,13 +49,10 @@ void main() {
       expect(find.text('Title'), findsOneWidget);
       expect(find.text('Category'), findsOneWidget);
 
-      final amountTile = tester.widget<RadioListTile<TransactionSortBy>>(
-        find.ancestor(
-          of: find.text('Amount'),
-          matching: find.byType(RadioListTile<TransactionSortBy>),
-        ),
+      final amountTile = tester.widget<ListTile>(
+        find.ancestor(of: find.text('Amount'), matching: find.byType(ListTile)),
       );
-      expect(amountTile.groupValue, TransactionSortBy.amount);
+      expect(amountTile.selected, isTrue);
       expect(
         find.byIcon(Icons.arrow_downward_rounded),
         findsNWidgets(2),
@@ -72,9 +69,7 @@ void main() {
           currentSortDirection: SortDirection.descending,
         );
 
-        await tester.tap(
-          find.widgetWithText(RadioListTile<TransactionSortBy>, 'Title'),
-        );
+        await tester.tap(find.widgetWithText(ListTile, 'Title'));
         await tester.pumpAndSettle();
 
         verify(
@@ -96,9 +91,7 @@ void main() {
         currentSortDirection: SortDirection.descending,
       );
 
-      await tester.tap(
-        find.widgetWithText(RadioListTile<TransactionSortBy>, 'Date'),
-      );
+      await tester.tap(find.widgetWithText(ListTile, 'Date'));
       await tester.pumpAndSettle();
 
       verifyNever(() => mockOnApplySort.call(any(), any()));

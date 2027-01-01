@@ -118,7 +118,9 @@ class ExpenseCard extends StatelessWidget {
 
           // Let's modify AppAvatar to accept `child` as an alternative to initials/image.
           AppAvatar(
-            backgroundColor: category.cachedDisplayColor.withOpacity(0.15),
+            backgroundColor: category.cachedDisplayColor.withValues(
+              alpha: 0.15,
+            ),
             child: _buildIcon(context, modeTheme),
           ),
           kit.spacing.wMd,

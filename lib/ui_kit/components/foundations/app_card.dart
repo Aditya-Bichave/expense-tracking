@@ -51,10 +51,10 @@ class AppCard extends StatelessWidget {
       return Container(
         margin: margin ?? EdgeInsets.zero,
         decoration: BoxDecoration(
-          color: (color ?? kit.colors.surface).withOpacity(0.7),
+          color: (color ?? kit.colors.surface).withValues(alpha: 0.7),
           borderRadius: kit.radii.card,
           border: Border.all(
-            color: kit.colors.borderSubtle.withOpacity(0.2),
+            color: kit.colors.borderSubtle.withValues(alpha: 0.2),
             width: 1,
           ),
           boxShadow: kit.shadows.sm,

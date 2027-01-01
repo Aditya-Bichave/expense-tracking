@@ -51,7 +51,7 @@ class StitchGoalsList extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: kit.spacing.lg),
             scrollDirection: Axis.horizontal,
             itemCount: goals.length,
-            separatorBuilder: (_, __) => kit.spacing.gapMd,
+            separatorBuilder: (_, _) => kit.spacing.gapMd,
             itemBuilder: (context, index) =>
                 _buildGoalCard(context, goals[index]),
           ),

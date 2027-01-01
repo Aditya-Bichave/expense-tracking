@@ -44,7 +44,7 @@ class AppChartCard extends StatelessWidget {
                     ),
                 ],
               ),
-              if (action != null) action!,
+              ?action,
             ],
           ),
           kit.spacing.gapLg,

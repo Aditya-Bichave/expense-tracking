@@ -118,7 +118,7 @@ class ReportPageWrapper extends StatelessWidget {
             onPressed: () => ReportFilterControls.showFilterSheet(context),
           ),
           // Report Specific Actions
-          if (actions != null) ...actions!,
+          ...?actions,
           // Export Menu
           PopupMenuButton<String>(
             icon: Icon(Icons.download_outlined, color: kit.colors.textPrimary),
@@ -159,12 +159,12 @@ class ReportPageWrapper extends StatelessWidget {
                   // Use textSecondary or textPrimary with opacity since textDisabled doesn't exist
                   leading: Icon(
                     Icons.picture_as_pdf_outlined,
-                    color: kit.colors.textSecondary.withOpacity(0.5),
+                    color: kit.colors.textSecondary.withValues(alpha: 0.5),
                   ),
                   title: Text(
                     'Export as PDF (Soon)',
                     style: kit.typography.body.copyWith(
-                      color: kit.colors.textSecondary.withOpacity(0.5),
+                      color: kit.colors.textSecondary.withValues(alpha: 0.5),
                     ),
                   ),
                   contentPadding: const EdgeInsets.only(),

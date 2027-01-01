@@ -31,19 +31,21 @@ void main() {
     registerFallbackValue(Uint8List(0));
 
     // Mock PackageInfo channel
-    const MethodChannel(
-      'dev.fluttercommunity.plus/package_info',
-    ).setMockMethodCallHandler((MethodCall methodCall) async {
-      if (methodCall.method == 'getAll') {
-        return <String, dynamic>{
-          'appName': 'Expense Tracker',
-          'packageName': 'com.example.expense_tracker',
-          'version': '1.0.0',
-          'buildNumber': '1',
-        };
-      }
-      return null;
-    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          (MethodCall methodCall) async {
+            if (methodCall.method == 'getAll') {
+              return <String, dynamic>{
+                'appName': 'Expense Tracker',
+                'packageName': 'com.example.expense_tracker',
+                'version': '1.0.0',
+                'buildNumber': '1',
+              };
+            }
+            return null;
+          },
+        );
   });
 
   setUp(() {
@@ -90,7 +92,8 @@ void main() {
       () => mockFilePickerService.saveFile(
         dialogTitle: any(named: 'dialogTitle'),
         fileName: any(named: 'fileName'),
-        allowedExtensions: any(named: 'allowedExtensions'),
+        bytes: any(named: 'bytes'),
+        mimeType: any(named: 'mimeType'),
       ),
     ).thenAnswer((_) async => tempPath);
 
@@ -131,7 +134,8 @@ void main() {
       () => mockFilePickerService.saveFile(
         dialogTitle: any(named: 'dialogTitle'),
         fileName: any(named: 'fileName'),
-        allowedExtensions: any(named: 'allowedExtensions'),
+        bytes: any(named: 'bytes'),
+        mimeType: any(named: 'mimeType'),
       ),
     ).thenAnswer((_) async => null);
 
@@ -171,7 +175,8 @@ void main() {
         () => mockFilePickerService.saveFile(
           dialogTitle: any(named: 'dialogTitle'),
           fileName: any(named: 'fileName'),
-          allowedExtensions: any(named: 'allowedExtensions'),
+          bytes: any(named: 'bytes'),
+          mimeType: any(named: 'mimeType'),
         ),
       ).thenAnswer((_) async => throw UnimplementedError('Not supported'));
 

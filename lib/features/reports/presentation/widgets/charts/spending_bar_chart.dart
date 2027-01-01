@@ -154,8 +154,8 @@ class SpendingBarChart extends StatelessWidget {
           if (showComparison)
             BarChartRodData(
               toY: prevItem?.currentTotalAmount ?? 0,
-              color: currentItem.categoryColor.withOpacity(
-                0.4,
+              color: currentItem.categoryColor.withValues(
+                alpha: 0.4,
               ), // Lighter color
               width: barWidth,
               borderRadius: const BridgeBorderRadius.only(

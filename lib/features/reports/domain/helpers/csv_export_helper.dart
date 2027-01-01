@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:expense_tracker/core/services/downloader_service.dart';
+import 'package:expense_tracker/core/services/file_picker_service.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,9 +20,13 @@ import 'package:expense_tracker/core/error/failure.dart';
 
 class CsvExportHelper {
   final DownloaderService _downloaderService;
+  final FilePickerService _filePickerService;
 
-  CsvExportHelper({required DownloaderService downloaderService})
-    : _downloaderService = downloaderService;
+  CsvExportHelper({
+    required DownloaderService downloaderService,
+    FilePickerService? filePickerService,
+  }) : _downloaderService = downloaderService,
+       _filePickerService = filePickerService ?? FilePickerService();
 
   static final _formulaStart = RegExp(r'^[=+\-@\t\r]');
   static final _signedAmount = RegExp(r'^[+-][^A-Za-z=@(|!]*$');
@@ -46,8 +50,7 @@ class CsvExportHelper {
         headers,
         for (final row in dataRows) [for (final cell in row) _safeCell(cell)],
       ];
-      String csv = const ListToCsvConverter().convert(csvData);
-      return csv;
+      return csv.encode(csvData);
     } catch (e, s) {
       log.severe("Error generating CSV string: $e\n$s");
       throw ExportFailure("CSV Generation Error: $e");
@@ -111,42 +114,36 @@ class CsvExportHelper {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/$fileName');
       await file.writeAsString(csvData, flush: true);
-      await Share.shareXFiles([XFile(file.path)], text: fileName);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: fileName),
+      );
       return;
     }
 
     try {
-      final String? outputFile = await FilePicker.platform.saveFile(
+      final savedTo = await _filePickerService.saveFile(
         dialogTitle: 'Save CSV File',
         fileName: fileName,
-        allowedExtensions: ['csv'],
-        type: FileType.custom,
-        lockParentWindow: true,
+        bytes: utf8.encode(csvData),
+        mimeType: 'text/csv',
       );
-
-      if (outputFile == null) {
+      if (savedTo == null) {
         log.info("[CsvExportHelper] User cancelled CSV save.");
         throw const ExportFailure("Save cancelled by user.");
       }
-
-      String finalPath = outputFile;
-      if (!finalPath.toLowerCase().endsWith('.csv')) {
-        finalPath += '.csv';
-      }
-
-      log.info("[CsvExportHelper] Saving CSV to path: $finalPath");
-      final file = File(finalPath);
-      await file.writeAsString(csvData, flush: true);
       log.info("[CsvExportHelper] CSV file saved successfully.");
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("CSV saved to ${file.parent.path}"),
+            content: Text("CSV saved to $savedTo"),
             action: SnackBarAction(label: "OK", onPressed: () {}),
           ),
         );
       }
+    } on ExportFailure {
+      // Cancelling is not an error to report as one.
+      rethrow;
     } on PlatformException catch (e, s) {
       log.severe("[CsvExportHelper] PlatformException saving CSV: $e\n$s");
       if (context.mounted) {

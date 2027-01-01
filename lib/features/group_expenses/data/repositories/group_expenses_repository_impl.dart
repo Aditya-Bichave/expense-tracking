@@ -114,27 +114,22 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
       }
 
       final remoteExpenses = await _remoteDataSource.getExpenses(groupId);
-      final currentLocalExpenses = _localDataSource
-          .getExpenses(groupId)
-          .map((e) => e.id)
-          .toSet();
-      final remoteExpenseIds = remoteExpenses.map((e) => e.id).toSet();
-
-      final outboxPendingItems = _outboxRepository.getPendingItems();
-
-      final outboxIds = outboxPendingItems.map((e) => e.id).toSet();
-
-      final staleIds = currentLocalExpenses
-          .difference(remoteExpenseIds)
-          .difference(outboxIds);
-
-      if (staleIds.isNotEmpty) {
-        for (final id in staleIds) {
-          await _localDataSource.deleteExpense(id);
+      // Records with changes still waiting to be sent are newer here than on
+      // the server, so neither their content nor their deletion is undone.
+      final pending = {
+        for (final item in _outboxRepository.getPendingItems())
+          item.payload['id'] as String? ?? item.id,
+      };
+      final remoteIds = {for (final e in remoteExpenses) e.id};
+      for (final local in _localDataSource.getExpenses(groupId)) {
+        if (!remoteIds.contains(local.id) && !pending.contains(local.id)) {
+          await _localDataSource.deleteExpense(local.id);
         }
       }
-
-      await _localDataSource.saveExpenses(remoteExpenses);
+      await _localDataSource.saveExpenses([
+        for (final remote in remoteExpenses)
+          if (!pending.contains(remote.id)) remote,
+      ]);
 
       return const Right(null);
     } catch (e) {

@@ -151,12 +151,14 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
                     ],
                     activeBgColors: [
                       [
-                        theme.colorScheme.errorContainer.withOpacity(0.7),
+                        theme.colorScheme.errorContainer.withValues(alpha: 0.7),
                         theme.colorScheme.errorContainer,
                       ],
                       [
                         theme.colorScheme.primaryContainer,
-                        theme.colorScheme.primaryContainer.withOpacity(0.7),
+                        theme.colorScheme.primaryContainer.withValues(
+                          alpha: 0.7,
+                        ),
                       ],
                     ],
                     onToggle: (index) {

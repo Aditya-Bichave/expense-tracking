@@ -43,7 +43,11 @@ class _FakeTransformBuilder<T> extends Mock
   Future<U> then<U>(
     FutureOr<U> Function(T value) onValue, {
     Function? onError,
-  }) async => onValue(_value);
+  }) async {
+    // Like a real request, never answers within the same turn.
+    await null;
+    return onValue(_value);
+  }
 }
 
 class _FakeFilterBuilder<T> extends Mock implements PostgrestFilterBuilder<T> {
@@ -68,7 +72,11 @@ class _FakeFilterBuilder<T> extends Mock implements PostgrestFilterBuilder<T> {
   Future<U> then<U>(
     FutureOr<U> Function(T value) onValue, {
     Function? onError,
-  }) async => onValue(_value);
+  }) async {
+    // Like a real request, never answers within the same turn.
+    await null;
+    return onValue(_value);
+  }
 }
 
 /// SyncService is the offline write path: an outbox drained against Supabase,

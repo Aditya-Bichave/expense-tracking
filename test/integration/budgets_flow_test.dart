@@ -116,7 +116,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/plan',
-          builder: (_, __) => const BudgetsSubTab(),
+          builder: (_, _) => const BudgetsSubTab(),
           routes: [
             GoRoute(
               path: 'add',
