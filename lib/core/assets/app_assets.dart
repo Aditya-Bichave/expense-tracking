@@ -47,10 +47,6 @@ abstract class AppAssets {
   static const String elBgDark = '$_elBase/backgrounds/bg_elemental_dark.svg';
   static const String elBgCardSurface =
       '$_elBase/backgrounds/bg_card_surface.svg';
-  static const String elBgBalanceHeader =
-      '$_elBase/backgrounds/bg_balance_header.svg';
-  static const String elBgFabShadow =
-      '$_elBase/backgrounds/bg_fab_shadow.svg'; // Used?
   // --- Elemental Charts ---
   static const String elChartBarSpending =
       '$_elBase/charts/bar_chart_spending.svg';
@@ -67,41 +63,17 @@ abstract class AppAssets {
   static const String elDecoFocusRing = '$_elBase/decorative/focus_ring.svg';
   // --- Elemental Palette Specific ---
   // Palette 1
-  static const String elP1BgMain =
-      '$_elBase/theme_palette1/bg_palette1_main.svg';
   static const String elP1FabGlow =
       '$_elBase/theme_palette1/fab_palette1_glow.svg';
-  static const String elP1IconCloud =
-      '$_elBase/theme_palette1/icon_palette1_cloud.svg';
-  static const String elP1IconCurrency =
-      '$_elBase/theme_palette1/icon_palette1_currency.svg';
   // Palette 2
-  static const String elP2BgMain =
-      '$_elBase/theme_palette2/bg_palette2_main.svg';
   static const String elP2FabGlow =
       '$_elBase/theme_palette2/fab_palette2_glow.svg';
-  static const String elP2IconCurrency =
-      '$_elBase/theme_palette2/icon_palette2_currency.svg';
-  static const String elP2IconWave =
-      '$_elBase/theme_palette2/icon_palette2_wave.svg';
   // Palette 3
-  static const String elP3BgMain =
-      '$_elBase/theme_palette3/bg_palette3_main.svg';
   static const String elP3FabGlow =
       '$_elBase/theme_palette3/fab_palette3_glow.svg';
-  static const String elP3IconCurrency =
-      '$_elBase/theme_palette3/icon_palette3_currency.svg';
-  static const String elP3IconStar =
-      '$_elBase/theme_palette3/icon_palette3_star.svg';
   // Palette 4
-  static const String elP4BgMain =
-      '$_elBase/theme_palette4/bg_palette4_main.svg';
   static const String elP4FabGlow =
       '$_elBase/theme_palette4/fab_palette4_glow.svg';
-  static const String elP4IconCurrency =
-      '$_elBase/theme_palette4/icon_palette4_currency.svg';
-  static const String elP4IconMoon =
-      '$_elBase/theme_palette4/icon_palette4_moon.svg';
 
   // --- Quantum Common ---
   static const String qComIconAdd = '$_qBase/icons/common/ic_add.svg';
@@ -133,10 +105,6 @@ abstract class AppAssets {
   // --- Quantum Backgrounds ---
   static const String qBgDark = '$_qBase/backgrounds/bg_quantum_dark.svg';
   static const String qBgCardDark = '$_qBase/backgrounds/bg_card_dark.svg';
-  static const String qBgDashboardHeader =
-      '$_qBase/backgrounds/bg_dashboard_header.svg';
-  static const String qBgSettingsSection =
-      '$_qBase/backgrounds/bg_settings_section.svg';
   // --- Quantum Charts ---
   static const String qChartBarTemplate =
       '$_qBase/charts/bar_chart_template.svg';
@@ -150,43 +118,17 @@ abstract class AppAssets {
       '$_qBase/charts/stat_widget_frame.svg';
   // --- Quantum Palette Specific ---
   // Palette 1
-  static const String qP1BgCard = '$_qBase/theme_palette1/bg_palette1_card.svg';
-  static const String qP1BgMain = '$_qBase/theme_palette1/bg_palette1_main.svg';
   static const String qP1FabGlow =
       '$_qBase/theme_palette1/fab_palette1_glow.svg';
-  static const String qP1IconCurrency =
-      '$_qBase/theme_palette1/icon_palette1_currency.svg';
-  static const String qP1IconNetwork =
-      '$_qBase/theme_palette1/icon_palette1_network.svg';
-  static const String qP1IconSpark =
-      '$_qBase/theme_palette1/icon_palette1_spark.svg';
   // Palette 2
   static const String qP2FabGlow =
       '$_qBase/theme_palette2/fab_palette2_glow.svg';
-  static const String qP2IconCurrency =
-      '$_qBase/theme_palette2/icon_palette2_currency.svg';
-  static const String qP2IconGrid =
-      '$_qBase/theme_palette2/icon_palette2_grid.svg';
-  static const String qP2IconWave =
-      '$_qBase/theme_palette2/icon_palette2_wave.svg';
   // Palette 3
   static const String qP3FabGlow =
       '$_qBase/theme_palette3/fab_palette3_glow.svg';
-  static const String qP3IconCurrency =
-      '$_qBase/theme_palette3/icon_palette3_currency.svg';
-  static const String qP3IconFlame =
-      '$_qBase/theme_palette3/icon_palette3_flame.svg';
-  static const String qP3IconRays =
-      '$_qBase/theme_palette3/icon_palette3_rays.svg';
   // Palette 4
   static const String qP4FabGlow =
       '$_qBase/theme_palette4/fab_palette4_glow.svg';
-  static const String qP4IconChip =
-      '$_qBase/theme_palette4/icon_palette4_chip.svg';
-  static const String qP4IconCube =
-      '$_qBase/theme_palette4/icon_palette4_cube.svg';
-  static const String qP4IconCurrency =
-      '$_qBase/theme_palette4/icon_palette4_currency.svg';
 
   // --- Aether Common ---
   static const String aeComIconAdd = '$_aeBase/icons/common/ic_add.svg';

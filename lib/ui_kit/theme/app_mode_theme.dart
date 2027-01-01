@@ -41,12 +41,6 @@ class ThemeAssetPaths {
       commonIcons[key.toLowerCase()] ?? defaultPath;
   String getCategoryIcon(String key, {String defaultPath = ''}) =>
       categoryIcons[key.toLowerCase()] ?? defaultPath;
-  String getIllustration(String key, {String defaultPath = ''}) =>
-      illustrations[key.toLowerCase()] ?? defaultPath;
-  String getChartAsset(String key, {String defaultPath = ''}) =>
-      charts[key.toLowerCase()] ?? defaultPath;
-  String getNodeAsset(String key, {String defaultPath = ''}) =>
-      nodeAssets[key.toLowerCase()] ?? defaultPath;
 
   ThemeAssetPaths copyWith({
     String? fabGlow,

@@ -29,8 +29,6 @@ abstract class RouteNames {
   static const String goalDetail = 'goal_detail';
   static const String addAccount = 'add_account';
   static const String editAccount = 'edit_account';
-  static const String accountDetail = 'account_detail';
-  static const String addLiabilityAccount = 'add_liability_account';
   static const String settingsExport = 'settings_export';
   static const String trashBin = 'trash_bin';
   static const String about = 'about';
@@ -42,8 +40,6 @@ abstract class RouteNames {
   static const String paramId = 'id';
   static const String paramAccountId = 'accountId';
   static const String paramTransactionId = 'transactionId';
-  static const String paramBudgetId = 'budgetId';
-  static const String paramGoalId = 'goalId';
   static const String addExpenseWizard = '/add-expense-wizard';
   static const String savingsLab = '/savings-lab';
   static const String newPassword = '/new-password';

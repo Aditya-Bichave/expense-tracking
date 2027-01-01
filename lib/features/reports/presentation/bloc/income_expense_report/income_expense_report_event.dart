@@ -24,10 +24,6 @@ class ChangeIncomeExpensePeriod extends IncomeExpenseReportEvent {
   List<Object?> get props => [periodType];
 }
 
-class ToggleIncomeExpenseComparison extends IncomeExpenseReportEvent {
-  const ToggleIncomeExpenseComparison();
-}
-
 // Internal event for filter changes
 class _FilterChanged extends IncomeExpenseReportEvent {
   const _FilterChanged();

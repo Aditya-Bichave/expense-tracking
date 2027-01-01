@@ -12,8 +12,6 @@ import 'package:expense_tracker/features/categories/domain/entities/categorizati
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/get_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_expense_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_income_categories.dart';
 import 'package:expense_tracker/features/categories/presentation/bloc/category_management/category_management_bloc.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/expenses/presentation/widgets/expense_card.dart';
@@ -46,12 +44,6 @@ class MockCategoryManagementBloc
     implements CategoryManagementBloc {}
 
 class MockGetCategoriesUseCase extends Mock implements GetCategoriesUseCase {}
-
-class MockGetExpenseCategoriesUseCase extends Mock
-    implements GetExpenseCategoriesUseCase {}
-
-class MockGetIncomeCategoriesUseCase extends Mock
-    implements GetIncomeCategoriesUseCase {}
 
 class FakeTransactionListEvent extends Fake implements TransactionListEvent {}
 
@@ -482,25 +474,6 @@ void main() {
       Stream<CategoryManagementState>.empty(),
       initialState: catState,
     );
-
-    final mockGetExpenseCats = MockGetExpenseCategoriesUseCase();
-    when(
-      () => mockGetExpenseCats.call(any()),
-    ).thenAnswer((_) async => const Right([categoryFood, categoryTravel]));
-    final mockGetIncomeCats = MockGetIncomeCategoriesUseCase();
-    when(
-      () => mockGetIncomeCats.call(any()),
-    ).thenAnswer((_) async => const Right([]));
-    sl.registerSingleton<GetExpenseCategoriesUseCase>(mockGetExpenseCats);
-    sl.registerSingleton<GetIncomeCategoriesUseCase>(mockGetIncomeCats);
-    addTearDown(() {
-      if (sl.isRegistered<GetExpenseCategoriesUseCase>()) {
-        sl.unregister<GetExpenseCategoriesUseCase>();
-      }
-      if (sl.isRegistered<GetIncomeCategoriesUseCase>()) {
-        sl.unregister<GetIncomeCategoriesUseCase>();
-      }
-    });
 
     await tester.pumpWidget(
       MaterialApp(

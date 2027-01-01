@@ -1,12 +1,5 @@
 abstract class AppConstants {
-  static const Duration networkTimeout = Duration(seconds: 15);
   static const String appName = "Financial OS"; // Centralized app name
-
-  // Default values moved from SettingsState (can be used across app)
-  // Note: ThemeMode itself doesn't fit well here, keep default in SettingsState
-  // static const defaultPaletteIdentifier = AppTheme.elementalPalette1; // Managed by theme config/AppTheme
-  // static const defaultUIMode = UIMode.elemental; // Managed by theme config/AppTheme
-  // static const defaultCountryCode = 'US'; // Managed by AppCountries
 
   // Backup/Restore related keys
   static const String backupMetaKey = 'metadata';
