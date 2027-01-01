@@ -4,3 +4,6 @@
 ## 2026-08-20 - [Performance] Collection Iteration Optimization
 **Learning:** Found multiple instances where `.where().map().toList()` and `.asMap().entries.map().toList()` chains were used. These methods allocate intermediate iterables, closures, and MapEntries which increases garbage collection overhead and cpu cycles.
 **Action:** Replace functional chaining (`.where().map().toList()`) with direct collection comprehensions (`[for ... if ...]`) or traditional loops to construct collections in a single pass without intermediate allocations.
+## 2024-05-24 - [Avoid chained Iterables during collection deletion]
+**Learning:** Chaining `.where(...).map(...).toList()` on Hive `Box.values` (or any Iterable) creates multiple intermediate collections and closures, heavily contributing to memory allocation and garbage collection pressure, particularly on list-heavy operations like deleting relational data.
+**Action:** Use single-pass Dart collection comprehensions like `[for (final x in list) if (condition) x.id]` instead of `list.where(condition).map((x) => x.id).toList()` to improve performance and avoid GC spikes.

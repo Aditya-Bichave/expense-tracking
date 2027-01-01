@@ -186,11 +186,12 @@ class GroupsRepositoryImpl implements GroupsRepository {
 
       final remoteGroupIds = remoteGroups.map((group) => group.id).toSet();
       // ⚡ Bolt Performance Optimization
-      // Problem: `.where().map().toList()` chains create intermediate iterables and closures.
-      // Solution: Use a direct collection `[for ... if ...]` comprehension.
-      // Impact: Reduces garbage collection pressure when synchronizing groups.
+      // Problem: `.where(...).map(...).toList()` chains create multiple intermediate iterables and closures, causing O(N) memory allocations and GC pressure.
+      // Solution: Use a direct Dart list comprehension to filter and map in a single pass.
+      // Impact: Reduces garbage collection pressure and memory allocations during sync.
+      final localGroups = _localDataSource.getGroups();
       final staleGroupIds = [
-        for (var group in _localDataSource.getGroups())
+        for (final group in localGroups)
           if (!remoteGroupIds.contains(group.id)) group.id,
       ];
       if (staleGroupIds.isNotEmpty) {
@@ -293,9 +294,11 @@ class GroupsRepositoryImpl implements GroupsRepository {
   }
 
   Future<void> _cleanupGroupLocally(String groupId) async {
-    await _localDataSource.deleteGroup(groupId);
-    await _localDataSource.deleteGroupMembers(groupId);
-    await _groupExpensesLocalDataSource.deleteExpensesForGroup(groupId);
+    await Future.wait([
+      _localDataSource.deleteGroup(groupId),
+      _localDataSource.deleteGroupMembers(groupId),
+      _groupExpensesLocalDataSource.deleteExpensesForGroup(groupId),
+    ]);
   }
 
   Future<void> _syncRemoteMembersForGroup(GroupModel group) {
