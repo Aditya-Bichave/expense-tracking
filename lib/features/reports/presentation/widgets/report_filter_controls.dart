@@ -43,6 +43,7 @@ class ReportFilterControls extends StatelessWidget {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BridgeBorderRadius.vertical(top: Radius.circular(20)),

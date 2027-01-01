@@ -1,4 +1,6 @@
 import 'package:expense_tracker/core/error/plain_message.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
@@ -7,8 +9,6 @@ import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expen
 import 'package:expense_tracker/features/add_expense/domain/models/add_expense_enums.dart';
 import 'package:expense_tracker/features/add_expense/domain/models/split_model.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
-import 'package:expense_tracker/features/groups/domain/entities/group_member.dart';
-import 'package:expense_tracker/features/groups/domain/entities/group_role.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
@@ -55,6 +55,7 @@ class SplitScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final names = _namesOf(context, state);
         return AppScaffold(
           appBar: AppNavBar(
             leading: IconButton(
@@ -110,14 +111,14 @@ class SplitScreen extends StatelessWidget {
                     ),
                     kit.spacing.gapSm,
                     GestureDetector(
-                      onTap: () => _showPayerSelector(context, state),
+                      onTap: () => _showPayerSelector(context, state, names),
                       child: Padding(
                         padding: kit.spacing.allSm,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Paid by ${_getPayerName(state)}',
+                              'Paid by ${_payerName(state, names)}',
                               style: kit.typography.bodyStrong.copyWith(
                                 color: kit.colors.primary,
                               ),
@@ -169,26 +170,14 @@ class SplitScreen extends StatelessWidget {
                   separatorBuilder: (_, _) => const AppDivider(),
                   itemBuilder: (context, index) {
                     final split = state.splits[index];
-                    final member = state.groupMembers.firstWhere(
-                      (m) => m.userId == split.userId,
-                      orElse: () => GroupMember(
-                        id: '',
-                        groupId: '',
-                        userId: split.userId,
-                        role: GroupRole.member,
-                        joinedAt: DateTime.now(),
-                        updatedAt: DateTime.now(),
-                      ),
-                    );
-
                     return _SplitRow(
-                      member: member,
+                      name: names[split.userId] ?? 'Member',
                       split: split,
                       mode: state.splitMode,
                       currency: state.currency,
                       onValueChanged: (val) {
                         context.read<AddExpenseWizardBloc>().add(
-                          SplitValueChanged(member.userId, val),
+                          SplitValueChanged(split.userId, val),
                         );
                       },
                     );
@@ -213,24 +202,31 @@ class SplitScreen extends StatelessWidget {
     );
   }
 
-  String _getPayerName(AddExpenseWizardState state) {
-    if (state.payers.isEmpty) return 'Unknown';
-    if (state.payers.length > 1) return 'Multiple People';
-    final payerId = state.payers.first.userId;
-    if (payerId == state.currentUserId) return 'You';
-    final member = state.groupMembers.firstWhere(
-      (m) => m.userId == payerId,
-      orElse: () => GroupMember(
-        id: '',
-        groupId: '',
-        userId: payerId,
-        role: GroupRole.member,
-        joinedAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-    );
-    return member.userId; // Ideally Name
+  /// What to call everyone in the group: "You", their name, or a number for as
+  /// long as the names have not arrived.
+  Map<String, String> _namesOf(
+    BuildContext context,
+    AddExpenseWizardState state,
+  ) {
+    final balances = context.watch<GroupBalancesBloc?>()?.state;
+    final known = balances is GroupBalancesLoaded
+        ? balances.balances.memberNames
+        : const <String, String>{};
+    return {
+      for (final (i, member) in state.groupMembers.indexed)
+        member.userId: member.userId == state.currentUserId
+            ? 'You'
+            : switch (known[member.userId]?.trim()) {
+                final name? when name.isNotEmpty => name,
+                _ => 'Member ${i + 1}',
+              },
+    };
   }
+
+  String _payerName(AddExpenseWizardState state, Map<String, String> names) =>
+      state.payers.isEmpty
+      ? 'Unknown'
+      : names[state.payers.first.userId] ?? 'Member';
 
   String _getValidationError(AddExpenseWizardState state) {
     if (state.splitMode == SplitMode.percent) {
@@ -242,7 +238,11 @@ class SplitScreen extends StatelessWidget {
     return "Invalid splits";
   }
 
-  void _showPayerSelector(BuildContext context, AddExpenseWizardState state) {
+  void _showPayerSelector(
+    BuildContext context,
+    AddExpenseWizardState state,
+    Map<String, String> names,
+  ) {
     final bloc = context.read<AddExpenseWizardBloc>();
     bridgeShowModalBottomSheet(
       context: context,
@@ -255,13 +255,13 @@ class SplitScreen extends StatelessWidget {
             itemCount: state.groupMembers.length,
             itemBuilder: (ctx, index) {
               final member = state.groupMembers[index];
-              final isYou = member.userId == state.currentUserId;
+              final name = names[member.userId]!;
               return AppListTile(
                 leading: AppAvatar(
-                  initials: member.userId.substring(0, 1).toUpperCase(),
+                  initials: name.characters.first.toUpperCase(),
                   size: 32,
                 ),
-                title: Text(isYou ? 'You' : member.userId),
+                title: Text(name),
                 onTap: () {
                   bloc.add(SinglePayerSelected(member.userId));
                   Navigator.pop(ctx);
@@ -276,14 +276,14 @@ class SplitScreen extends StatelessWidget {
 }
 
 class _SplitRow extends StatefulWidget {
-  final GroupMember member;
+  final String name;
   final SplitModel split;
   final SplitMode mode;
   final String currency;
   final Function(double) onValueChanged;
 
   const _SplitRow({
-    required this.member,
+    required this.name,
     required this.split,
     required this.mode,
     required this.currency,
@@ -347,15 +347,13 @@ class _SplitRowState extends State<_SplitRow> {
       child: Row(
         children: [
           AppAvatar(
-            initials: widget.member.userId.isNotEmpty
-                ? widget.member.userId.substring(0, 1).toUpperCase()
-                : '?',
+            initials: widget.name.characters.first.toUpperCase(),
             size: 32,
           ),
           kit.spacing.wMd,
           Expanded(
             child: Text(
-              widget.member.userId,
+              widget.name,
               overflow: TextOverflow.ellipsis,
               style: kit.typography.body,
             ),

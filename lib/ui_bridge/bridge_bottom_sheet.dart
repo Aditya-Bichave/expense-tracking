@@ -12,7 +12,8 @@ Future<T?> bridgeShowModalBottomSheet<T>({
   Color? barrierColor,
   bool isScrollControlled = false,
   double scrollControlDisabledMaxHeightRatio = 9.0 / 16.0,
-  bool useRootNavigator = false,
+  // Otherwise the bottom bar of the app covers the end of the sheet.
+  bool useRootNavigator = true,
   bool isDismissible = true,
   bool enableDrag = true,
   bool? showDragHandle,

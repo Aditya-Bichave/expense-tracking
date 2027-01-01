@@ -229,6 +229,7 @@ class _CategoryFormState extends State<CategoryForm> {
 
     final selectedId = await showModalBottomSheet<String?>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) => _ParentCategorySheet(

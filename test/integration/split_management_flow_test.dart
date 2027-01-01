@@ -1,3 +1,8 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/features/groups/domain/entities/group_balances.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
@@ -31,6 +36,9 @@ import '../helpers/pump_app.dart';
 
 class MockImageCompressionService extends Mock
     implements ImageCompressionService {}
+
+class _MockBalancesBloc extends MockBloc<GroupBalancesEvent, GroupBalancesState>
+    implements GroupBalancesBloc {}
 
 class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
 
@@ -120,6 +128,17 @@ void main() {
     sl.registerSingleton<Box<ProfileModel>>(mockProfileBox);
     sl.registerSingleton<SplitPreviewEngine>(SplitPreviewEngine());
 
+    final balances = _MockBalancesBloc();
+    when(() => balances.state).thenReturn(
+      const GroupBalancesLoaded(
+        GroupBalances(
+          myNetBalance: 0,
+          simplifiedDebts: [],
+          memberNames: {'user-1': 'Me', 'user-2': 'Asha'},
+        ),
+      ),
+    );
+    sl.registerFactory<GroupBalancesBloc>(() => balances);
     sl.registerFactory<AddExpenseWizardBloc>(
       () => AddExpenseWizardBloc(
         repository: mockAddExpenseRepository,
@@ -196,8 +215,8 @@ void main() {
       expect(find.textContaining('100.00'), findsOneWidget);
 
       // Default Equal split
-      expect(find.text('user-1'), findsOneWidget);
-      expect(find.text('user-2'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
+      expect(find.text('Asha'), findsOneWidget);
       expect(find.textContaining('50.00'), findsNWidgets(2));
 
       // Change Mode to Percentages
@@ -206,7 +225,7 @@ void main() {
 
       // Find TextField for user-1
       final user1Row = find
-          .ancestor(of: find.text('user-1'), matching: find.byType(Row))
+          .ancestor(of: find.text('You'), matching: find.byType(Row))
           .first;
       final user1PercentField = find.descendant(
         of: user1Row,
@@ -228,7 +247,7 @@ void main() {
 
       // Change user-2 to 30%
       final user2Row = find
-          .ancestor(of: find.text('user-2'), matching: find.byType(Row))
+          .ancestor(of: find.text('Asha'), matching: find.byType(Row))
           .first;
       final user2PercentField = find.descendant(
         of: user2Row,

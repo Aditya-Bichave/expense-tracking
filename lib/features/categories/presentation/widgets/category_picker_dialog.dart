@@ -20,6 +20,7 @@ Future<Category?> showCategoryPicker(
 ) async {
   return await showModalBottomSheet<Category?>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BridgeBorderRadius.vertical(top: Radius.circular(20)),

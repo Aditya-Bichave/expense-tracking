@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/features/add_expense/data/repositories/outbox_add_expense_repository.dart';
 import 'package:expense_tracker/features/add_expense/domain/repositories/add_expense_repository.dart';
@@ -27,9 +28,11 @@ class AddExpenseDependencies {
       () => AddExpenseWizardBloc(
         repository: sl(),
         groupsRepository: sl(),
-        currentUserId: (sl<SessionCubit>().state is SessionAuthenticated)
-            ? (sl<SessionCubit>().state as SessionAuthenticated).profile.id
-            : '',
+        currentUserId: switch (sl<SessionCubit>().state) {
+          SessionAuthenticated(:final profile) => profile.id,
+          // Signed in, but the profile has not been loaded yet.
+          _ => sl<SupabaseClient>().auth.currentUser?.id ?? '',
+        },
         splitEngine: sl(),
         imageCompressionService: sl(),
         supabase: sl(),

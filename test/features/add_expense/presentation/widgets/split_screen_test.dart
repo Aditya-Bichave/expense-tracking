@@ -95,7 +95,7 @@ void main() {
     expect(find.text('Total: \$100.00'), findsOneWidget);
     expect(find.text('Paid by You'), findsOneWidget);
     expect(find.text('Equal Split'), findsOneWidget);
-    expect(find.text('user2'), findsOneWidget);
+    expect(find.text('Member 2'), findsOneWidget);
   });
 
   testWidgets('SplitScreen changing split mode updates bloc', (tester) async {
@@ -197,8 +197,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Split Expense'), findsOneWidget);
-      expect(find.text('Paid by absent_payer'), findsOneWidget);
-      expect(find.text('absent_user'), findsOneWidget);
+      expect(find.text('Paid by Member'), findsOneWidget);
+      expect(find.text('Member'), findsOneWidget);
     },
   );
 }

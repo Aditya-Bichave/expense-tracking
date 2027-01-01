@@ -10,6 +10,7 @@ import 'package:expense_tracker/features/auth/domain/usecases/login_with_magic_l
 import 'package:expense_tracker/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:expense_tracker/features/auth/domain/usecases/verify_otp_usecase.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:expense_tracker/core/auth/auth_session_service.dart';
 import 'package:expense_tracker/core/auth/session_cubit.dart';
 import 'package:app_links/app_links.dart';
 import 'package:expense_tracker/features/deep_link/presentation/bloc/deep_link_bloc.dart';
@@ -30,6 +31,10 @@ class AuthDependencies {
     );
 
     sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+    sl.registerLazySingleton(
+      () => AuthSessionService(sl()),
+      dispose: (service) => service.dispose(),
+    );
 
     sl.registerLazySingleton(() => LoginWithOtpUseCase(sl()));
     sl.registerLazySingleton(() => LoginWithMagicLinkUseCase(sl()));

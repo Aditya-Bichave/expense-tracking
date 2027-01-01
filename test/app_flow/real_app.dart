@@ -44,9 +44,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// boxes. Only what lies outside the app is replaced: the boxes are in memory,
 /// the plugins answer nothing and there is no network.
 ///
+/// [signedInAs] is the id of who is signed in, and [server] may answer requests
+/// that would otherwise fail for lack of a connection.
+///
 /// Call it in [setUp]: closing the app also closes its blocs.
 Future<void> startRealApp({
   Map<String, Object> prefs = const {PrefKeys.setupSkipped: true},
+  String? signedInAs,
+  http.Response? Function(http.Request request)? server,
 }) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await _loadRoboto();
@@ -110,23 +115,48 @@ Future<void> startRealApp({
     return box;
   }
 
-  sl.registerSingleton<SupabaseClient>(
-    SupabaseClient(
-      'http://localhost:9',
-      'test',
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
-      httpClient: MockClient(
-        (request) async => http.Response(
-          jsonEncode({'message': 'offline'}),
-          503,
-          request: request,
-        ),
-      ),
+  final client = SupabaseClient(
+    'http://localhost:9',
+    'test',
+    authOptions: const AuthClientOptions(
+      autoRefreshToken: false,
+      authFlowType: AuthFlowType.implicit,
+    ),
+    httpClient: MockClient(
+      (request) async =>
+          server?.call(request) ??
+          http.Response(
+            jsonEncode({'message': 'offline'}),
+            503,
+            request: request,
+          ),
     ),
   );
+  if (signedInAs != null) {
+    String part(Object json) => base64Url.encode(utf8.encode(jsonEncode(json)));
+    final expires =
+        DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch ~/
+        1000;
+    await client.auth.recoverSession(
+      jsonEncode({
+        'access_token':
+            '${part({'alg': 'HS256'})}.'
+            '${part({'sub': signedInAs, 'exp': expires})}.${part('test')}',
+        'token_type': 'bearer',
+        'refresh_token': 'test',
+        'expires_in': 86400,
+        'expires_at': expires,
+        'user': {
+          'id': signedInAs,
+          'aud': 'authenticated',
+          'app_metadata': <String, Object>{},
+          'user_metadata': <String, Object>{},
+          'created_at': '2026-01-01T00:00:00Z',
+        },
+      }),
+    );
+  }
+  sl.registerSingleton<SupabaseClient>(client);
   await initLocator(
     prefs: await SharedPreferences.getInstance(),
     secureStorageService: SecureStorageService(),

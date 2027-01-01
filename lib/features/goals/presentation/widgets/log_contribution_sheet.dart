@@ -286,6 +286,7 @@ Future<bool?> showLogContributionSheet(
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     builder: (context) => BlocProvider(
       create: (_) => sl<LogContributionBloc>()
