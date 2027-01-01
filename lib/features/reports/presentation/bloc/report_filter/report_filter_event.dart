@@ -18,11 +18,9 @@ class UpdateReportFilters extends ReportFilterEvent {
   final DateTime? endDate;
   final List<String>? categoryIds;
   final List<String>? accountIds;
-  // --- ADDED ---
   final List<String>? budgetIds;
   final List<String>? goalIds;
   final TransactionType? transactionType;
-  // --- END ADDED ---
 
   const UpdateReportFilters({
     this.startDate,

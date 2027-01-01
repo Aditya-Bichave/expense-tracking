@@ -38,7 +38,6 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
     on<ResetState>(_onResetState); // Add handler
 
     _dataChangeSubscription = dataChangeStream.listen((event) {
-      // --- MODIFIED Listener ---
       if (event.type == DataChangeType.system &&
           event.reason == DataChangeReason.reset) {
         log.info(
@@ -52,18 +51,15 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
         );
         add(const _BudgetsDataChanged());
       }
-      // --- END MODIFIED ---
     });
     log.info("[BudgetListBloc] Initialized.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<BudgetListState> emit) {
     log.info("[BudgetListBloc] Resetting state to initial.");
     emit(const BudgetListState());
     add(const LoadBudgets()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(

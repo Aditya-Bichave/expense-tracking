@@ -92,10 +92,8 @@ class AddEditAccountPage extends StatelessWidget {
                         key: const ValueKey('form'),
                         initialAccount:
                             state.initialAccount, // Use state's account
-                        // --- MODIFIED: Pass current balance ---
                         currentBalanceForDisplay:
                             state.initialAccount?.currentBalance,
-                        // --- END MODIFIED ---
                         onSubmit: (name, type, initialBalanceFromForm) {
                           log.info(
                             "[AddEditAccountPage] Form submitted. Dispatching SaveAccountRequested. Balance value from form: $initialBalanceFromForm",

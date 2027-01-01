@@ -186,7 +186,6 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
                             onPressed: () =>
                                 setState(() => _selectedStartDate = null),
                             tooltip: "Clear Start Date",
-                            // --- REMOVED visualDensity ---
                           )
                         : null,
                     onTap: () => _selectDate(context, true),
@@ -216,7 +215,6 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
                             onPressed: () =>
                                 setState(() => _selectedEndDate = null),
                             tooltip: "Clear End Date",
-                            // --- REMOVED visualDensity ---
                           )
                         : null,
                     onTap: () => _selectDate(context, false),

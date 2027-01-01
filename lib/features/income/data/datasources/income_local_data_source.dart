@@ -10,7 +10,7 @@ abstract class IncomeLocalDataSource {
     String? categoryId,
     String? accountId,
   });
-  Future<IncomeModel?> getIncomeById(String id); // ADDED: Return nullable
+  Future<IncomeModel?> getIncomeById(String id);
   Future<List<IncomeModel>> getAllRawIncomes();
   Future<IncomeModel> addIncome(IncomeModel income);
   Future<IncomeModel> updateIncome(IncomeModel income);
@@ -110,7 +110,6 @@ class HiveIncomeLocalDataSource implements IncomeLocalDataSource {
     }
   }
 
-  // --- ADDED IMPLEMENTATION ---
   @override
   Future<IncomeModel?> getIncomeById(String id) async {
     try {
@@ -126,7 +125,6 @@ class HiveIncomeLocalDataSource implements IncomeLocalDataSource {
       throw CacheFailure('Failed to get income by ID: ${e.toString()}');
     }
   }
-  // --- END ADDED ---
 
   @override
   Future<IncomeModel> updateIncome(IncomeModel income) async {

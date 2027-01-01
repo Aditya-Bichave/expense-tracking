@@ -8,7 +8,6 @@ abstract class SpendingTimeReportEvent extends Equatable {
 
 class LoadSpendingTimeReport extends SpendingTimeReportEvent {
   final TimeSeriesGranularity? granularity;
-  // --- ADDED compareToPrevious flag ---
   final bool compareToPrevious;
   const LoadSpendingTimeReport({
     this.granularity,
@@ -16,7 +15,6 @@ class LoadSpendingTimeReport extends SpendingTimeReportEvent {
   });
   @override
   List<Object?> get props => [granularity, compareToPrevious];
-  // --- END ADD ---
 }
 
 class ChangeGranularity extends SpendingTimeReportEvent {
@@ -26,11 +24,9 @@ class ChangeGranularity extends SpendingTimeReportEvent {
   List<Object?> get props => [granularity];
 }
 
-// --- ADDED Toggle Event ---
 class ToggleTimeComparison extends SpendingTimeReportEvent {
   const ToggleTimeComparison();
 }
-// --- END ADD ---
 
 // Internal event for filter changes
 class _FilterChanged extends SpendingTimeReportEvent {

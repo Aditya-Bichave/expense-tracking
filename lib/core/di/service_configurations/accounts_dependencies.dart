@@ -19,7 +19,6 @@ import 'package:expense_tracker/features/income/domain/repositories/income_repos
 
 class AccountDependencies {
   static void register() {
-    // --- MODIFIED: Register Proxy ---
     // Data Source (Register the Proxy)
     sl.registerLazySingleton<AssetAccountLocalDataSource>(
       () => DemoAwareAccountDataSource(
@@ -28,7 +27,6 @@ class AccountDependencies {
         demoModeService: sl<DemoModeService>(),
       ),
     );
-    // --- END MODIFIED ---
 
     // Repository (Depends on Income/Expense Repos)
     sl.registerLazySingleton<AssetAccountRepository>(

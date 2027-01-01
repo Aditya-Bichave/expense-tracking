@@ -8,7 +8,6 @@ abstract class IncomeExpenseReportEvent extends Equatable {
 
 class LoadIncomeExpenseReport extends IncomeExpenseReportEvent {
   final IncomeExpensePeriodType? periodType;
-  // --- ADDED compareToPrevious flag ---
   final bool compareToPrevious;
   const LoadIncomeExpenseReport({
     this.periodType,
@@ -16,7 +15,6 @@ class LoadIncomeExpenseReport extends IncomeExpenseReportEvent {
   });
   @override
   List<Object?> get props => [periodType, compareToPrevious];
-  // --- END ADD ---
 }
 
 class ChangeIncomeExpensePeriod extends IncomeExpenseReportEvent {
@@ -26,11 +24,9 @@ class ChangeIncomeExpensePeriod extends IncomeExpenseReportEvent {
   List<Object?> get props => [periodType];
 }
 
-// --- ADDED Toggle Event ---
 class ToggleIncomeExpenseComparison extends IncomeExpenseReportEvent {
   const ToggleIncomeExpenseComparison();
 }
-// --- END ADD ---
 
 // Internal event for filter changes
 class _FilterChanged extends IncomeExpenseReportEvent {

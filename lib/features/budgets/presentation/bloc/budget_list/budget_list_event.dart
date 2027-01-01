@@ -17,7 +17,6 @@ class _BudgetsDataChanged extends BudgetListEvent {
   const _BudgetsDataChanged();
 }
 
-// --- ADDED Delete Event ---
 class DeleteBudget extends BudgetListEvent {
   final String budgetId;
   const DeleteBudget({required this.budgetId});
@@ -25,9 +24,7 @@ class DeleteBudget extends BudgetListEvent {
   List<Object> get props => [budgetId];
 }
 
-// --- ADDED: Reset State Event ---
 class ResetState extends BudgetListEvent {
   const ResetState();
 }
 
-// --- END ADDED ---

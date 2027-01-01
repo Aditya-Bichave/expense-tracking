@@ -31,9 +31,7 @@ class DeleteGoal extends GoalListEvent {
   List<Object> get props => [goalId];
 }
 
-// --- ADDED: Reset State Event ---
 class ResetState extends GoalListEvent {
   const ResetState();
 }
 
-// --- END ADDED ---

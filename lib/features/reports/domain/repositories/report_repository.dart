@@ -51,7 +51,6 @@ abstract class ReportRepository {
     List<String>? categoryIds,
   });
 
-  // --- ADDED: Method for goal sparkline data ---
   Future<Either<Failure, List<TimeSeriesDataPoint>>>
   getRecentDailyContributions(
     String goalId, {

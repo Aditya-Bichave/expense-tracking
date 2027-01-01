@@ -52,9 +52,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
   String? _error;
   late ConfettiController _confettiController;
   StreamSubscription? _goalListSubscription;
-  // --- ADDED State for chart/list view ---
   bool _showContributionChart = true;
-  // --- END ADD ---
 
   @override
   void initState() {
@@ -397,7 +395,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           goalId: widget.goalId,
         );
 
-        // --- ADDED: InkWell for Drill Down ---
         item = InkWell(
           onTap: () {
             log.info(
@@ -411,7 +408,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           },
           child: item,
         );
-        // --- END ADDED ---
 
         // Apply animation
         item = item

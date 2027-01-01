@@ -93,17 +93,17 @@ class AddCustomCategoryParams extends Equatable {
   final String name;
   final String iconName;
   final String colorHex;
-  final CategoryType type; // ADDED: Required type
+  final CategoryType type;
   final String? parentCategoryId;
 
   const AddCustomCategoryParams({
     required this.name,
     required this.iconName,
     required this.colorHex,
-    required this.type, // ADDED
+    required this.type,
     this.parentCategoryId,
   });
 
   @override
-  List<Object?> get props => [name, iconName, colorHex, type, parentCategoryId]; // ADDED type
+  List<Object?> get props => [name, iconName, colorHex, type, parentCategoryId];
 }

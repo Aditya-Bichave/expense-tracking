@@ -8,7 +8,7 @@ class Category extends Equatable {
   final String name;
   final String iconName;
   final String colorHex;
-  final CategoryType type; // ADDED: Type of category
+  final CategoryType type;
   final bool isCustom;
   final String? parentCategoryId; // For future subcategories
 
@@ -17,7 +17,7 @@ class Category extends Equatable {
     required this.name,
     required this.iconName,
     required this.colorHex,
-    required this.type, // ADDED
+    required this.type,
     required this.isCustom,
     this.parentCategoryId,
   });
@@ -40,7 +40,7 @@ class Category extends Equatable {
     name,
     iconName,
     colorHex,
-    type, // ADDED
+    type,
     isCustom,
     parentCategoryId,
   ];

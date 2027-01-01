@@ -9,9 +9,7 @@ abstract class TransactionListEvent extends Equatable {
 // Load initial or refresh all transactions based on current filters/sort
 class LoadTransactions extends TransactionListEvent {
   final bool forceReload;
-  // --- ADDED: Allow passing initial filters ---
   final Map<String, dynamic>? incomingFilters;
-  // --- END ADD ---
   const LoadTransactions({this.forceReload = false, this.incomingFilters});
   @override
   List<Object?> get props => [forceReload, incomingFilters];
@@ -120,7 +118,6 @@ class _DataChanged extends TransactionListEvent {
   const _DataChanged();
 }
 
-// --- ADDED: Reset State Event ---
 class ResetState extends TransactionListEvent {
   const ResetState();
 }
@@ -138,4 +135,3 @@ class ClearSelectedTransaction extends TransactionListEvent {
   const ClearSelectedTransaction();
 }
 
-// --- END ADDED ---

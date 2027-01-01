@@ -272,7 +272,6 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
                         );
                       },
                     ),
-                  // --- ADDED: Add Asset Account Button ---
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16.0,
@@ -294,7 +293,6 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
                       ),
                     ),
                   ),
-                  // --- END ADD ---
                 ],
               );
             }

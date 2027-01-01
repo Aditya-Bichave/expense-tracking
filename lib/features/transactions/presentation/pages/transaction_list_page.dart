@@ -28,9 +28,7 @@ import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 
 class TransactionListPage extends StatefulWidget {
-  // --- ADDED: Accept optional initial filters ---
   final Map<String, dynamic>? initialFilters;
-  // --- END ADD ---
   const TransactionListPage({super.key, this.initialFilters});
 
   @override
@@ -60,7 +58,6 @@ class _TransactionListPageState extends State<TransactionListPage> {
       _focusedDay.day,
     );
 
-    // --- MODIFIED: Apply initial filters if provided ---
     if (widget.initialFilters != null && widget.initialFilters!.isNotEmpty) {
       log.info(
         "[TxnListPage] Applying initial filters from route: ${widget.initialFilters}",

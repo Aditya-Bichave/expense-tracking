@@ -59,14 +59,12 @@ class AccountListBloc extends Bloc<AccountListEvent, AccountListState> {
     log.info("[AccountListBloc] Initialized and subscribed to data changes.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<AccountListState> emit) {
     log.info("[AccountListBloc] Resetting state to initial.");
     emit(const AccountListInitial());
     // Trigger initial load after resetting
     add(const LoadAccounts());
   }
-  // --- END ADDED ---
 
   // ... rest of the handlers (_onDataChanged, _onLoadAccounts, _onDeleteAccountRequested, _mapFailureToMessage, close) remain the same ...
   // Internal event handler to trigger reload

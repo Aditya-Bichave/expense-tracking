@@ -87,7 +87,6 @@ class ChartUtils {
     );
   }
 
-  // --- ADDED: Helper for simple sparkline data ---
   static LineChartData sparklineChartData(List<FlSpot> spots, Color color) {
     return LineChartData(
       gridData: const FlGridData(show: false),
@@ -110,5 +109,4 @@ class ChartUtils {
     );
   }
 
-  // --- END ADDED ---
 }

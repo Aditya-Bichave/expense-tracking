@@ -13,9 +13,7 @@ class CategorySelectorTile extends StatelessWidget {
   final String hint;
   final VoidCallback onTap;
   final String? errorText;
-  // --- ADDED: Receive uncategorized category for placeholder ---
   final Category uncategorizedCategory;
-  // --- END ADD ---
 
   const CategorySelectorTile({
     super.key,

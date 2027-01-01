@@ -43,7 +43,6 @@ class _AccountFormState extends State<AccountForm> {
     _isEditing = initial != null; // Determine if editing
 
     _nameController = TextEditingController(text: initial?.name ?? '');
-    // --- MODIFIED: Use currentBalanceForDisplay if editing, otherwise initialBalance or default ---
     _balanceController = TextEditingController(
       text: _isEditing
           ? widget.currentBalanceForDisplay?.toStringAsFixed(2) ??
@@ -51,7 +50,6 @@ class _AccountFormState extends State<AccountForm> {
           : initial?.initialBalance.toStringAsFixed(2) ??
                 '0.00', // Use initial or default if adding
     );
-    // --- END MODIFIED ---
     _selectedType = initial?.type ?? AssetType.bank;
   }
 
@@ -159,7 +157,6 @@ class _AccountFormState extends State<AccountForm> {
           ),
           const SizedBox(height: 16),
 
-          // --- MODIFIED: Use dynamic label and renamed controller ---
           // Balance (Displayed as Current when editing, Initial when adding)
           CommonFormFields.buildAmountField(
             context: context,
@@ -193,7 +190,6 @@ class _AccountFormState extends State<AccountForm> {
                 ),
               ),
             ),
-          // --- END MODIFIED ---
           const SizedBox(height: 32),
 
           // Submit Button

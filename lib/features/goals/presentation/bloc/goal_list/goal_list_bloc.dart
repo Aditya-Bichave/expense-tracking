@@ -37,7 +37,6 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
     on<ResetState>(_onResetState); // Add handler
 
     _dataChangeSubscription = dataChangeStream.listen((event) {
-      // --- MODIFIED Listener ---
       if (event.type == DataChangeType.system &&
           event.reason == DataChangeReason.reset) {
         log.info(
@@ -51,18 +50,15 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
         );
         add(const _GoalsDataChanged());
       }
-      // --- END MODIFIED ---
     });
     log.info("[GoalListBloc] Initialized.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<GoalListState> emit) {
     log.info("[GoalListBloc] Resetting state to initial.");
     emit(const GoalListState());
     add(const LoadGoals()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(

@@ -27,7 +27,6 @@ class SaveContribution extends LogContributionEvent {
   List<Object?> get props => [amount, date, note];
 }
 
-// --- ADDED Delete Event ---
 class DeleteContribution extends LogContributionEvent {
   // ID is implicit from the state when editing
   const DeleteContribution();

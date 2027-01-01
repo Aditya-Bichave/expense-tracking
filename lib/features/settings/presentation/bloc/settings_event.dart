@@ -57,7 +57,6 @@ class SkipSetup extends SettingsEvent {
 class ResetSkipSetupFlag extends SettingsEvent {
   const ResetSkipSetupFlag();
 }
-// --- END ADDED ---
 
 class ClearSettingsMessage extends SettingsEvent {
   const ClearSettingsMessage();

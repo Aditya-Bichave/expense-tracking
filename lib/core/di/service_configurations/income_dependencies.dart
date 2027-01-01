@@ -12,14 +12,12 @@ import 'package:expense_tracker/features/income/domain/usecases/update_income.da
 
 class IncomeDependencies {
   static void register() {
-    // --- MODIFIED: Register Proxy ---
     sl.registerLazySingleton<IncomeLocalDataSource>(
       () => DemoAwareIncomeDataSource(
         hiveDataSource: sl<HiveIncomeLocalDataSource>(), // Get real DS
         demoModeService: sl<DemoModeService>(),
       ),
     );
-    // --- END MODIFIED ---
 
     sl.registerLazySingleton<IncomeRepository>(
       () =>

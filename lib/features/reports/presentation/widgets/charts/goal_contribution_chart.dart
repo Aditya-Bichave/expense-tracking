@@ -178,7 +178,6 @@ class GoalContributionChart extends StatelessWidget {
             },
           ),
           handleBuiltInTouches: true,
-          // --- ADDED: Touch callback ---
           touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
             // Example: Log tap - Add actual drill-down logic if needed
             if (event is FlTapUpEvent &&
@@ -193,7 +192,6 @@ class GoalContributionChart extends StatelessWidget {
               }
             }
           },
-          // --- END ADDED ---
         ),
       ),
     );

@@ -79,7 +79,6 @@ class TransactionListBloc
     // Subscribe to Data Change Stream
     _dataChangeSubscription = dataChangeStream.listen(
       (event) {
-        // --- MODIFIED Listener ---
         if (event.type == DataChangeType.system &&
             event.reason == DataChangeReason.reset) {
           log.info(
@@ -96,7 +95,6 @@ class TransactionListBloc
           );
           add(const _DataChanged());
         }
-        // --- END MODIFIED ---
       },
       onError: (error, stackTrace) {
         log.severe(

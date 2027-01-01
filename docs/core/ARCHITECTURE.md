@@ -35,5 +35,5 @@ The system uses a sophisticated **Local-First Sync Strategy**:
 
 ## Navigation
 *   **Library**: `go_router`.
-*   **Structure**: Defined in `lib/router.dart`.
+*   **Structure**: Defined in `lib/router.dart`, with report routes and edit-page loading in `lib/router/`.
 *   **Deep Links**: Supported for Invites and specific Transaction views.

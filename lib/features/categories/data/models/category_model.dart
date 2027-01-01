@@ -27,7 +27,6 @@ class CategoryModel extends HiveObject {
   @HiveField(5)
   @JsonKey(includeIfNull: false)
   final String? parentCategoryId;
-  // --- ADDED Field for Type ---
   @HiveField(6) // New field index
   @JsonKey(required: true, defaultValue: 0) // Default to expense (index 0)
   final int typeIndex; // Store enum index

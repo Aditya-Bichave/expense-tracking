@@ -56,7 +56,6 @@ class AccountListLoaded extends AccountListState
   }) : items = accounts, // Assign to base 'items'
        super();
 
-  // --- ADDED: Concrete implementation for filtersApplied ---
   @override
   bool get filtersApplied =>
       filterStartDate != null ||

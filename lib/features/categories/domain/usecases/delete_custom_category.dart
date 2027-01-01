@@ -1,4 +1,3 @@
-// MODIFIED FILE (Refined logging/error handling)
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';

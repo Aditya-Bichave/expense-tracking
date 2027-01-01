@@ -4,7 +4,7 @@ import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart'; // Import Status
 import 'package:expense_tracker/features/goals/domain/usecases/add_goal.dart';
-import 'package:expense_tracker/features/goals/domain/usecases/update_goal.dart'; // ADDED
+import 'package:expense_tracker/features/goals/domain/usecases/update_goal.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
@@ -16,16 +16,16 @@ part 'add_edit_goal_state.dart';
 
 class AddEditGoalBloc extends Bloc<AddEditGoalEvent, AddEditGoalState> {
   final AddGoalUseCase _addGoalUseCase;
-  final UpdateGoalUseCase _updateGoalUseCase; // ADDED
+  final UpdateGoalUseCase _updateGoalUseCase;
   final Uuid _uuid;
 
   AddEditGoalBloc({
     required AddGoalUseCase addGoalUseCase,
-    required UpdateGoalUseCase updateGoalUseCase, // ADDED
+    required UpdateGoalUseCase updateGoalUseCase,
     Uuid? uuid,
     Goal? initialGoal,
   }) : _addGoalUseCase = addGoalUseCase,
-       _updateGoalUseCase = updateGoalUseCase, // ADDED
+       _updateGoalUseCase = updateGoalUseCase,
        _uuid = uuid ?? const Uuid(),
        super(AddEditGoalState(initialGoal: initialGoal)) {
     on<SaveGoal>(_onSaveGoal);

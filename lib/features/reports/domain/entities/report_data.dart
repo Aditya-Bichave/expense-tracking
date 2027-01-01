@@ -218,9 +218,7 @@ class BudgetPerformanceData extends Equatable {
 
 class BudgetPerformanceReportData extends Equatable {
   final List<BudgetPerformanceData> performanceData;
-  // --- ADDED: Store previous data explicitly for comparison logic in UI/Export ---
   final List<BudgetPerformanceData>? previousPerformanceData;
-  // --- END ADD ---
 
   const BudgetPerformanceReportData({
     required this.performanceData,

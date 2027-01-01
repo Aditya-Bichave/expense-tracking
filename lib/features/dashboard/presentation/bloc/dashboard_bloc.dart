@@ -30,7 +30,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
     _dataChangeSubscription = dataChangeStream.listen(
       (event) {
-        // --- MODIFIED Listener ---
         if (event.type == DataChangeType.system &&
             event.reason == DataChangeReason.reset) {
           log.info(
@@ -49,7 +48,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           );
           add(const _DataChanged());
         }
-        // --- END MODIFIED ---
       },
       onError: (error, stackTrace) {
         log.severe(
@@ -60,13 +58,11 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     log.info("[DashboardBloc] Initialized and subscribed to data changes.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<DashboardState> emit) {
     log.info("[DashboardBloc] Resetting state to initial.");
     emit(DashboardInitial());
     add(const LoadDashboard()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(

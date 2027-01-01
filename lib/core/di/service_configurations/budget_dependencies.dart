@@ -19,14 +19,12 @@ import 'dart:async'; // Needed for Stream
 
 class BudgetDependencies {
   static void register() {
-    // --- MODIFIED: Register Proxy ---
     sl.registerLazySingleton<BudgetLocalDataSource>(
       () => DemoAwareBudgetDataSource(
         hiveDataSource: sl<HiveBudgetLocalDataSource>(), // Get real DS
         demoModeService: sl<DemoModeService>(),
       ),
     );
-    // --- END MODIFIED ---
 
     // Repository (Depends on Expense Repo)
     sl.registerLazySingleton<BudgetRepository>(

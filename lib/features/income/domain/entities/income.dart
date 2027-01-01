@@ -12,9 +12,9 @@ class Income extends Equatable {
   category; // CHANGED: Now holds the full Category object, nullable initially
   final String accountId; // Link to AssetAccount
   final String? notes;
-  final CategorizationStatus status; // ADDED
-  final double? confidenceScore; // ADDED
-  final String? merchantId; // ADDED
+  final CategorizationStatus status;
+  final double? confidenceScore;
+  final String? merchantId;
 
   final bool isRecurring;
   final DateTime? deletedAt;
@@ -28,9 +28,9 @@ class Income extends Equatable {
     required this.accountId,
     this.notes,
     this.status =
-        CategorizationStatus.uncategorized, // ADDED: Default to uncategorized
-    this.confidenceScore, // ADDED
-    this.merchantId, // ADDED
+        CategorizationStatus.uncategorized,
+    this.confidenceScore,
+    this.merchantId,
     this.isRecurring = false,
     this.deletedAt,
   });

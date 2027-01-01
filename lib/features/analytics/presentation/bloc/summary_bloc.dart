@@ -29,7 +29,6 @@ class SummaryBloc extends Bloc<SummaryEvent, SummaryState> {
 
     _dataChangeSubscription = dataChangeStream.listen(
       (event) {
-        // --- MODIFIED Listener ---
         if (event.type == DataChangeType.system &&
             event.reason == DataChangeReason.reset) {
           log.info(
@@ -43,7 +42,6 @@ class SummaryBloc extends Bloc<SummaryEvent, SummaryState> {
           );
           add(const _DataChanged());
         }
-        // --- END MODIFIED ---
       },
       onError: (error, stackTrace) {
         log.severe("[SummaryBloc] Error in dataChangeStream listener");
@@ -52,13 +50,11 @@ class SummaryBloc extends Bloc<SummaryEvent, SummaryState> {
     log.info("[SummaryBloc] Initialized and subscribed to data changes.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<SummaryState> emit) {
     log.info("[SummaryBloc] Resetting state to initial.");
     emit(SummaryInitial());
     add(const LoadSummary()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(

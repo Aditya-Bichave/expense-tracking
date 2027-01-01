@@ -9,17 +9,14 @@ abstract class SpendingCategoryReportState extends Equatable {
 class SpendingCategoryReportInitial extends SpendingCategoryReportState {}
 
 class SpendingCategoryReportLoading extends SpendingCategoryReportState {
-  // --- ADDED compareToPrevious flag ---
   final bool compareToPrevious;
   const SpendingCategoryReportLoading({required this.compareToPrevious});
   @override
   List<Object?> get props => [compareToPrevious];
-  // --- END ADD ---
 }
 
 class SpendingCategoryReportLoaded extends SpendingCategoryReportState {
   final SpendingCategoryReportData reportData;
-  // --- ADDED showComparison flag ---
   final bool showComparison;
   const SpendingCategoryReportLoaded(
     this.reportData, {
@@ -27,7 +24,6 @@ class SpendingCategoryReportLoaded extends SpendingCategoryReportState {
   });
   @override
   List<Object?> get props => [reportData, showComparison];
-  // --- END ADD ---
 }
 
 class SpendingCategoryReportError extends SpendingCategoryReportState {

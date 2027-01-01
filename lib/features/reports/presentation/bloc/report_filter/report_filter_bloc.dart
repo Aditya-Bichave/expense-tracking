@@ -21,10 +21,8 @@ part 'report_filter_state.dart';
 class ReportFilterBloc extends Bloc<ReportFilterEvent, ReportFilterState> {
   final GetCategoriesUseCase _getCategoriesUseCase;
   final GetAssetAccountsUseCase _getAssetAccountsUseCase;
-  // --- ADDED Dependencies ---
   final GetBudgetsUseCase _getBudgetsUseCase;
   final GetGoalsUseCase _getGoalsUseCase;
-  // --- END ADDED ---
 
   ReportFilterBloc({
     required GetCategoriesUseCase

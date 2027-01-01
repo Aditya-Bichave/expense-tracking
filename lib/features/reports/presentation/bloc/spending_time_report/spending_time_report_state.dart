@@ -10,7 +10,6 @@ class SpendingTimeReportInitial extends SpendingTimeReportState {}
 
 class SpendingTimeReportLoading extends SpendingTimeReportState {
   final TimeSeriesGranularity granularity;
-  // --- ADDED compareToPrevious flag ---
   final bool compareToPrevious;
   const SpendingTimeReportLoading({
     required this.granularity,
@@ -18,12 +17,10 @@ class SpendingTimeReportLoading extends SpendingTimeReportState {
   });
   @override
   List<Object?> get props => [granularity, compareToPrevious];
-  // --- END ADD ---
 }
 
 class SpendingTimeReportLoaded extends SpendingTimeReportState {
   final SpendingTimeReportData reportData;
-  // --- ADDED showComparison flag ---
   final bool showComparison;
   const SpendingTimeReportLoaded(
     this.reportData, {
@@ -31,7 +28,6 @@ class SpendingTimeReportLoaded extends SpendingTimeReportState {
   });
   @override
   List<Object?> get props => [reportData, showComparison];
-  // --- END ADD ---
 }
 
 class SpendingTimeReportError extends SpendingTimeReportState {

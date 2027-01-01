@@ -1,6 +1,5 @@
 import 'package:expense_tracker/core/utils/logger.dart';
 // lib/features/expenses/presentation/widgets/expense_card.dart
-// MODIFIED FILE (UI Kit Migration)
 
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';

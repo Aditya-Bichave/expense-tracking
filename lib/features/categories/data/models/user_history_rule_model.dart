@@ -1,4 +1,3 @@
-// MODIFIED FILE
 import 'package:hive_ce/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:expense_tracker/features/categories/domain/entities/user_history_rule.dart';
