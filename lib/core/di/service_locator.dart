@@ -11,6 +11,7 @@ import 'package:expense_tracker/core/utils/logger.dart';
 
 import 'package:expense_tracker/core/events/data_change_event.dart';
 
+import 'package:expense_tracker/core/di/service_configurations/savings_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/settings_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/data_management_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/categories_dependencies.dart';
@@ -204,6 +205,7 @@ Future<void> initLocator({
     RecurringTransactionsDependencies.register();
 
     AuthDependencies.register();
+    SavingsDependencies.register();
     ProfileDependencies.register();
     SyncDependencies.register();
     GroupsDependencies.register();

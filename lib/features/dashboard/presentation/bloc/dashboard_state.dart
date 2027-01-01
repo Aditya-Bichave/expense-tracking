@@ -11,10 +11,13 @@ class DashboardInitial extends DashboardState {}
 class DashboardLoading extends DashboardState {
   final bool
   isReloading; // True if loading triggered while data was already loaded
-  const DashboardLoading({this.isReloading = false});
+
+  /// What was on screen before, to keep showing during a reload.
+  final FinancialOverview? previous;
+  const DashboardLoading({this.isReloading = false, this.previous});
 
   @override
-  List<Object> get props => [isReloading];
+  List<Object?> get props => [isReloading, previous];
 }
 
 class DashboardLoaded extends DashboardState {

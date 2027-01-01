@@ -6,7 +6,7 @@ enum SettingsStatus { initial, loading, loaded, error }
 enum PackageInfoStatus { initial, loading, loaded, error }
 
 // --- UI Mode Enum ---
-enum UIMode { elemental, quantum, aether, stitch }
+enum UIMode { elemental, quantum, aether, stitch, glass }
 
 class SettingsState extends Equatable {
   // --- Main settings ---
@@ -30,8 +30,8 @@ class SettingsState extends Equatable {
 
   // --- Static Defaults & Data ---
   static const defaultThemeMode = ThemeMode.system;
-  static const defaultPaletteIdentifier = AppTheme.elementalPalette1;
-  static const defaultUIMode = UIMode.elemental;
+  static const defaultPaletteIdentifier = AppTheme.glassElectric;
+  static const defaultUIMode = UIMode.glass;
   static const String defaultCountryCode = AppCountries.defaultCountryCode;
 
   // --- Computed Property ---

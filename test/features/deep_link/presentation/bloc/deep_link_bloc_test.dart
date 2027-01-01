@@ -28,6 +28,9 @@ void main() {
     mockGroupsRepository = MockGroupsRepository();
     mockAuthRepository = MockAuthRepository();
 
+    when(
+      () => mockAuthRepository.authStateChanges,
+    ).thenAnswer((_) => const Stream.empty());
     // Mock initial link
     when(() => mockAppLinks.getInitialLink()).thenAnswer((_) async => null);
     // Mock stream
@@ -55,6 +58,54 @@ void main() {
       ),
       expect: () =>
           [], // No state emitted because DeepLinkReceived is not added
+    );
+
+    DeepLinkBloc create() =>
+        DeepLinkBloc(mockAppLinks, mockGroupsRepository, mockAuthRepository);
+    final callback = Uri.parse(
+      'io.supabase.expensetracker://login-callback?code=abc',
+    );
+
+    blocTest<DeepLinkBloc, DeepLinkState>(
+      'leaves a working sign-in link to the Supabase package',
+      build: () {
+        var answers = 0;
+        when(
+          () => mockAuthRepository.getCurrentUser(),
+        ).thenAnswer((_) => Right(answers++ == 0 ? null : MockUser()));
+        return create();
+      },
+      act: (bloc) => bloc.add(DeepLinkReceived(callback)),
+      expect: () => [],
+    );
+
+    blocTest<DeepLinkBloc, DeepLinkState>(
+      'says so when a sign-in link is refused',
+      build: () {
+        when(
+          () => mockAuthRepository.getCurrentUser(),
+        ).thenReturn(const Right(null));
+        when(
+          () => mockAuthRepository.authStateChanges,
+        ).thenAnswer((_) => Stream.error(const AuthException('expired')));
+        return create();
+      },
+      act: (bloc) => bloc.add(DeepLinkReceived(callback)),
+      expect: () => [isA<DeepLinkSignInFailed>()],
+    );
+
+    blocTest<DeepLinkBloc, DeepLinkState>(
+      'asks for a new password after a reset link',
+      build: () {
+        when(() => mockAuthRepository.authStateChanges).thenAnswer(
+          (_) => Stream.value(
+            const AuthState(AuthChangeEvent.passwordRecovery, null),
+          ),
+        );
+        return create();
+      },
+      act: (bloc) => bloc.add(const DeepLinkStarted()),
+      expect: () => [isA<DeepLinkPasswordRecovery>()],
     );
 
     blocTest<DeepLinkBloc, DeepLinkState>(

@@ -4,6 +4,7 @@ import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/features/goals/presentation/bloc/goal_list/goal_list_bloc.dart';
 import 'package:expense_tracker/features/goals/presentation/widgets/goal_card.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -89,8 +90,11 @@ class GoalsSubTab extends StatelessWidget {
           } else {
             content = ListView.builder(
               padding:
-                  modeTheme?.pagePadding.copyWith(top: 8, bottom: 90) ??
-                  const EdgeInsets.only(top: 8.0, bottom: 90.0),
+                  modeTheme?.pagePadding.copyWith(
+                    top: 8,
+                    bottom: context.endOfListPadding,
+                  ) ??
+                  EdgeInsets.only(top: 8.0, bottom: context.endOfListPadding),
               itemCount: state.goals.length,
               itemBuilder: (ctx, index) {
                 final goal = state.goals[index];

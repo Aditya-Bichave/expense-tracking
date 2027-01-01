@@ -53,3 +53,9 @@ The Deploy Web workflow applies migrations and then deploys the functions, once 
     *   User IDs (UUIDs) are allowed in logs for debugging but names/emails are redacted.
 *   **Crash Reporting**:
     *   Ensure no PII is sent to crash reporting services (e.g., Sentry/Firebase) unless explicitly consented.
+
+## Payments and accounts
+*   Only the service role writes `subscriptions`, `billing_customers` and `billing_prices`. Users read their own plan and the prices on sale.
+*   `stripe-webhook` runs without a Supabase token (`verify_jwt = false`). It trusts a call only if Stripe signed it in the last five minutes.
+*   Pro is checked on the device. A feature that costs money to run must check `subscriptions` in its edge function.
+*   `delete-account` ends the plan, erases the profile and disables the sign-in. Shared expenses stay under "Deleted user", because they are also other people's records.

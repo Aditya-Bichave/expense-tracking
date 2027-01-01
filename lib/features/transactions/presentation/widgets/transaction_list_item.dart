@@ -67,12 +67,22 @@ class TransactionListItem extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: Text(
-        '${isExpense ? '-' : '+'} ${CurrencyFormatter.format(transaction.amount, currencySymbol)}',
-        style: kit.typography.bodyLarge.copyWith(
-          color: amountColor,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 0.5,
+      // A long amount or large text shrinks instead of taking the whole row,
+      // which a ListTile refuses to lay out.
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.35,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${isExpense ? '-' : '+'} ${CurrencyFormatter.format(transaction.amount, currencySymbol)}',
+            style: kit.typography.bodyLarge.copyWith(
+              color: amountColor,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.5,
+            ),
+          ),
         ),
       ),
       onTap: onTap,

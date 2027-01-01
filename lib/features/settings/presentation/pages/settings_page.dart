@@ -1,3 +1,4 @@
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 
 // If data_management_bloc.dart is the main file, import that.
 import 'package:expense_tracker/features/settings/presentation/widgets/about_settings_section.dart';
+import 'package:expense_tracker/features/settings/presentation/widgets/account_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/appearance_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/data_management_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/general_settings_section.dart';
@@ -18,6 +20,7 @@ import 'package:expense_tracker/features/settings/presentation/widgets/legal_set
 import 'package:expense_tracker/features/settings/presentation/widgets/security_settings_section.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:expense_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -89,6 +92,15 @@ class _SettingsPageState extends State<SettingsPage> {
             }
           },
         ),
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            // Other pages above this one report their own sign-in errors.
+            if (state is AuthError &&
+                (ModalRoute.of(context)?.isCurrent ?? true)) {
+              AppToast.show(context, state.message, type: AppToastType.error);
+            }
+          },
+        ),
         BlocListener<DataManagementBloc, DataManagementState>(
           listener: (context, state) {
             final dataMsg = state.message;
@@ -130,9 +142,15 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 ListView(
                   padding:
-                      modeTheme?.pagePadding.copyWith(top: 8, bottom: 80) ??
-                      kit.spacing.allMd.copyWith(bottom: 80),
+                      modeTheme?.pagePadding.copyWith(
+                        top: 8,
+                        bottom: context.endOfListPadding,
+                      ) ??
+                      kit.spacing.allMd.copyWith(
+                        bottom: context.endOfListPadding,
+                      ),
                   children: [
+                    const AccountSettingsSection(),
                     AppearanceSettingsSection(
                       state: settingsState,
                       isLoading: isOverallLoading,
@@ -217,9 +235,21 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: 'Logout',
                         icon: const Icon(Icons.logout),
                         variant: UiVariant.destructive,
-                        onPressed: () {
-                          context.read<AuthBloc>().add(AuthLogoutRequested());
-                        },
+                        onPressed: () => AppDialog.show<void>(
+                          context: context,
+                          title: 'Log out?',
+                          content:
+                              'This erases your transactions, budgets and '
+                              'goals from this device. Back up your data '
+                              'first if you want to keep them.',
+                          confirmLabel: 'Log out and erase',
+                          cancelLabel: 'Cancel',
+                          isDestructive: true,
+                          onConfirm: () {
+                            Navigator.of(context, rootNavigator: true).pop();
+                            context.read<AuthBloc>().add(AuthLogoutRequested());
+                          },
+                        ),
                       ),
                     ),
                     AppGap.xl(context),

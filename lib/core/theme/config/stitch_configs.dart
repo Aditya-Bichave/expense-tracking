@@ -51,7 +51,7 @@ abstract class StitchConfigs {
   static const _debtRed = Color(0xFFFF4D4D);
 
   // Reuse Elemental assets for now as placeholders
-  static const _baseAssets = ThemeAssetPaths(
+  static const sharedAssets = ThemeAssetPaths(
     mainBackgroundLight: AppAssets.elBgLight,
     mainBackgroundDark: AppAssets.elBgDark,
     cardBackground: AppAssets.elBgCardSurface,
@@ -137,8 +137,8 @@ abstract class StitchConfigs {
         error: _debtRed,
         brightness: Brightness.dark,
       ),
-      lightAssets: _baseAssets,
-      darkAssets: _baseAssets,
+      lightAssets: sharedAssets,
+      darkAssets: sharedAssets,
     ),
   };
 

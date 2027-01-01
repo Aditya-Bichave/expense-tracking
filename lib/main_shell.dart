@@ -7,6 +7,8 @@ import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // Import bloc
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart'; // Import SettingsBloc
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/ui_kit/glass/glass_navigation.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class MainShell extends StatelessWidget {
@@ -85,6 +87,131 @@ class MainShell extends StatelessWidget {
     }
   }
 
+  /// Adds whatever the open tab is about.
+  void _add(BuildContext context, int tabIndex) {
+    final target = switch (tabIndex) {
+      0 => RouteNames.addExpenseWizard,
+      4 => '${RouteNames.accounts}/${RouteNames.addAccount}',
+      5 => '${RouteNames.recurring}/${RouteNames.addRecurring}',
+      _ => '${RouteNames.transactionsList}/${RouteNames.addTransaction}',
+    };
+    log.info('[MainShell] Add from tab $tabIndex: $target');
+    context.push(target);
+  }
+
+  // The rest is one tap away under "More",
+  // because seven tabs on a phone leave each too small to hit.
+  static const _barTabs = [0, 1, 3];
+  static const _moreTabs = [2, 4, 5, 6];
+
+  GlassDestination _destination(int index) => GlassDestination(
+    label: switch (index) {
+      0 => 'Home',
+      1 => 'Activity', // short enough for a narrow phone
+      _ => _getLabelForIndex(index),
+    },
+    icon: _getIconForIndex(index, false),
+    activeIcon: _getIconForIndex(index, true),
+  );
+
+  Widget _buildGlassShell(BuildContext context, int current) {
+    final isWide = MediaQuery.sizeOf(context).width >= 900;
+    final addTooltip = switch (current) {
+      4 || 5 => _getFabTooltip(current),
+      _ => 'Add Transaction',
+    };
+    final content = Column(
+      children: [
+        const SafeArea(bottom: false, child: DemoIndicatorWidget()),
+        Expanded(child: navigationShell),
+      ],
+    );
+
+    if (isWide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            GlassNavRail(
+              destinations: [for (var i = 0; i < 7; i++) _destination(i)],
+              selectedIndex: current,
+              onSelected: (index) => _onTap(context, index),
+              onAdd: () => _add(context, current),
+              addTooltip: addTooltip,
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: content,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final inBar = _barTabs.indexOf(current);
+    return Scaffold(
+      extendBody: true,
+      body: content,
+      bottomNavigationBar: GlassNavBar(
+        destinations: [
+          for (final index in _barTabs) _destination(index),
+          const GlassDestination(
+            label: 'More',
+            icon: Icons.grid_view_outlined,
+            activeIcon: Icons.grid_view_rounded,
+          ),
+        ],
+        selectedIndex: inBar >= 0 ? inBar : 3,
+        onSelected: (slot) => slot == 3
+            ? _showMore(context, current)
+            : _onTap(context, _barTabs[slot]),
+        onAdd: () => _add(context, current),
+        addTooltip: addTooltip,
+      ),
+    );
+  }
+
+  Future<void> _showMore(BuildContext context, int current) async {
+    final chosen = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final index in _moreTabs)
+                ListTile(
+                  leading: Icon(_getIconForIndex(index, index == current)),
+                  title: Text(_getLabelForIndex(index)),
+                  selected: index == current,
+                  onTap: () => Navigator.pop(sheet, index),
+                ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded),
+                title: const Text('Savings Lab'),
+                onTap: () => Navigator.pop(sheet, RouteNames.savingsLab),
+              ),
+              ListTile(
+                leading: const Icon(Icons.workspace_premium_rounded),
+                title: const Text('Pro'),
+                onTap: () => Navigator.pop(sheet, RouteNames.upgrade),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    if (chosen is int) _onTap(context, chosen);
+    if (chosen is String) context.push(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -99,6 +226,8 @@ class MainShell extends StatelessWidget {
     // Trigger rebuild when demo mode changes
     context.watch<SettingsBloc>().state.isInDemoMode;
     // --- End Check ---
+
+    if (context.isGlassMode) return _buildGlassShell(context, currentTabIndex);
 
     final bool showFab =
         (currentTabIndex == 0 || // Dashboard
@@ -148,43 +277,7 @@ class MainShell extends StatelessWidget {
       floatingActionButton: showFab
           ? FloatingActionButton(
               heroTag: 'main_shell_fab',
-              onPressed: () {
-                // --- Adjusted FAB navigation based on tab ---
-                switch (currentTabIndex) {
-                  case 0: // Dashboard -> Add Expense Wizard
-                    log.info(
-                      "[MainShell FAB] Navigating to Add Expense Wizard from Dashboard.",
-                    );
-                    context.push(RouteNames.addExpenseWizard);
-                    break;
-                  case 1: // Transactions -> Add Transaction
-                    log.info(
-                      "[MainShell FAB] Navigating to Add Transaction from tab $currentTabIndex.",
-                    );
-                    context.push(
-                      '${RouteNames.transactionsList}/${RouteNames.addTransaction}',
-                    ); // Use full path relative to shell
-                    break;
-                  case 4: // Accounts -> Add Account
-                    log.info(
-                      "[MainShell FAB] Navigating to Add Account from tab $currentTabIndex.",
-                    );
-                    context.push(
-                      '${RouteNames.accounts}/${RouteNames.addAccount}',
-                    ); // Use full path relative to shell
-                    break;
-                  case 5: // Recurring -> Add Recurring
-                    log.info(
-                      "[MainShell FAB] Navigating to Add Recurring from tab $currentTabIndex.",
-                    );
-                    context.push(
-                      '${RouteNames.recurring}/${RouteNames.addRecurring}',
-                    ); // Use full path relative to shell
-                    break;
-                  default:
-                    return; // Should not happen if showFab is false for other tabs
-                }
-              },
+              onPressed: () => _add(context, currentTabIndex),
               tooltip: _getFabTooltip(currentTabIndex),
               child: const Icon(Icons.add),
             )

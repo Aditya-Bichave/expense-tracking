@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // To read settings
@@ -59,8 +60,10 @@ class AssetDistributionPieChartState extends State<AssetDistributionPieChart> {
   @override
   void didUpdateWidget(covariant AssetDistributionPieChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.accountBalances.keys.toSet() !=
-        oldWidget.accountBalances.keys.toSet()) {
+    if (!setEquals(
+      widget.accountBalances.keys.toSet(),
+      oldWidget.accountBalances.keys.toSet(),
+    )) {
       log.info("[PieChart] Account keys changed, regenerating color cache.");
       _generateColorCache(widget.accountBalances.keys);
       touchedIndex = -1;

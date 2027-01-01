@@ -21,6 +21,12 @@ class DeepLinkSuccess extends DeepLinkState {
   List<Object?> get props => [groupId, groupName];
 }
 
+/// The user followed a password reset link and may now choose a new one.
+class DeepLinkPasswordRecovery extends DeepLinkState {}
+
+/// A sign-in link that did not work.
+class DeepLinkSignInFailed extends DeepLinkState {}
+
 class DeepLinkError extends DeepLinkState {
   final String message;
 

@@ -8,6 +8,7 @@ import 'package:expense_tracker/features/dashboard/presentation/widgets/asset_di
 import 'package:expense_tracker/features/dashboard/presentation/widgets/recent_transactions_section.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/budget_summary_widget.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/goal_summary_widget.dart';
+import 'package:expense_tracker/features/dashboard/presentation/widgets/glass/glass_home.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/stitch/stitch_dashboard_body.dart';
 // Removed Expense/Income entity imports as they are handled by TransactionEntity
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
@@ -280,6 +281,14 @@ class _DashboardPageState extends State<DashboardPage> {
     final isAether = uiMode == UIMode.aether;
     final kit = context.kit;
 
+    if (uiMode == UIMode.glass) {
+      return AppScaffold(
+        // The content runs on under the floating navigation bar.
+        safeAreaBottom: false,
+        body: _buildBody(context, uiMode, settingsState),
+      );
+    }
+
     return AppScaffold(
       // Aether draws its background behind the app bar, which AppScaffold does
       // not support.
@@ -329,10 +338,9 @@ class _DashboardPageState extends State<DashboardPage> {
           bodyContent = const Center(child: BridgeCircularProgressIndicator());
         } else if (state is DashboardLoaded ||
             (state is DashboardLoading && state.isReloading)) {
-          final overview = (state is DashboardLoaded)
+          final overview = state is DashboardLoaded
               ? state.overview
-              : (context.read<DashboardBloc>().state as DashboardLoaded?)
-                    ?.overview; // Use previous data if reloading
+              : (state as DashboardLoading).previous;
           if (overview == null && state is DashboardLoading) {
             bodyContent = const Center(
               child: BridgeCircularProgressIndicator(),
@@ -348,6 +356,13 @@ class _DashboardPageState extends State<DashboardPage> {
                   context,
                   overview,
                   settingsState,
+                );
+                break;
+              case UIMode.glass:
+                bodyContent = GlassHome(
+                  overview: overview,
+                  onOpenTransaction: _navigateToDetailOrEdit,
+                  onRefresh: _refreshDashboard,
                 );
                 break;
               case UIMode.stitch:
@@ -398,7 +413,10 @@ class _DashboardPageState extends State<DashboardPage> {
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: KeyedSubtree(
-            key: ValueKey(state.runtimeType.toString() + uiMode.toString()),
+            // A reload keeps the page, its scroll position included.
+            key: ValueKey(
+              '${state is DashboardLoading && state.isReloading ? DashboardLoaded : state.runtimeType}$uiMode',
+            ),
             child: bodyContent,
           ),
         );

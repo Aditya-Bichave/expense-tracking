@@ -17,6 +17,8 @@ Pipeline: `.github/workflows/deploy_web.yml`.
    [Build Output API](https://vercel.com/docs/build-output-api/v3) directory
    (`.vercel/output/static` plus a `config.json` holding the SPA fallback route).
 5. `vercel deploy --prebuilt --prod` ships it.
+6. The workflow fetches `main.dart.js` from the first address in `ALLOWED_ORIGINS` and
+   fails if it is not the file it just built.
 
 `workflow_dispatch` is also wired up, for re-deploying without a new commit.
 
@@ -89,6 +91,30 @@ cd build/web && python -m http.server 8080
 Note that a plain static file server will 404 on a hard refresh of a deep link,
 because client-side routes have no file behind them. Vercel handles this via the
 SPA fallback in `.vercel/output/config.json`; locally, prefer `flutter run -d chrome`.
+
+## Android and iOS
+
+Push a tag such as `v1.2.0`, or start **Release Mobile** by hand. It builds a signed
+Android bundle, which you download from the run and upload in the Play Console, and
+checks that the iOS app compiles. A signed iOS build needs a paid Apple developer
+account and is not set up.
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `ANDROID_APPLICATION_ID` | variable | The app's id on Play, such as `com.yourcompany.app`. It can never change after the first upload |
+| `ANDROID_KEYSTORE_BASE64` | secret | The upload key: `base64 -w0 upload.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | secret | |
+| `ANDROID_KEY_ALIAS` | secret | |
+| `ANDROID_KEY_PASSWORD` | secret | |
+
+Keep a copy of the keystore outside GitHub: secrets cannot be read back.
+
+The iOS bundle id is still `com.example.expenseTracking`. Change it in Xcode before the
+first release.
+
+## Payments and sign-in methods
+
+See [the SaaS setup](../saas/ARCHITECTURE.md#setting-it-up).
 
 ## Self-hosting with Docker
 

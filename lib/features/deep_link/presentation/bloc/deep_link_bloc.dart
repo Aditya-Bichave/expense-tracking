@@ -15,18 +15,26 @@ class DeepLinkBloc extends Bloc<DeepLinkEvent, DeepLinkState> {
   final GroupsRepository _groupsRepository;
   final AuthRepository _authRepository;
   StreamSubscription<Uri>? _linkSubscription;
+  StreamSubscription<AuthState>? _authSubscription;
 
   DeepLinkBloc(this._appLinks, this._groupsRepository, this._authRepository)
     : super(DeepLinkInitial()) {
     on<DeepLinkStarted>(_onStarted);
     on<DeepLinkReceived>(_onReceived);
     on<DeepLinkManualEntry>(_onManualEntry);
+    on<_PasswordRecoveryStarted>((_, emit) => emit(DeepLinkPasswordRecovery()));
   }
 
   Future<void> _onStarted(
     DeepLinkStarted event,
     Emitter<DeepLinkState> emit,
   ) async {
+    _authSubscription ??= _authRepository.authStateChanges.listen((auth) {
+      if (auth.event == AuthChangeEvent.passwordRecovery) {
+        add(const _PasswordRecoveryStarted());
+      }
+    }, onError: (_) {});
+
     // 1. Handle Windows launch arguments
     if (event.args.isNotEmpty) {
       for (final arg in event.args) {
@@ -68,20 +76,12 @@ class DeepLinkBloc extends Bloc<DeepLinkEvent, DeepLinkState> {
         .toString();
     log.info("Deep link received: $sanitisedUri");
 
-    // 1. Handle Supabase Auth callback
-    // io.supabase.expensetracker://login-callback#access_token=...
+    // 1. Sign-in links. The Supabase package exchanges them itself. Doing it
+    // here as well would fail, since the code in a link works only once.
     if (event.uri.host == 'login-callback' ||
-        event.uri.fragment.contains('access_token=')) {
-      try {
-        await Supabase.instance.client.auth.getSessionFromUrl(event.uri);
-        log.info("Supabase session obtained from URL");
-        // No need to emit a state here, as AuthBloc/SessionCubit should listen to Supabase auth changes
-        return;
-      } catch (e, s) {
-        log.severe("Failed to get Supabase session from URL: $e\n$s");
-        emit(DeepLinkError("Authentication failed: $e"));
-        return;
-      }
+        event.uri.path == '/login-callback') {
+      if (!await _signedIn()) emit(DeepLinkSignInFailed());
+      return;
     }
 
     // 2. Check if it is a join link
@@ -91,6 +91,25 @@ class DeepLinkBloc extends Bloc<DeepLinkEvent, DeepLinkState> {
       if (token != null) {
         await _handleJoin(token, emit);
       }
+    }
+  }
+
+  /// Whether the exchange that is under way ends with a session.
+  Future<bool> _signedIn() async {
+    bool hasUser() => _authRepository.getCurrentUser().fold(
+      (_) => false,
+      (user) => user != null,
+    );
+    if (hasUser()) return true;
+    try {
+      await _authRepository.authStateChanges
+          .firstWhere((auth) => auth.session != null)
+          .timeout(const Duration(seconds: 15));
+      return true;
+    } catch (_) {
+      // The link was refused (the error comes through the stream) or nothing
+      // came of it.
+      return hasUser();
     }
   }
 
@@ -140,6 +159,7 @@ class DeepLinkBloc extends Bloc<DeepLinkEvent, DeepLinkState> {
   @override
   Future<void> close() {
     _linkSubscription?.cancel();
+    _authSubscription?.cancel();
     return super.close();
   }
 }

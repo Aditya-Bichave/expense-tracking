@@ -95,7 +95,12 @@ class GetFinancialOverviewUseCase
         final balance = acc.currentBalance;
         final name = acc.name;
         overallBalance += balance;
-        accountBalancesMap[name] = balance;
+        // Two accounts may share a name, and neither may hide the other.
+        var label = name;
+        for (var n = 2; accountBalancesMap.containsKey(label); n++) {
+          label = '$name ($n)';
+        }
+        accountBalancesMap[label] = balance;
       }
 
       // --- Process Income/Expense ---

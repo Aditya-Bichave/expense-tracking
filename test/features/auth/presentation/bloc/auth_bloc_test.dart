@@ -12,6 +12,7 @@ import 'package:expense_tracker/features/auth/domain/usecases/logout_usecase.dar
 import 'package:expense_tracker/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:expense_tracker/core/services/notification_service.dart';
 import 'package:expense_tracker/core/error/failure.dart';
+import 'package:expense_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -28,6 +29,8 @@ class MockGetCurrentUserUseCase extends Mock implements GetCurrentUserUseCase {}
 
 class MockNotificationService extends Mock implements NotificationService {}
 
+class MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
   late MockLoginWithMagicLinkUseCase mockMagicLink;
   late MockLoginWithOtpUseCase mockLoginOtp;
@@ -35,6 +38,7 @@ void main() {
   late MockLogoutUseCase mockLogout;
   late MockGetCurrentUserUseCase mockGetCurrentUser;
   late MockNotificationService mockNotificationService;
+  late MockAuthRepository mockRepository;
   late AuthBloc bloc;
 
   final tUser = User(
@@ -52,6 +56,7 @@ void main() {
     mockLogout = MockLogoutUseCase();
     mockGetCurrentUser = MockGetCurrentUserUseCase();
     mockNotificationService = MockNotificationService();
+    mockRepository = MockAuthRepository();
 
     bloc = AuthBloc(
       mockLoginOtp,
@@ -60,6 +65,7 @@ void main() {
       mockLogout,
       mockGetCurrentUser,
       mockNotificationService,
+      mockRepository,
     );
     when(
       () => mockNotificationService.syncDeviceToken(),
@@ -294,6 +300,102 @@ void main() {
       } else {
         verifyNever(() => mockNotificationService.deleteDeviceToken());
       }
+    });
+
+    group('other ways in', () {
+      AuthResponse signedIn() => AuthResponse(
+        session: Session(accessToken: 'x', tokenType: 'bearer', user: tUser),
+      );
+
+      Future<void> expectStates(AuthEvent event, List<Matcher> states) async {
+        final done = expectLater(
+          bloc.stream,
+          emitsInOrder([isA<AuthLoading>(), ...states]),
+        );
+        bloc.add(event);
+        await done;
+      }
+
+      test('a provider page is opened, or the reason is shown', () async {
+        when(
+          () => mockRepository.signInWithProvider(OAuthProvider.google),
+        ).thenAnswer((_) async => const Right(null));
+        await expectStates(const AuthProviderRequested(OAuthProvider.google), [
+          isA<AuthWaitingForProvider>(),
+        ]);
+        when(
+          () => mockRepository.signInWithProvider(OAuthProvider.apple),
+        ).thenAnswer((_) async => const Left(ServerFailure('closed')));
+        await expectStates(const AuthProviderRequested(OAuthProvider.apple), [
+          isA<AuthError>().having((s) => s.message, 'message', 'closed'),
+        ]);
+      });
+
+      test('a password signs in', () async {
+        when(
+          () => mockRepository.signInWithPassword('a@b.co', 'pw'),
+        ).thenAnswer((_) async => Right(signedIn()));
+        await expectStates(const AuthPasswordSubmitted('a@b.co', 'pw'), [
+          isA<AuthAuthenticated>(),
+        ]);
+      });
+
+      test('a new account waits until its address is confirmed', () async {
+        when(
+          () => mockRepository.signUpWithPassword('a@b.co', 'password'),
+        ).thenAnswer((_) async => Right(AuthResponse(user: tUser)));
+        await expectStates(
+          const AuthPasswordSubmitted(
+            'a@b.co',
+            'password',
+            createAccount: true,
+          ),
+          [isA<AuthConfirmationSent>()],
+        );
+      });
+
+      test('a password can be reset and changed', () async {
+        when(
+          () => mockRepository.sendPasswordReset('a@b.co'),
+        ).thenAnswer((_) async => const Right(null));
+        when(
+          () => mockRepository.updatePassword('password'),
+        ).thenAnswer((_) async => const Right(null));
+        await expectStates(const AuthPasswordResetRequested('a@b.co'), [
+          isA<AuthPasswordResetSent>(),
+        ]);
+        await expectStates(const AuthPasswordChanged('password'), [
+          isA<AuthPasswordUpdated>(),
+        ]);
+      });
+
+      test('a password never shows up in the log', () {
+        const secret = 'hunter2hunter2';
+        expect(
+          '${const AuthPasswordSubmitted('a@b.co', secret)}'
+          '${const AuthPasswordChanged(secret)}',
+          isNot(contains(secret)),
+        );
+      });
+
+      test('a failed logout or deletion is not reported as done', () async {
+        when(
+          () => mockLogout(),
+        ).thenAnswer((_) async => const Left(ServerFailure('still in')));
+        await expectStates(AuthLogoutRequested(), [isA<AuthError>()]);
+        when(
+          () => mockRepository.deleteAccount(),
+        ).thenAnswer((_) async => const Left(ServerFailure('no')));
+        await expectStates(const AuthAccountDeletionRequested(), [
+          isA<AuthError>(),
+        ]);
+        when(
+          () => mockRepository.deleteAccount(),
+        ).thenAnswer((_) async => const Right(null));
+        await expectStates(const AuthAccountDeletionRequested(), [
+          isA<AuthUnauthenticated>(),
+        ]);
+      });
     });
   });
 }

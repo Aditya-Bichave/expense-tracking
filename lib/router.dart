@@ -11,6 +11,7 @@ import 'package:expense_tracker/features/add_expense/presentation/pages/add_expe
 import 'package:expense_tracker/features/auth/presentation/pages/e2e_bypass_page.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/lock_screen.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/login_page.dart';
+import 'package:expense_tracker/features/auth/presentation/pages/new_password_page.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/verify_otp_page.dart';
 import 'package:expense_tracker/features/budgets/presentation/pages/add_edit_budget_page.dart';
 import 'package:expense_tracker/features/budgets/presentation/pages/budget_detail_page.dart';
@@ -28,7 +29,9 @@ import 'package:expense_tracker/features/profile/presentation/bloc/profile_bloc.
 import 'package:expense_tracker/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/add_edit_recurring_rule_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/recurring_rule_list_page.dart';
+import 'package:expense_tracker/features/savings/presentation/pages/savings_lab_page.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:expense_tracker/features/subscription/presentation/upgrade_page.dart';
 import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart';
 import 'package:expense_tracker/features/settings/presentation/pages/settings_page.dart';
 import 'package:expense_tracker/features/settings/presentation/pages/trash_bin_page.dart';
@@ -112,8 +115,11 @@ class AppRouter {
       }
 
       if (sessionState is SessionNeedsProfileSetup) {
-        if (location != '/profile-setup') return '/profile-setup';
-        return null;
+        if (location == '/profile-setup' ||
+            location == RouteNames.newPassword) {
+          return null;
+        }
+        return '/profile-setup';
       }
 
       if (sessionState is SessionAuthenticated) {
@@ -138,6 +144,11 @@ class AppRouter {
         path: '/login-callback',
         builder: (context, state) =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: RouteNames.newPassword,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NewPasswordPage(),
       ),
       GoRoute(path: '/lock', builder: (context, state) => const LockScreen()),
       if (const bool.fromEnvironment('E2E_MODE') == true)
@@ -174,6 +185,19 @@ class AppRouter {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AddExpenseWizardPage(),
       ),
+      GoRoute(
+        path: RouteNames.savingsLab,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SavingsLabPage(),
+      ),
+      GoRoute(
+        path: RouteNames.upgrade,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => UpgradePage(
+          returnedFromCheckout:
+              state.uri.queryParameters['checkout'] == 'success',
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShell(navigationShell: navigationShell);
@@ -198,10 +222,13 @@ class AppRouter {
                 pageBuilder: (context, state) {
                   final Map<String, dynamic> queryParams =
                       state.uri.queryParameters;
-                  final Map<String, dynamic>? extra =
-                      state.extra as Map<String, dynamic>?;
-                  Map<String, dynamic>? filtersFromExtra =
-                      extra?['filters'] as Map<String, dynamic>?;
+                  // Not a map when the browser restores it or another route
+                  // passed something else along.
+                  final extra = state.extra;
+                  final filters = extra is Map ? extra['filters'] : null;
+                  final filtersFromExtra = filters is Map<String, dynamic>
+                      ? filters
+                      : null;
 
                   return NoTransitionPage(
                     child: TransactionListPage(
@@ -305,10 +332,13 @@ class AppRouter {
                         name: RouteNames.addCategory,
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
-                          final Map<String, dynamic>? extra =
-                              state.extra as Map<String, dynamic>?;
-                          final CategoryType? initialType =
-                              extra?['initialType'] as CategoryType?;
+                          final extra = state.extra;
+                          final type = extra is Map
+                              ? extra['initialType']
+                              : null;
+                          final initialType = type is CategoryType
+                              ? type
+                              : null;
                           return AddEditCategoryScreen(
                             initialType: initialType,
                           );

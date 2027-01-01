@@ -8,6 +8,7 @@ import 'package:expense_tracker/features/profile/domain/entities/user_profile.da
 import 'package:expense_tracker/features/profile/domain/repositories/profile_repository.dart';
 import 'dart:io';
 import 'package:cross_file/cross_file.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDataSource _remoteDataSource;
@@ -44,6 +45,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
         await _localDataSource.cacheProfile(remoteProfile);
         return Right(remoteProfile);
       });
+    } on PostgrestException catch (e) {
+      // The code for "no rows" when one was asked for.
+      if (e.code == 'PGRST116') {
+        return const Left(NotFoundFailure('Profile not found'));
+      }
+      return Left(ServerFailure(e.message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

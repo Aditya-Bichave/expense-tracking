@@ -105,9 +105,38 @@ void main() {
     expect: () => [
       const DashboardLoading(isReloading: false),
       DashboardLoaded(tOverview),
-      const DashboardLoading(isReloading: true),
+      DashboardLoading(isReloading: true, previous: tOverview),
       DashboardLoaded(tOverview),
     ],
+  );
+
+  blocTest<DashboardBloc, DashboardState>(
+    'loads once more when data changes during a load',
+    build: () {
+      when(() => mockUseCase(any())).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        return Right(tOverview);
+      });
+      return DashboardBloc(
+        getFinancialOverviewUseCase: mockUseCase,
+        dataChangeStream: dataChangeController.stream,
+      );
+    },
+    act: (bloc) async {
+      bloc.add(const LoadDashboard());
+      await Future<void>.delayed(Duration.zero);
+      dataChangeController.add(
+        const DataChangedEvent(
+          type: DataChangeType.category,
+          reason: DataChangeReason.updated,
+        ),
+      );
+    },
+    wait: const Duration(milliseconds: 100),
+    verify: (bloc) {
+      verify(() => mockUseCase(any())).called(2);
+      expect(bloc.state, DashboardLoaded(tOverview));
+    },
   );
 
   blocTest<DashboardBloc, DashboardState>(

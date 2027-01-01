@@ -3,10 +3,10 @@
     "short_name": "Financial OS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#EFF2FF",
+    "theme_color": "#2F4BFF",
     "description": "Track expenses, budgets and goals, and split costs with friends.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

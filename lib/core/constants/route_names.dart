@@ -44,4 +44,7 @@ abstract class RouteNames {
   static const String paramBudgetId = 'budgetId';
   static const String paramGoalId = 'goalId';
   static const String addExpenseWizard = '/add-expense-wizard';
+  static const String savingsLab = '/savings-lab';
+  static const String newPassword = '/new-password';
+  static const String upgrade = '/upgrade';
 }

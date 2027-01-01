@@ -29,3 +29,7 @@ enable_signup = true
 enabled = true
 double_confirm_changes = true
 enable_confirmations = false
+
+# Stripe signs its calls instead of sending a Supabase token.
+[functions.stripe-webhook]
+verify_jwt = false

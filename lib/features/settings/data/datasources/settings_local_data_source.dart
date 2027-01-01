@@ -79,16 +79,7 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   Future<UIMode> getUIMode() async {
     // Use constant key
     final String? modeString = prefs.getString(PrefKeys.uiMode);
-    switch (modeString) {
-      case 'elemental':
-        return UIMode.elemental;
-      case 'quantum':
-        return UIMode.quantum;
-      case 'aether':
-        return UIMode.aether;
-      default:
-        return SettingsState.defaultUIMode;
-    }
+    return UIMode.values.asNameMap()[modeString] ?? SettingsState.defaultUIMode;
   }
 
   @override

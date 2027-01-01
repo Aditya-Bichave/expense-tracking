@@ -286,6 +286,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           case UIMode.stitch:
             defaultPalette = AppTheme.stitchPalette1;
             break;
+          case UIMode.glass:
+            defaultPalette = AppTheme.glassElectric;
+            break;
         }
         log.info("[SettingsBloc] Saving default palette: $defaultPalette");
         _settingsRepository.savePaletteIdentifier(defaultPalette);

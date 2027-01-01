@@ -21,6 +21,30 @@ class AuthOtpSent extends AuthState {
   List<Object?> get props => [phone];
 }
 
+/// The account exists, but its address has to be confirmed first.
+class AuthConfirmationSent extends AuthState {
+  final String email;
+
+  const AuthConfirmationSent(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class AuthPasswordResetSent extends AuthState {
+  final String email;
+
+  const AuthPasswordResetSent(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class AuthPasswordUpdated extends AuthState {}
+
+/// The provider's own page is open; the session follows from there.
+class AuthWaitingForProvider extends AuthState {}
+
 class AuthAuthenticated extends AuthState {
   final User user;
 

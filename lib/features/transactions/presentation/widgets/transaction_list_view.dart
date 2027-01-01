@@ -8,6 +8,7 @@ import 'package:expense_tracker/features/transactions/presentation/bloc/transact
 import 'package:expense_tracker/features/expenses/presentation/widgets/expense_card.dart';
 import 'package:expense_tracker/features/income/presentation/widgets/income_card.dart';
 // --- End Import ---
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -145,10 +146,7 @@ class _TransactionListViewState extends State<TransactionListView> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(
-        top: 0,
-        bottom: 80,
-      ), // Ensure padding for FAB
+      padding: EdgeInsets.only(top: 0, bottom: context.endOfListPadding),
       itemCount: state.transactions.length,
       findChildIndexCallback: (Key key) {
         if (key is ValueKey<String>) {
@@ -239,6 +237,13 @@ class _TransactionListViewState extends State<TransactionListView> {
           );
         }
         // --- END USE ---
+
+        if (context.isGlassMode) {
+          cardItem = Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            child: cardItem,
+          );
+        }
 
         final animatedCard = widget.enableAnimations
             ? cardItem

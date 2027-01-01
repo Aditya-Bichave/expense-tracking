@@ -16,6 +16,7 @@ import 'package:expense_tracker/features/settings/presentation/widgets/general_s
 import 'package:expense_tracker/features/settings/presentation/widgets/help_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/legal_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/security_settings_section.dart';
+import 'package:expense_tracker/features/subscription/presentation/subscription_cubit.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,9 @@ class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockDataManagementBloc
     extends MockBloc<DataManagementEvent, DataManagementState>
     implements DataManagementBloc {}
+
+class _MockSubscriptionCubit extends MockCubit<SubscriptionState>
+    implements SubscriptionCubit {}
 
 class _FakeSettingsEvent extends Fake implements SettingsEvent {}
 
@@ -59,6 +63,7 @@ void main() {
   late MockSettingsBloc settingsBloc;
   late MockDataManagementBloc dataBloc;
   late MockAuthBloc authBloc;
+  late _MockSubscriptionCubit subscription;
 
   setUpAll(() {
     registerFallbackValue(_FakeSettingsEvent());
@@ -83,6 +88,8 @@ void main() {
     settingsBloc = MockSettingsBloc();
     dataBloc = MockDataManagementBloc();
     authBloc = MockAuthBloc();
+    subscription = _MockSubscriptionCubit();
+    when(() => subscription.state).thenReturn(const SubscriptionState());
 
     when(() => authBloc.state).thenReturn(AuthInitial());
     when(
@@ -105,6 +112,7 @@ void main() {
         BlocProvider<SettingsBloc>.value(value: settingsBloc),
         BlocProvider<DataManagementBloc>.value(value: dataBloc),
         BlocProvider<AuthBloc>.value(value: authBloc),
+        BlocProvider<SubscriptionCubit>.value(value: subscription),
       ],
     );
   }
@@ -154,7 +162,7 @@ void main() {
       ]) {
         await tester.scrollUntilVisible(
           finder,
-          400,
+          150,
           scrollable: find.byType(Scrollable).first,
         );
         expect(finder, findsOneWidget);
@@ -336,6 +344,8 @@ void main() {
         400,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(helpCentre);
+      await tester.pumpAndSettle();
       await tester.tap(helpCentre);
       await tester.pumpAndSettle();
 
@@ -347,7 +357,9 @@ void main() {
   });
 
   group('SettingsPage actions', () {
-    testWidgets('logout dispatches AuthLogoutRequested', (tester) async {
+    testWidgets('logout asks first, because it erases the device', (
+      tester,
+    ) async {
       await pumpPage(tester);
 
       final logoutButton = find.widgetWithText(AppButton, 'Logout');
@@ -357,9 +369,43 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(logoutButton);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      verifyNever(() => authBloc.add(any()));
 
+      await tester.tap(find.text('Log out and erase'));
+      await tester.pumpAndSettle();
       verify(() => authBloc.add(AuthLogoutRequested())).called(1);
+      expect(find.text('Log out and erase'), findsNothing);
+    });
+
+    testWidgets('guests see no account to delete', (tester) async {
+      await pumpPage(tester);
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Delete account'), findsNothing);
+    });
+
+    testWidgets('an account is deleted only after typing DELETE', (
+      tester,
+    ) async {
+      when(
+        () => subscription.state,
+      ).thenReturn(const SubscriptionState(isSignedIn: true));
+      await pumpPage(tester);
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+
+      final confirm = find.widgetWithText(TextButton, 'Delete account');
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      verifyNever(() => authBloc.add(any()));
+
+      await tester.enterText(find.byType(TextField), 'DELETE');
+      await tester.pump();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      verify(
+        () => authBloc.add(const AuthAccountDeletionRequested()),
+      ).called(1);
     });
   });
 }

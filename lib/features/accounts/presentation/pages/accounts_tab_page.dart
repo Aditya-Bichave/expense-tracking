@@ -8,6 +8,7 @@ import 'package:expense_tracker/features/accounts/domain/entities/asset_account.
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -93,8 +94,11 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
         },
         child: ListView(
           padding:
-              modeTheme?.pagePadding.copyWith(top: 8, bottom: 80) ??
-              const EdgeInsets.only(top: 8.0, bottom: 80.0),
+              modeTheme?.pagePadding.copyWith(
+                top: 8,
+                bottom: context.endOfListPadding,
+              ) ??
+              EdgeInsets.only(top: 8.0, bottom: context.endOfListPadding),
           children: [
             // Add ToggleSwitch
             Padding(

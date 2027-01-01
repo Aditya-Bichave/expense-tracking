@@ -10,6 +10,8 @@ class MockGoTrueClient extends Mock implements GoTrueClient {}
 
 class MockAuthResponse extends Mock implements AuthResponse {}
 
+class _MockFunctions extends Mock implements FunctionsClient {}
+
 class MockUser extends Mock implements User {}
 
 void main() {
@@ -130,5 +132,55 @@ void main() {
       expect(result, equals(stream));
       verify(() => mockAuth.onAuthStateChange).called(1);
     });
+  });
+
+  test('passwords and deletion reach the right endpoints', () async {
+    const callback = 'io.supabase.expensetracker://login-callback';
+    final response = MockAuthResponse();
+    final functions = _MockFunctions();
+    registerFallbackValue(UserAttributes());
+    when(
+      () => mockAuth.signInWithPassword(email: 'a@b.co', password: 'pw'),
+    ).thenAnswer((_) async => response);
+    when(
+      () => mockAuth.signUp(
+        email: 'a@b.co',
+        password: 'pw',
+        emailRedirectTo: callback,
+      ),
+    ).thenAnswer((_) async => response);
+    when(
+      () => mockAuth.resetPasswordForEmail('a@b.co', redirectTo: callback),
+    ).thenAnswer((_) async {});
+    when(
+      () => mockAuth.updateUser(any()),
+    ).thenAnswer((_) async => UserResponse.fromJson(const {}));
+    when(() => mockClient.functions).thenReturn(functions);
+    when(
+      () => functions.invoke('delete-account', body: {'confirm': 'DELETE'}),
+    ).thenAnswer((_) async => FunctionResponse(data: null, status: 200));
+
+    expect(
+      await dataSource.signInWithPassword(email: 'a@b.co', password: 'pw'),
+      response,
+    );
+    expect(
+      await dataSource.signUpWithPassword(email: 'a@b.co', password: 'pw'),
+      response,
+    );
+    await dataSource.sendPasswordReset(email: 'a@b.co');
+    await dataSource.updatePassword('new password');
+    await dataSource.deleteAccount();
+
+    verify(
+      () => mockAuth.resetPasswordForEmail('a@b.co', redirectTo: callback),
+    ).called(1);
+    final attributes =
+        verify(() => mockAuth.updateUser(captureAny())).captured.single
+            as UserAttributes;
+    expect(attributes.password, 'new password');
+    verify(
+      () => functions.invoke('delete-account', body: {'confirm': 'DELETE'}),
+    ).called(1);
   });
 }

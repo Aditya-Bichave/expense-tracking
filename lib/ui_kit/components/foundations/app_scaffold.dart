@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -28,7 +29,9 @@ class AppScaffold extends StatelessWidget {
     final kit = context.kit;
 
     return Scaffold(
-      backgroundColor: backgroundColor ?? kit.colors.bg, // Updated token
+      // In glass mode the page's aurora has to show through.
+      backgroundColor:
+          backgroundColor ?? (context.isGlassMode ? null : kit.colors.bg),
       appBar: appBar,
       body: SafeArea(top: safeAreaTop, bottom: safeAreaBottom, child: body),
       floatingActionButton: floatingActionButton,

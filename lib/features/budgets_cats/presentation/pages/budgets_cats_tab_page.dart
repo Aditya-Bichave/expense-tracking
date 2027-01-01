@@ -4,6 +4,7 @@ import 'package:expense_tracker/features/budgets/presentation/pages/budgets_sub_
 import 'package:expense_tracker/features/budgets_cats/presentation/pages/budgets_sub_tab.dart'
     hide BudgetsSubTab;
 import 'package:expense_tracker/features/goals/presentation/pages/goals_sub_tab.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart'; // Import GoRouterState
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
@@ -40,7 +41,9 @@ class BudgetsAndCatsTabPage extends StatelessWidget {
       child: BridgeScaffold(
         appBar: AppBar(
           elevation: 0,
-          backgroundColor: context.kit.colors.surface,
+          backgroundColor: context.isGlassMode
+              ? Colors.transparent
+              : context.kit.colors.surface,
           toolbarHeight: 0,
           bottom: TabBar(
             // --- FIX: Remove Categories Tab ---

@@ -1,6 +1,6 @@
 # CI/CD Pipeline
 
-GitHub Actions. Four workflows:
+GitHub Actions. Five workflows:
 
 | Workflow | File | Runs on |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ GitHub Actions. Four workflows:
 | Security Audit | `.github/workflows/security.yml` | PRs, pushes to `main`, weekly |
 | Supabase CI | `.github/workflows/supabase.yml` | PRs to `main`, pushes to `main` |
 | Deploy Web (database, functions, site) | `.github/workflows/deploy_web.yml` | after CI passes on `main` |
+| Release Mobile | `.github/workflows/release_mobile.yml` | tags `v*`, by hand |
 
 ## Shared setup
 
@@ -85,6 +86,10 @@ functions that the Supabase platform normally provides, then applies every
 migration in filename order. This catches SQL errors, bad references and ordering
 dependencies. Re-applying is attempted afterwards and a non-idempotent set of
 migrations warns rather than fails.
+
+Afterwards it runs `supabase/tests/*.sql` against that database. Those files check who
+may read and write what, and roll back what they did. `supabase/tests/*_test.ts` covers
+the parts of the edge functions that need no Deno, such as Stripe's signature check.
 
 A separate job checks that every migration is named
 `<14-digit-timestamp>_<name>.sql`, since Supabase derives apply order from it.

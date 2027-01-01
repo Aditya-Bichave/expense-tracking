@@ -94,8 +94,8 @@ class AddEditRecurringRuleBloc
     emit(
       state.copyWith(
         transactionType: event.transactionType,
-        categoryId: null,
-        selectedCategory: null,
+        // Expense categories do not fit an income, and the other way round.
+        clearCategory: event.transactionType != state.transactionType,
       ),
     );
   }
@@ -215,6 +215,29 @@ class AddEditRecurringRuleBloc
       return;
     }
 
+    final problem = switch (state) {
+      _ when state.interval < 1 => 'Repeat every 1 or more.',
+      _
+          when state.endConditionType == EndConditionType.afterOccurrences &&
+              (state.totalOccurrences ?? 0) < 1 =>
+        'Enter how many times this should repeat.',
+      _
+          when state.endConditionType == EndConditionType.onDate &&
+              state.endDate == null =>
+        'Please select an end date.',
+      _
+          when state.endConditionType == EndConditionType.onDate &&
+              DateUtils.dateOnly(
+                state.endDate!,
+              ).isBefore(DateUtils.dateOnly(state.startDate)) =>
+        'The end date is before the start date.',
+      _ => null,
+    };
+    if (problem != null) {
+      emit(state.copyWith(status: FormStatus.failure, errorMessage: problem));
+      return;
+    }
+
     final startDateTime = DateTime(
       state.startDate.year,
       state.startDate.month,
@@ -239,7 +262,9 @@ class AddEditRecurringRuleBloc
       endDate: state.endDate,
       totalOccurrences: state.totalOccurrences,
       status: state.isEditMode ? state.initialRule!.status : RuleStatus.active,
-      nextOccurrenceDate: state.isEditMode
+      // Until the first one is booked the start date still decides.
+      nextOccurrenceDate:
+          state.isEditMode && state.initialRule!.occurrencesGenerated > 0
           ? state.initialRule!.nextOccurrenceDate
           : startDateTime,
       occurrencesGenerated: state.isEditMode

@@ -36,7 +36,9 @@ class AuthDependencies {
     sl.registerLazySingleton(() => LogoutUseCase(sl()));
     sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
 
-    sl.registerFactory(() => AuthBloc(sl(), sl(), sl(), sl(), sl(), sl()));
+    sl.registerFactory(
+      () => AuthBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+    );
 
     sl.registerLazySingleton(() => SessionCubit(sl(), sl(), sl()));
 

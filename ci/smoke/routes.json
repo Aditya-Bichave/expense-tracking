@@ -11,6 +11,7 @@
   "/groups",
   "/groups/create",
   "/login",
+  "/new-password",
   "/plan",
   "/plan/add_budget",
   "/plan/add_goal",
@@ -18,9 +19,11 @@
   "/plan/manage_categories/add_category",
   "/recurring",
   "/recurring/add_recurring",
+  "/savings-lab",
   "/settings",
   "/setup",
   "/transactions",
   "/transactions/add",
+  "/upgrade",
   "/verify-otp"
 ]

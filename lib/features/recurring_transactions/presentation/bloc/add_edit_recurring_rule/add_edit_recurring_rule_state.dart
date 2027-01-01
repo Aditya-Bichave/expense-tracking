@@ -79,6 +79,7 @@ class AddEditRecurringRuleState extends Equatable {
     FormStatus? status,
     String? errorMessage,
     bool? isEditMode,
+    bool clearCategory = false,
   }) {
     return AddEditRecurringRuleState(
       initialRule: initialRule ?? this.initialRule,
@@ -86,8 +87,10 @@ class AddEditRecurringRuleState extends Equatable {
       amount: amount ?? this.amount,
       transactionType: transactionType ?? this.transactionType,
       accountId: accountId ?? this.accountId,
-      categoryId: categoryId ?? this.categoryId,
-      selectedCategory: selectedCategory ?? this.selectedCategory,
+      categoryId: clearCategory ? null : categoryId ?? this.categoryId,
+      selectedCategory: clearCategory
+          ? null
+          : selectedCategory ?? this.selectedCategory,
       frequency: frequency ?? this.frequency,
       interval: interval ?? this.interval,
       startDate: startDate ?? this.startDate,
