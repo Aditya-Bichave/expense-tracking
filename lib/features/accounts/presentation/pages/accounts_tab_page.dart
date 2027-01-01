@@ -88,10 +88,7 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
           try {
             await bloc.stream
                 .firstWhere(
-                  (state) =>
-                      state is! AccountListLoading ||
-                      !state.isReloading ||
-                      state is AccountListError,
+                  (state) => state is! AccountListLoading || !state.isReloading,
                 )
                 .timeout(const Duration(seconds: 5));
           } catch (_) {}
