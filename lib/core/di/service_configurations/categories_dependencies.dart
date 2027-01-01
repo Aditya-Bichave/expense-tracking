@@ -70,8 +70,10 @@ class CategoriesDependencies {
         sl(),
         sl<ExpenseRepository>(),
         sl<IncomeRepository>(),
+        sl(),
+        sl(),
       ),
-    ); // Inject Repos
+    );
     sl.registerLazySingleton(
       () => SaveUserCategorizationHistoryUseCase(sl(), sl()),
     ); // Inject Uuid

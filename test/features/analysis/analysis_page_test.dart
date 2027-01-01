@@ -227,6 +227,24 @@ void main() {
     expect(find.text('June 2026'), findsOneWidget);
   });
 
+  testWidgets('a new month without entries starts with the last one', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state: AnalysisState(
+        data: AnalysisData(
+          now: DateTime(2026, 7, 2),
+          transactions: [spend(DateTime(2026, 6, 9), 400)],
+        ),
+      ),
+    );
+    expect(find.text('June 2026'), findsOneWidget);
+    await tester.tap(find.byTooltip('Later month'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('July 2026'), findsOneWidget);
+  });
+
   testWidgets('a failed load can be tried again', (tester) async {
     await pump(tester, state: const AnalysisState(failed: true));
     await tester.tap(find.byType(OutlinedButton));

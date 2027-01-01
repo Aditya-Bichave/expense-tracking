@@ -328,24 +328,21 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<String?> _promptForPassword(BuildContext context, String title) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
+    var password = '';
+    return showDialog<String>(
       context: context,
       builder: (ctx) => AppDialog(
         title: title,
         contentWidget: AppTextField(
-          controller: controller,
+          onChanged: (text) => password = text,
           obscureText: true,
           label: 'Password',
         ),
         confirmLabel: 'OK',
-        onConfirm: () => Navigator.of(ctx).pop(controller.text),
+        onConfirm: () => Navigator.of(ctx).pop(password),
         cancelLabel: 'Cancel',
         onCancel: () => Navigator.of(ctx).pop(),
       ),
     );
-    if (!context.mounted) return null;
-    controller.dispose();
-    return result;
   }
 }

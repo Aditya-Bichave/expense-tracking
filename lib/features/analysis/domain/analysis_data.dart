@@ -39,6 +39,18 @@ class AnalysisData {
   bool get isEmpty => past.isEmpty;
   DateTime get thisMonth => monthOf(today);
 
+  /// How many months ago something was last entered, at most as far back as
+  /// can be looked at. On the first of a month, that is usually one.
+  int get monthsSinceLastEntry {
+    if (isEmpty) return 0;
+    final last = past.last.date;
+    final months =
+        (today.year - last.year) * DateTime.monthsPerYear +
+        today.month -
+        last.month;
+    return min(months, monthsBack - 1);
+  }
+
   /// Oldest first. The month the records start in counts only if they start in
   /// its first week, because a part of a month would lower every average.
   late final List<DateTime> fullMonths = () {

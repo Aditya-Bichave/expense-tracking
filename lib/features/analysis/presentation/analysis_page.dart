@@ -27,7 +27,9 @@ class AnalysisPage extends StatefulWidget {
 
 class _AnalysisPageState extends State<AnalysisPage> {
   bool _deep = false;
-  int _monthsBack = 0;
+
+  /// Starts at the latest month that has something to show.
+  late int _monthsBack;
 
   // Both keep what they worked out, so they live as long as their data.
   AnalysisData? _data;
@@ -35,6 +37,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
   late BasicAnalysis _basicAnalysis;
 
   void _use(AnalysisData data) {
+    if (_data == null) _monthsBack = data.monthsSinceLastEntry;
     final month = AnalysisData.addMonths(data.thisMonth, -_monthsBack);
     if (!identical(data, _data)) {
       _data = data;

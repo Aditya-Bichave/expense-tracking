@@ -1,4 +1,7 @@
+import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_event.dart';
@@ -71,16 +74,42 @@ class _NumpadScreenState extends State<NumpadScreen> {
     final kit = context.kit;
 
     return AppScaffold(
-      appBar: const AppNavBar(title: 'Enter Amount', centerTitle: true),
+      appBar: AppNavBar(
+        title: 'Enter Amount',
+        centerTitle: true,
+        leading: CloseButton(
+          onPressed: () => Navigator.of(context).canPop()
+              ? Navigator.of(context).pop()
+              : context.go(RouteNames.dashboard),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
-            child: Center(
-              child: Text(
-                _amountStr,
-                style: kit.typography.display.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: kit.colors.primary,
+            child: Padding(
+              padding: kit.spacing.hLg,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      context.watch<SettingsBloc?>()?.state.currencySymbol ??
+                          '',
+                      style: kit.typography.title.copyWith(
+                        color: kit.colors.textSecondary,
+                      ),
+                    ),
+                    kit.spacing.wXs,
+                    Text(
+                      _amountStr,
+                      style: kit.typography.display.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: kit.colors.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

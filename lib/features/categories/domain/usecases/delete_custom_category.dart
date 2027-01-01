@@ -2,7 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
+import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
+import 'package:expense_tracker/features/recurring_transactions/domain/repositories/recurring_transaction_repository.dart';
+import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
@@ -12,11 +15,15 @@ class DeleteCustomCategoryUseCase
   final CategoryRepository categoryRepository;
   final ExpenseRepository expenseRepository;
   final IncomeRepository incomeRepository;
+  final BudgetRepository budgetRepository;
+  final RecurringTransactionRepository recurringRepository;
 
   DeleteCustomCategoryUseCase(
     this.categoryRepository,
     this.expenseRepository,
     this.incomeRepository,
+    this.budgetRepository,
+    this.recurringRepository,
   );
 
   @override
@@ -68,14 +75,47 @@ class DeleteCustomCategoryUseCase
             );
             // Only delete the category if both reassignments succeeded
             // Note: Repository likely only uses fallback ID for subcategories or internal ref, passing expense fallback as primary
-            return await categoryRepository.deleteCustomCategory(
+            final result = await categoryRepository.deleteCustomCategory(
               params.categoryId,
               params.fallbackExpenseCategoryId,
             );
+            if (result.isRight()) await _replaceInPlans(params);
+            return result;
           },
         );
       },
     );
+  }
+
+  /// Budgets and recurring entries follow the entries to the fallback. Left
+  /// alone, a budget would stop counting, and every entry a rule adds would
+  /// belong to a category that no longer exists.
+  Future<void> _replaceInPlans(DeleteCustomCategoryParams params) async {
+    final deleted = params.categoryId;
+    final budgets = await budgetRepository.getBudgets();
+    for (final budget in budgets.getOrElse(() => const [])) {
+      final ids = budget.categoryIds;
+      if (ids == null || !ids.contains(deleted)) continue;
+      await budgetRepository.updateBudget(
+        budget.copyWith(
+          categoryIds: {
+            for (final id in ids)
+              id == deleted ? params.fallbackExpenseCategoryId : id,
+          }.toList(),
+        ),
+      );
+    }
+    final rules = await recurringRepository.getRecurringRules();
+    for (final rule in rules.getOrElse(() => const [])) {
+      if (rule.categoryId != deleted) continue;
+      await recurringRepository.updateRecurringRule(
+        rule.copyWith(
+          categoryId: rule.transactionType == TransactionType.expense
+              ? params.fallbackExpenseCategoryId
+              : params.fallbackIncomeCategoryId,
+        ),
+      );
+    }
   }
 }
 

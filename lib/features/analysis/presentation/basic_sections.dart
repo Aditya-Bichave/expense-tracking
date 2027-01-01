@@ -90,24 +90,25 @@ List<Widget> basicSections(BuildContext context, BasicAnalysis a, Money money) {
         LinesChart(
           lines: [
             (values: a.runningTotal, color: colors.primary, isMain: true),
-            (
-              values: a.previousRunningTotal,
-              color: colors.textSecondary,
-              isMain: false,
-            ),
+            if (change != null)
+              (
+                values: a.previousRunningTotal,
+                color: colors.textSecondary,
+                isMain: false,
+              ),
           ],
           labels: dayLabels(days),
           summary: 'Running total of both months',
           describe: (i) => [
             'Day ${i + 1}:',
             if (i < a.runningTotal.length) money(a.runningTotal[i]),
-            if (i < a.previousRunningTotal.length)
+            if (change != null && i < a.previousRunningTotal.length)
               '(before: ${money(a.previousRunningTotal[i])})',
           ].join(' '),
         ),
         ChartLegend([
           (colors.primary, month),
-          (colors.textSecondary, 'The month before'),
+          if (change != null) (colors.textSecondary, 'The month before'),
         ]),
       ],
     ),
