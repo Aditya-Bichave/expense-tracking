@@ -177,7 +177,7 @@ class IncomeRepositoryImpl implements IncomeRepository {
             id: _uuid.v4(),
             table: 'incomes',
             operation: OpType.update,
-            payload: {'id': id, 'deleted_at': now.toIso8601String()},
+            payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
             createdAt: now,
           ),
         );

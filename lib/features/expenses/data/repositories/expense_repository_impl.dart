@@ -177,7 +177,7 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
             id: _uuid.v4(),
             table: 'expenses',
             operation: OpType.update,
-            payload: {'id': id, 'deleted_at': now.toIso8601String()},
+            payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
             createdAt: now,
           ),
         );
