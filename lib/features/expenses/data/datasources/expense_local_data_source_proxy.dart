@@ -70,7 +70,8 @@ class DemoAwareExpenseDataSource implements ExpenseLocalDataSource {
       // Impact: Reduces garbage collection pressure and memory allocations when fetching expenses.
       return [
         for (final expense in expenses)
-          if ((startDateOnly == null ||
+          if (expense.deletedAt == null &&
+              (startDateOnly == null ||
                   !DateTime(
                     expense.date.year,
                     expense.date.month,
@@ -92,6 +93,16 @@ class DemoAwareExpenseDataSource implements ExpenseLocalDataSource {
         categoryId: categoryId,
         accountId: accountId,
       );
+    }
+  }
+
+  @override
+  Future<List<ExpenseModel>> getAllRawExpenses() async {
+    if (demoModeService.isDemoActive) {
+      log.fine("[DemoAwareExpenseDS] Getting raw demo expenses.");
+      return demoModeService.getDemoExpenses();
+    } else {
+      return hiveDataSource.getAllRawExpenses();
     }
   }
 
