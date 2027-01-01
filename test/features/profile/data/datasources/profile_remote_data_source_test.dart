@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:expense_tracker/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:expense_tracker/features/profile/data/models/profile_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cross_file/cross_file.dart';
 import 'dart:typed_data';

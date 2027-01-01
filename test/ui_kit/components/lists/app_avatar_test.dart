@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_avatar.dart';
 import '../../../helpers/pump_app.dart';

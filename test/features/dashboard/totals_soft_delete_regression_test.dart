@@ -8,12 +8,10 @@ import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/expenses/data/repositories/expense_repository_impl.dart';
 import 'package:expense_tracker/features/income/data/repositories/income_repository_impl.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class MockExpenseLocalDataSource extends Mock
-    implements ExpenseLocalDataSource {}
-
-class MockIncomeLocalDataSource extends Mock implements IncomeLocalDataSource {}
+class MockBox<T> extends Mock implements Box<T> {}
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
@@ -22,28 +20,8 @@ class MockSupabaseClient extends Mock implements SupabaseClient {}
 void main() {
   late ExpenseRepositoryImpl expenseRepository;
   late IncomeRepositoryImpl incomeRepository;
-  late MockExpenseLocalDataSource mockExpenseDataSource;
-  late MockIncomeLocalDataSource mockIncomeDataSource;
   late MockCategoryRepository mockCategoryRepository;
   late MockSupabaseClient mockSupabaseClient;
-
-  setUp(() {
-    mockExpenseDataSource = MockExpenseLocalDataSource();
-    mockIncomeDataSource = MockIncomeLocalDataSource();
-    mockCategoryRepository = MockCategoryRepository();
-    mockSupabaseClient = MockSupabaseClient();
-
-    expenseRepository = ExpenseRepositoryImpl(
-      localDataSource: mockExpenseDataSource,
-      categoryRepository: mockCategoryRepository,
-      supabaseClient: mockSupabaseClient,
-    );
-
-    incomeRepository = IncomeRepositoryImpl(
-      localDataSource: mockIncomeDataSource,
-      categoryRepository: mockCategoryRepository,
-    );
-  });
 
   final activeExpense = ExpenseModel(
     id: 'exp1',
@@ -79,19 +57,28 @@ void main() {
     deletedAt: DateTime(2026, 4, 2),
   );
 
+  setUp(() {
+    final expenseBox = MockBox<ExpenseModel>();
+    final incomeBox = MockBox<IncomeModel>();
+    when(() => expenseBox.values).thenReturn([activeExpense, deletedExpense]);
+    when(() => incomeBox.values).thenReturn([activeIncome, deletedIncome]);
+    mockCategoryRepository = MockCategoryRepository();
+    mockSupabaseClient = MockSupabaseClient();
+
+    expenseRepository = ExpenseRepositoryImpl(
+      localDataSource: HiveExpenseLocalDataSource(expenseBox),
+      categoryRepository: mockCategoryRepository,
+      supabaseClient: mockSupabaseClient,
+    );
+
+    incomeRepository = IncomeRepositoryImpl(
+      localDataSource: HiveIncomeLocalDataSource(incomeBox),
+      categoryRepository: mockCategoryRepository,
+    );
+  });
+
   group('Totals Soft Delete Regression', () {
     test('getTotalExpensesForAccount excludes soft-deleted expenses', () async {
-      when(
-        () => mockExpenseDataSource.getExpenses(
-          startDate: any(named: 'startDate'),
-          endDate: any(named: 'endDate'),
-          categoryId: any(named: 'categoryId'),
-          accountId: any(named: 'accountId'),
-        ),
-      ).thenAnswer(
-        (_) async => [activeExpense],
-      ); // DS filters deletedAt == null
-
       final total = await expenseRepository.getTotalExpensesForAccount('acc1');
 
       expect(total.isRight(), true);
@@ -99,15 +86,6 @@ void main() {
     });
 
     test('getTotalIncomeForAccount excludes soft-deleted incomes', () async {
-      when(
-        () => mockIncomeDataSource.getIncomes(
-          startDate: any(named: 'startDate'),
-          endDate: any(named: 'endDate'),
-          categoryId: any(named: 'categoryId'),
-          accountId: any(named: 'accountId'),
-        ),
-      ).thenAnswer((_) async => [activeIncome]); // DS filters deletedAt == null
-
       final total = await incomeRepository.getTotalIncomeForAccount('acc1');
 
       expect(total.isRight(), true);
@@ -115,14 +93,6 @@ void main() {
     });
 
     test('getExpenseSummary excludes soft-deleted expenses', () async {
-      when(
-        () => mockExpenseDataSource.getExpenses(
-          startDate: any(named: 'startDate'),
-          endDate: any(named: 'endDate'),
-          categoryId: any(named: 'categoryId'),
-          accountId: any(named: 'accountId'),
-        ),
-      ).thenAnswer((_) async => [activeExpense]);
       when(
         () => mockCategoryRepository.getAllCategories(),
       ).thenAnswer((_) async => const Right([]));

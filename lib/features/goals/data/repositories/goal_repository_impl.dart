@@ -1,4 +1,3 @@
-// lib/features/goals/data/repositories/goal_repository_impl.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source.dart'; // Import contribution DS for delete cascading (optional but good practice)
@@ -7,7 +6,7 @@ import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart'; // Import Status
 import 'package:expense_tracker/features/goals/domain/repositories/goal_repository.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 class GoalRepositoryImpl implements GoalRepository {
   final GoalLocalDataSource localDataSource;
@@ -119,10 +118,6 @@ class GoalRepositoryImpl implements GoalRepository {
     log.fine("[GoalRepo] Getting goals. IncludeArchived: $includeArchived");
     try {
       final models = await localDataSource.getGoals();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.where(...).map(...).toList()` chains create multiple intermediate iterables and closures, causing O(N) memory allocations and GC pressure.
-      // Solution: Use a direct Dart list comprehension to filter and map in a single pass.
-      // Impact: Reduces garbage collection pressure and memory allocations when fetching goals.
       final entities = [
         for (final m in models)
           if (includeArchived || m.statusIndex != GoalStatus.archived.index)

@@ -1,4 +1,3 @@
-// lib/features/income/data/models/income_model.dart
 // MODIFIED FILE
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
 import 'package:hive_ce/hive.dart';

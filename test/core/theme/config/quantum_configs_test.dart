@@ -31,6 +31,7 @@ void main() {
     test('QuantumConfig specific properties are accessible', () {
       final config =
           QuantumConfigs.getConfig(AppTheme.quantumPalette1) as QuantumConfig;
+      expect(config.paletteIdentifier, AppTheme.quantumPalette1);
     });
   });
 }

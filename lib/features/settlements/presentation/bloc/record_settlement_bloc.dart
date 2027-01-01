@@ -89,13 +89,12 @@ class RecordSettlementBloc
             state.attachedImage!.path,
           );
           if (compressedXFile != null) {
-            final path = 'proofs/${_uuid.v4()}.jpg';
+            // Storage rules grant access by the group id in the first folder.
+            final path = '${event.groupId}/${_uuid.v4()}.jpg';
             await supabase.storage
                 .from('settlement_proofs')
                 .uploadBinary(path, await compressedXFile.readAsBytes());
-            proofUrl = supabase.storage
-                .from('settlement_proofs')
-                .getPublicUrl(path);
+            proofUrl = path;
           }
         } catch (e, s) {
           _log.severe('Failed to compress or upload image: $e\n$s');

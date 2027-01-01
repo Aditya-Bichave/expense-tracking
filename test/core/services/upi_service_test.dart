@@ -17,6 +17,16 @@ class MockUrlLauncher extends Fake
   }
 }
 
+class RecordingUrlLauncher extends MockUrlLauncher {
+  String? launched;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    launched = url;
+    return true;
+  }
+}
+
 class MockPlatformExceptionUrlLauncher extends Fake
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform {
@@ -60,5 +70,32 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Payment Error: Test platform error'), findsOneWidget);
+  });
+
+  testWidgets('a crafted UPI id cannot change the amount', (tester) async {
+    final launcher = RecordingUrlLauncher();
+    UrlLauncherPlatform.instance = launcher;
+    late BuildContext context;
+    await tester.pumpWidget(
+      Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox();
+        },
+      ),
+    );
+
+    await UpiService.launchUpiPayment(
+      context: context,
+      upiId: 'thief@upi&am=9999',
+      payeeName: 'A & B',
+      amount: 10,
+      transactionNote: 'Dinner',
+    );
+
+    final query = Uri.parse(launcher.launched!).queryParametersAll;
+    expect(query['am'], ['10.00']);
+    expect(query['pa'], ['thief@upi&am=9999']);
+    expect(query['pn'], ['A & B']);
   });
 }

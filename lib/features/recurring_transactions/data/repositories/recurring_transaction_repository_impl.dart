@@ -1,5 +1,3 @@
-import 'package:logging/logging.dart';
-import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/datasources/recurring_transaction_local_data_source.dart';
@@ -30,10 +28,6 @@ class RecurringTransactionRepositoryImpl
   Future<Either<Failure, List<RecurringRule>>> getRecurringRules() async {
     try {
       final ruleModels = await localDataSource.getRecurringRules();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       final rules = [for (final model in ruleModels) model.toEntity()];
       return Right(rules);
     } catch (e) {
@@ -91,10 +85,6 @@ class RecurringTransactionRepositoryImpl
   ) async {
     try {
       final logModels = await localDataSource.getAuditLogsForRule(ruleId);
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       final logs = [for (final model in logModels) model.toEntity()];
       return Right(logs);
     } catch (e) {

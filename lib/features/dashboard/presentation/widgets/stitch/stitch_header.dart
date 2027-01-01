@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_header.dart
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text.dart';

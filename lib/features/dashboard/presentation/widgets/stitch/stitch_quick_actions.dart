@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_quick_actions.dart
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:go_router/go_router.dart';

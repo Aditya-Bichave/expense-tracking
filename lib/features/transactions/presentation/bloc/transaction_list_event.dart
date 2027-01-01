@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/bloc/transaction_list_event.dart
 part of 'transaction_list_bloc.dart';
 
 abstract class TransactionListEvent extends Equatable {

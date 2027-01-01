@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/widgets/transaction_calendar_view.dart
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
@@ -10,7 +9,6 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_bridge/bridge_decoration.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class TransactionCalendarView extends StatelessWidget {

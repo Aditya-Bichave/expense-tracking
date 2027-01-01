@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/pages/add_edit_transaction_page.dart
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
 import 'package:expense_tracker/core/constants/route_names.dart';
@@ -9,7 +8,7 @@ import 'package:expense_tracker/features/categories/domain/entities/category_typ
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/transactions/presentation/bloc/add_edit_transaction/add_edit_transaction_bloc.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_form.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/core/utils/currency_parser.dart';
 import 'package:flutter/material.dart';

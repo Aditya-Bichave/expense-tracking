@@ -1,4 +1,3 @@
-// lib/features/budgets/domain/entities/budget_status.dart
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:flutter/material.dart'; // For Color

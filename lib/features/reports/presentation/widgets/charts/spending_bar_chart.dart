@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/spending_bar_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/chart_utils.dart';

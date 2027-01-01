@@ -1,4 +1,3 @@
-// lib/features/budgets/data/repositories/budget_repository_impl.dart
 // For List comparison
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -8,7 +7,7 @@ import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.dart';
 import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart'; // Needed for calculation
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 class BudgetRepositoryImpl implements BudgetRepository {
   final BudgetLocalDataSource localDataSource;
@@ -163,16 +162,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
     log.fine("[BudgetRepo] Getting all budgets.");
     try {
       final models = await localDataSource.getBudgets();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       final entities = [for (final m in models) m.toEntity()];
 
-      // ⚡ Bolt Performance Optimization
-      // Problem: a.name.toLowerCase() inside .sort() allocates O(N log N) strings during list loading
-      // Solution: Cache lowercased names outside the sort function
-      // Impact: Improves loading speed by reducing CPU cycles and garbage collection
       final lowerCaseNames = {
         for (var e in entities) e.id: e.name.toLowerCase(),
       };

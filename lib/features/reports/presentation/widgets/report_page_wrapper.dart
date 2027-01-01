@@ -4,7 +4,7 @@ import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/reports/domain/helpers/csv_export_helper.dart'; // Import helper
 import 'package:expense_tracker/features/reports/presentation/widgets/report_filter_controls.dart';
 import 'package:flutter/material.dart';
-import 'package:expense_tracker/main.dart'; // Logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';

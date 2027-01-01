@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/pages/transaction_list_page.dart
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/app_dialogs.dart';
@@ -17,13 +16,11 @@ import 'package:expense_tracker/features/transactions/presentation/widgets/trans
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_list_header.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_calendar_view.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_list_view.dart';
-import 'package:expense_tracker/main.dart';
-import 'package:flutter/foundation.dart' hide Category;
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart'; // Hide the conflicting Category
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:collection/collection.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
@@ -332,7 +329,6 @@ class _TransactionListPageState extends State<TransactionListPage> {
   // --- Main Build Method (Keep as is) ---
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final settings = context.watch<SettingsBloc>().state;
     final accountState = context.watch<AccountListBloc>().state;
     final accountNameMap = <String, String>{};
@@ -443,10 +439,6 @@ class _TransactionListPageState extends State<TransactionListPage> {
         ],
       ),
       floatingActionButton:
-          // ⚡ Bolt Performance Optimization
-          // Problem: The FloatingActionButton rebuilds on EVERY transaction list state change
-          // Solution: Use buildWhen to only rebuild the FAB when its dependencies change
-          // Impact: Reduces unnecessary widget builds during list scrolling or background updates
           BlocBuilder<TransactionListBloc, TransactionListState>(
             buildWhen: (previous, current) {
               return previous.isInBatchEditMode != current.isInBatchEditMode ||

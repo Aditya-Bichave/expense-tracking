@@ -1,4 +1,3 @@
-// lib/features/settings/presentation/bloc/settings_event.dart
 part of 'settings_bloc.dart';
 
 abstract class SettingsEvent extends Equatable {
@@ -39,13 +38,6 @@ class UpdateCountry extends SettingsEvent {
   const UpdateCountry(this.newCountryCode);
   @override
   List<Object?> get props => [newCountryCode];
-}
-
-class UpdateAppLock extends SettingsEvent {
-  final bool isEnabled;
-  const UpdateAppLock(this.isEnabled);
-  @override
-  List<Object?> get props => [isEnabled];
 }
 
 // --- Demo Mode Events ---

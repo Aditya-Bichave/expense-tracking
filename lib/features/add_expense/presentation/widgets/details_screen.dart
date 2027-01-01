@@ -22,7 +22,6 @@ import 'package:expense_tracker/ui_kit/foundation/ui_enums.dart'; // Added impor
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
 

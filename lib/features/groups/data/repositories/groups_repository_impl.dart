@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dartz/dartz.dart';
+import 'package:expense_tracker/core/network/connectivity_ext.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
 import 'package:expense_tracker/core/sync/outbox_repository.dart';
@@ -158,10 +159,6 @@ class GroupsRepositoryImpl implements GroupsRepository {
   ) async {
     try {
       final models = _localDataSource.getGroupMembers(groupId);
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       return Right([for (final model in models) model.toEntity()]);
     } catch (e, s) {
       log.severe("Exception in repository: $e\n$s");
@@ -181,7 +178,7 @@ class GroupsRepositoryImpl implements GroupsRepository {
   Future<Either<Failure, void>> refreshGroupsFromServer() async {
     try {
       final connectivityResult = await _connectivity.checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.none)) {
+      if (!connectivityResult.isOnline) {
         return const Right(null);
       }
 
@@ -189,10 +186,6 @@ class GroupsRepositoryImpl implements GroupsRepository {
       await _localDataSource.saveGroups(remoteGroups);
 
       final remoteGroupIds = remoteGroups.map((group) => group.id).toSet();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.where(...).map(...).toList()` chains create multiple intermediate iterables and closures, causing O(N) memory allocations and GC pressure.
-      // Solution: Use a direct Dart list comprehension to filter and map in a single pass.
-      // Impact: Reduces garbage collection pressure and memory allocations during sync.
       final localGroups = _localDataSource.getGroups();
       final staleGroupIds = [
         for (final group in localGroups)
@@ -280,10 +273,6 @@ class GroupsRepositoryImpl implements GroupsRepository {
   }
 
   List<GroupEntity> _mapAndSortGroups(List<GroupModel> models) {
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.map().toList()` creates an intermediate iterable.
-    // Solution: Use a list comprehension to map items directly.
-    // Impact: Reduces GC pressure by avoiding intermediate object allocation.
     final groups = [for (final model in models) model.toEntity()];
     groups.sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
     return groups;
@@ -336,8 +325,7 @@ class GroupsRepositoryImpl implements GroupsRepository {
 
   Future<void> _syncIfConnected() async {
     final connectivityResult = await _connectivity.checkConnectivity();
-    if (connectivityResult.contains(ConnectivityResult.mobile) ||
-        connectivityResult.contains(ConnectivityResult.wifi)) {
+    if (connectivityResult.isOnline) {
       unawaited(
         _syncService.processOutbox().catchError((error, stackTrace) {
           log.severe(

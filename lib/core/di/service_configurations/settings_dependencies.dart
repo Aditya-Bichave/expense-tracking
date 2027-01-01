@@ -1,4 +1,3 @@
-// lib/core/di/service_configurations/settings_dependencies.dart
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart'; // Import Demo Service
 import 'package:expense_tracker/features/settings/data/datasources/settings_local_data_source.dart';
@@ -6,7 +5,6 @@ import 'package:expense_tracker/features/settings/data/repositories/settings_rep
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
-import 'package:expense_tracker/features/settings/domain/usecases/toggle_app_lock.dart';
 import 'package:local_auth/local_auth.dart';
 
 class SettingsDependencies {
@@ -21,16 +19,12 @@ class SettingsDependencies {
     );
     // Use Case and external deps
     sl.registerLazySingleton<LocalAuthentication>(() => LocalAuthentication());
-    sl.registerLazySingleton<ToggleAppLockUseCase>(
-      () => ToggleAppLockUseCase(sl(), sl()),
-    );
     // BLoC
     // Provide a single instance so router and app share the same stream
     sl.registerLazySingleton<SettingsBloc>(
       () => SettingsBloc(
         settingsRepository: sl<SettingsRepository>(),
         demoModeService: sl<DemoModeService>(), // Provide the dependency
-        toggleAppLockUseCase: sl<ToggleAppLockUseCase>(),
       ),
     );
 

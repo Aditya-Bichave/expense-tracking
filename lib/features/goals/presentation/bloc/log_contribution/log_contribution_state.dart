@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/log_contribution/log_contribution_state.dart
 part of 'log_contribution_bloc.dart';
 
 enum LogContributionStatus { initial, loading, success, error }

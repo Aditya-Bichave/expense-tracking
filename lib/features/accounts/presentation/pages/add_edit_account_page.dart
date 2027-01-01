@@ -1,4 +1,3 @@
-// lib/features/accounts/presentation/pages/add_edit_account_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +6,7 @@ import 'package:expense_tracker/features/accounts/domain/entities/asset_account.
 import 'package:expense_tracker/features/accounts/presentation/bloc/add_edit_account/add_edit_account_bloc.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_form.dart';
 import 'package:expense_tracker/core/utils/enums.dart'; // Shared FormStatus
-import 'package:expense_tracker/main.dart'; // Import logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';

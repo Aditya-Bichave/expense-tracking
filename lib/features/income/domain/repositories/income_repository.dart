@@ -1,4 +1,3 @@
-// lib/features/income/domain/repositories/income_repository.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';

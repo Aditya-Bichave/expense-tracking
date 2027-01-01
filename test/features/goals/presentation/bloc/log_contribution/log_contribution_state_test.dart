@@ -1,6 +1,5 @@
 import 'package:expense_tracker/features/goals/presentation/bloc/log_contribution/log_contribution_bloc.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

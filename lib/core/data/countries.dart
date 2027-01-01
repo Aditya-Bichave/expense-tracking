@@ -1,4 +1,3 @@
-// lib/core/data/countries.dart
 import 'package:collection/collection.dart'; // Import for firstWhereOrNull
 
 // Renamed from CountryInfo to avoid conflict if imported directly elsewhere

@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/widgets/icon_picker_dialog.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_button.dart';
@@ -113,10 +112,6 @@ class _IconPickerDialogContentState extends State<IconPickerDialogContent> {
     super.dispose();
   }
 
-  // ⚡ Bolt Performance Optimization
-  // Problem: Filtering large map of icons and sorting on every keystroke
-  // Solution: Debounce the search input using Dart's async features
-  // Impact: Reduces UI jank when searching through the icon library
   void _filterIcons() {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
@@ -125,10 +120,6 @@ class _IconPickerDialogContentState extends State<IconPickerDialogContent> {
         if (query.isEmpty) {
           _filteredIcons = availableIcons.entries.toList();
         } else {
-          // ⚡ Bolt Performance Optimization
-          // Problem: `entry.key.toLowerCase()` is computed inside the loop repeatedly.
-          // Solution: Pre-lowercase keys since they're already lowercase in our map!
-          // Impact: Speeds up icon search by avoiding string allocations.
           _filteredIcons = availableIcons.entries.where((entry) {
             return entry.key.contains(query);
           }).toList();

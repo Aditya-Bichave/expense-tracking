@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/goal_list/goal_list_state.dart
 part of 'goal_list_bloc.dart';
 
 enum GoalListStatus { initial, loading, success, error }

@@ -27,14 +27,12 @@ class MockAccountListBloc extends MockBloc<AccountListEvent, AccountListState>
 void main() {
   late TransactionListBloc mockTransactionListBloc;
   late AccountListBloc mockAccountListBloc;
-  late MockGoRouter mockGoRouter;
 
   setUpAll(() {});
 
   setUp(() {
     mockTransactionListBloc = MockTransactionListBloc();
     mockAccountListBloc = MockAccountListBloc();
-    mockGoRouter = MockGoRouter();
   });
 
   final mockTransaction = TransactionEntity(

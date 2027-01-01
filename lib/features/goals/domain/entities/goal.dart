@@ -1,4 +1,3 @@
-// lib/features/goals/domain/entities/goal.dart
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/icon_picker_dialog.dart'; // Use same icons for now

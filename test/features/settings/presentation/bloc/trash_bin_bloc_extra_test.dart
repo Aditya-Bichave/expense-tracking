@@ -1,7 +1,5 @@
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
-import 'package:expense_tracker/features/income/domain/entities/income.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';

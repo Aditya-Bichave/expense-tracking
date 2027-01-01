@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/domain/repositories/goal_repository.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/delete_goal.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/bloc/spending_category_report/spending_category_report_state.dart
 part of 'spending_category_report_bloc.dart';
 
 abstract class SpendingCategoryReportState extends Equatable {

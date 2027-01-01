@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'helpers/mock_helpers.dart';
 import 'helpers/test_data.dart';

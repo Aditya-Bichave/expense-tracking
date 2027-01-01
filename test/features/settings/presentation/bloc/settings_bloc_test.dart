@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
-import 'package:expense_tracker/features/settings/domain/usecases/toggle_app_lock.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,13 +16,9 @@ class MockSettingsRepository extends Mock implements SettingsRepository {}
 
 class MockDemoModeService extends Mock implements DemoModeService {}
 
-class MockToggleAppLockUseCase extends Mock implements ToggleAppLockUseCase {}
-
 void main() {
-  late SettingsBloc bloc;
   late MockSettingsRepository mockRepository;
   late MockDemoModeService mockDemoModeService;
-  late MockToggleAppLockUseCase mockToggleAppLockUseCase;
 
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +54,6 @@ void main() {
 
     mockRepository = MockSettingsRepository();
     mockDemoModeService = MockDemoModeService();
-    mockToggleAppLockUseCase = MockToggleAppLockUseCase();
 
     // Default mock behaviors
     when(() => mockDemoModeService.isDemoActive).thenReturn(false);
@@ -85,14 +78,10 @@ void main() {
       when(
         () => mockRepository.getSelectedCountryCode(),
       ).thenAnswer((_) async => const Right('US'));
-      when(
-        () => mockRepository.getAppLockEnabled(),
-      ).thenAnswer((_) async => const Right(true));
 
       return SettingsBloc(
         settingsRepository: mockRepository,
         demoModeService: mockDemoModeService,
-        toggleAppLockUseCase: mockToggleAppLockUseCase,
       );
     },
     act: (bloc) => bloc.add(const LoadSettings()),
@@ -107,8 +96,7 @@ void main() {
           .having((s) => s.themeMode, 'themeMode', ThemeMode.dark)
           .having((s) => s.paletteIdentifier, 'paletteId', 'palette1')
           .having((s) => s.uiMode, 'uiMode', UIMode.quantum)
-          .having((s) => s.selectedCountryCode, 'country', 'US')
-          .having((s) => s.isAppLockEnabled, 'appLock', true),
+          .having((s) => s.selectedCountryCode, 'country', 'US'),
     ],
   );
 
@@ -117,7 +105,6 @@ void main() {
     build: () => SettingsBloc(
       settingsRepository: mockRepository,
       demoModeService: mockDemoModeService,
-      toggleAppLockUseCase: mockToggleAppLockUseCase,
     ),
     setUp: () {
       when(
@@ -142,7 +129,6 @@ void main() {
     build: () => SettingsBloc(
       settingsRepository: mockRepository,
       demoModeService: mockDemoModeService,
-      toggleAppLockUseCase: mockToggleAppLockUseCase,
     ),
     setUp: () {
       when(
@@ -170,7 +156,6 @@ void main() {
     build: () => SettingsBloc(
       settingsRepository: mockRepository,
       demoModeService: mockDemoModeService,
-      toggleAppLockUseCase: mockToggleAppLockUseCase,
     ),
     act: (bloc) {
       bloc.add(const EnterDemoMode());
@@ -179,34 +164,6 @@ void main() {
     verify: (_) {
       verify(() => mockDemoModeService.enterDemoMode()).called(1);
       verify(() => mockDemoModeService.exitDemoMode()).called(1);
-    },
-  );
-
-  blocTest<SettingsBloc, SettingsState>(
-    'UpdateAppLock emits loading then success',
-    build: () => SettingsBloc(
-      settingsRepository: mockRepository,
-      demoModeService: mockDemoModeService,
-      toggleAppLockUseCase: mockToggleAppLockUseCase,
-    ),
-    setUp: () {
-      when(
-        () => mockToggleAppLockUseCase(any()),
-      ).thenAnswer((_) async => const Right(null));
-    },
-    act: (bloc) => bloc.add(const UpdateAppLock(true)),
-    expect: () => [
-      isA<SettingsState>().having(
-        (s) => s.status,
-        'status',
-        SettingsStatus.loading,
-      ),
-      isA<SettingsState>()
-          .having((s) => s.isAppLockEnabled, 'appLock', true)
-          .having((s) => s.status, 'status', SettingsStatus.loaded),
-    ],
-    verify: (_) {
-      verify(() => mockToggleAppLockUseCase(true)).called(1);
     },
   );
 }

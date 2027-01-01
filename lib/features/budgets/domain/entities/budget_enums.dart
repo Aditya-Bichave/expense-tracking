@@ -1,4 +1,3 @@
-// lib/features/budgets/domain/entities/budget_enums.dart
 enum BudgetType { overall, categorySpecific }
 
 enum BudgetPeriodType { recurringMonthly, oneTime }

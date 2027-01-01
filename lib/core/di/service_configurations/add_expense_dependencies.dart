@@ -6,8 +6,6 @@ import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expen
 import 'package:expense_tracker/core/services/image_compression_service.dart';
 import 'package:expense_tracker/core/auth/session_cubit.dart';
 import 'package:expense_tracker/core/auth/session_state.dart';
-import 'package:hive_ce/hive.dart';
-import 'package:expense_tracker/features/profile/data/models/profile_model.dart';
 
 class AddExpenseDependencies {
   static void register() {

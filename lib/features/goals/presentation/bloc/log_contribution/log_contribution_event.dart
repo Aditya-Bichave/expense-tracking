@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/log_contribution/log_contribution_event.dart
 part of 'log_contribution_bloc.dart';
 
 abstract class LogContributionEvent extends Equatable {

@@ -1,4 +1,6 @@
 import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/core/utils/currency_formatter.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_state.dart';
@@ -27,6 +29,9 @@ class TrashBinView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currencySymbol = context.select<SettingsBloc, String>(
+      (bloc) => bloc.state.currencySymbol,
+    );
     final kit = context.kit;
 
     return BridgeScaffold(
@@ -111,7 +116,8 @@ class TrashBinView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Text(
-                      'Deleted $timeAgo • ${isExpense ? '-' : '+'}\$${item.amount.toStringAsFixed(2)}',
+                      'Deleted $timeAgo • ${isExpense ? '-' : '+'}'
+                      '${CurrencyFormatter.format(item.amount, currencySymbol)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

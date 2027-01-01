@@ -90,3 +90,53 @@ class RecurringRuleModelAdapter extends TypeAdapter<RecurringRuleModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+RecurringRuleModel _$RecurringRuleModelFromJson(Map<String, dynamic> json) =>
+    RecurringRuleModel(
+      id: json['id'] as String,
+      userId: json['userId'] as String?,
+      amount: (json['amount'] as num).toDouble(),
+      description: json['description'] as String,
+      categoryId: json['categoryId'] as String,
+      accountId: json['accountId'] as String,
+      transactionTypeIndex: (json['transactionTypeIndex'] as num).toInt(),
+      frequencyIndex: (json['frequencyIndex'] as num).toInt(),
+      interval: (json['interval'] as num).toInt(),
+      startDate: DateTime.parse(json['startDate'] as String),
+      dayOfWeek: (json['dayOfWeek'] as num?)?.toInt(),
+      dayOfMonth: (json['dayOfMonth'] as num?)?.toInt(),
+      endConditionTypeIndex: (json['endConditionTypeIndex'] as num).toInt(),
+      endDate: json['endDate'] == null
+          ? null
+          : DateTime.parse(json['endDate'] as String),
+      totalOccurrences: (json['totalOccurrences'] as num?)?.toInt(),
+      statusIndex: (json['statusIndex'] as num).toInt(),
+      nextOccurrenceDate: DateTime.parse(json['nextOccurrenceDate'] as String),
+      occurrencesGenerated: (json['occurrencesGenerated'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$RecurringRuleModelToJson(RecurringRuleModel instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'userId': instance.userId,
+      'amount': instance.amount,
+      'description': instance.description,
+      'categoryId': instance.categoryId,
+      'accountId': instance.accountId,
+      'transactionTypeIndex': instance.transactionTypeIndex,
+      'frequencyIndex': instance.frequencyIndex,
+      'interval': instance.interval,
+      'startDate': instance.startDate.toIso8601String(),
+      'dayOfWeek': instance.dayOfWeek,
+      'dayOfMonth': instance.dayOfMonth,
+      'endConditionTypeIndex': instance.endConditionTypeIndex,
+      'endDate': instance.endDate?.toIso8601String(),
+      'totalOccurrences': instance.totalOccurrences,
+      'statusIndex': instance.statusIndex,
+      'nextOccurrenceDate': instance.nextOccurrenceDate.toIso8601String(),
+      'occurrencesGenerated': instance.occurrencesGenerated,
+    };

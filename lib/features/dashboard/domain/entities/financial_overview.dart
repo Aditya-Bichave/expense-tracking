@@ -1,4 +1,3 @@
-// lib/features/dashboard/domain/entities/financial_overview.dart
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_status.dart';

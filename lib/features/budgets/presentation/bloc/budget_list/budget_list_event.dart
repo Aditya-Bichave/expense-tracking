@@ -1,4 +1,3 @@
-// lib/features/budgets/presentation/bloc/budget_list/budget_list_event.dart
 part of 'budget_list_bloc.dart';
 
 abstract class BudgetListEvent extends Equatable {

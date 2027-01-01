@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/bloc/spending_time_report/spending_time_report_state.dart
 part of 'spending_time_report_bloc.dart';
 
 abstract class SpendingTimeReportState extends Equatable {

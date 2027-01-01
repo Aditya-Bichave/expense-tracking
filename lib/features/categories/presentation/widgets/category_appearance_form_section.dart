@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/widgets/category_appearance_form_section.dart
 import 'package:expense_tracker/core/utils/color_utils.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/icon_picker_dialog.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +6,6 @@ import 'package:expense_tracker/ui_bridge/bridge_text_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_bridge/bridge_alert_dialog.dart';
 import 'package:expense_tracker/ui_bridge/bridge_decoration.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class CategoryAppearanceFormSection extends StatelessWidget {

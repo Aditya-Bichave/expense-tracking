@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/bloc/category_management/category_management_bloc.dart
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -12,7 +11,7 @@ import 'package:expense_tracker/features/categories/domain/usecases/update_custo
 import 'package:expense_tracker/features/categories/domain/usecases/delete_custom_category.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 part 'category_management_event.dart';
 part 'category_management_state.dart';
@@ -91,10 +90,6 @@ class CategoryManagementBloc
             .where((c) => !c.isCustom && c.type == CategoryType.income)
             .toList();
 
-        // ⚡ Bolt Performance Optimization
-        // Problem: a.name.toLowerCase() inside .sort() allocates O(N log N) strings during list loading
-        // Solution: Cache lowercased names outside the sort function
-        // Impact: Improves loading speed by reducing CPU cycles and garbage collection overhead
         final lowerCaseNames = {
           for (var c in allCategories) c.id: c.name.toLowerCase(),
         };

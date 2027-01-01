@@ -11,10 +11,6 @@ class OutboxRepository {
   }
 
   List<SyncMutationModel> getPendingItems() {
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` iterates the entire list and creates an intermediate iterable.
-    // Solution: Use a direct Dart list comprehension to filter and convert to a list in a single pass.
-    // Impact: Reduces garbage collection pressure and memory allocations when getting pending items.
     return [
       for (final item in _box.values)
         if (item.status == SyncStatus.pending ||

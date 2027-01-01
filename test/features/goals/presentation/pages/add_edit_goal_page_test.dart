@@ -5,7 +5,6 @@ import 'package:expense_tracker/features/goals/presentation/bloc/add_edit_goal/a
 import 'package:expense_tracker/features/goals/presentation/pages/add_edit_goal_page.dart';
 import 'package:expense_tracker/features/goals/presentation/widgets/goal_form.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

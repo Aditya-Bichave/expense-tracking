@@ -2,8 +2,6 @@ import 'package:expense_tracker/features/categories/presentation/widgets/icon_pi
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../helpers/pump_app.dart';
-
 void main() {
   group('IconPickerDialogContent', () {
     testWidgets('renders grid of icons', (tester) async {

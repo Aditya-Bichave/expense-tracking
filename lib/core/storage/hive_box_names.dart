@@ -26,4 +26,22 @@ abstract final class HiveBoxNames {
   static const String groupMembers = 'group_members';
   static const String groupExpenses = 'group_expenses';
   static const String profile = 'profile';
+
+  static const List<String> all = [
+    expenses,
+    accounts,
+    income,
+    categories,
+    userHistoryRules,
+    budgets,
+    goals,
+    goalContributions,
+    recurringRules,
+    recurringRuleAuditLogs,
+    syncOutbox,
+    groups,
+    groupMembers,
+    groupExpenses,
+    profile,
+  ];
 }

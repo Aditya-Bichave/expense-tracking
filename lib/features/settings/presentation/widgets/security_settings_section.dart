@@ -1,6 +1,7 @@
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_section.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
@@ -9,7 +10,6 @@ import 'package:expense_tracker/ui_kit/components/feedback/app_dialog.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_button.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 
 class SecuritySettingsSection extends StatefulWidget {
   const SecuritySettingsSection({super.key});
@@ -101,6 +101,7 @@ class PinSetupContent extends StatefulWidget {
   State<PinSetupContent> createState() => _PinSetupContentState();
 }
 
+/// Validates before closing, which [AppDialog]'s own confirm button cannot do.
 class _PinSetupContentState extends State<PinSetupContent> {
   final _pinController = TextEditingController();
   final SecureStorageService _storage = sl<SecureStorageService>();
@@ -113,27 +114,6 @@ class _PinSetupContentState extends State<PinSetupContent> {
 
   @override
   Widget build(BuildContext context) {
-    // Since AppDialog wraps content in a dialog, this widget just provides the input and logic buttons for the dialog content
-    // However, AppDialog structure usually expects actions to be passed to it, or it renders standard ones.
-    // But here we have custom logic inside the dialog (validation).
-    // The previous implementation used a StatefulWidget dialog.
-    // To adapt to AppDialog (stateless wrapper), we might need to rely on the caller or rebuild the dialog part.
-    // Actually, AppDialog is a StatelessWidget that returns AlertDialog.
-    // So we can't easily hook into "OK" button of AppDialog to do validation without passing a callback that checks the controller.
-
-    // Let's reuse the controller in a way that the parent can access, or just build the UI here and include buttons here?
-    // But AppDialog enforces actions.
-
-    // Alternative: We can use showDialog directly with AppDialog but we need to intercept the confirm action.
-    // But AppDialog's onConfirm is a VoidCallback.
-
-    // Let's make PinSetupDialog a full dialog widget using AppDialog as a base or composition if possible,
-    // or just implement a custom dialog using kit tokens if AppDialog is too restrictive.
-    // Checking AppDialog source again... it takes contentWidget and onConfirm.
-
-    // The issue is validation before closing.
-    // So I will implement a self-contained dialog that uses AppDialog styles but manages its own state and closing.
-
     final kit = context.kit;
 
     return Column(
@@ -142,11 +122,12 @@ class _PinSetupContentState extends State<PinSetupContent> {
         AppTextField(
           controller: _pinController,
           keyboardType: TextInputType.number,
-          inputFormatters:
-              [], // Add length limiter if available in utils, or manual
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(4),
+          ],
           obscureText: true,
           hint: 'Enter 4-digit PIN',
-          // autofocus: true,
         ),
         const SizedBox(height: 20),
         Row(

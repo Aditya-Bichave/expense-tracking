@@ -1,4 +1,3 @@
-// lib/features/categories/domain/usecases/delete_custom_category.dart
 // MODIFIED FILE (Refined logging/error handling)
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -7,7 +6,7 @@ import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 class DeleteCustomCategoryUseCase
     implements UseCase<void, DeleteCustomCategoryParams> {

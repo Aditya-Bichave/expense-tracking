@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/report_filter_controls.dart
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/reports/presentation/bloc/report_filter/report_filter_bloc.dart';
@@ -136,10 +135,6 @@ class _ReportFilterSheetContentState extends State<ReportFilterSheetContent> {
     return BlocBuilder<ReportFilterBloc, ReportFilterState>(
       builder: (context, state) {
         // Prepare items based on LATEST state
-        // ⚡ Bolt Performance Optimization
-        // Problem: `where(...).map(...).toList()` chains create intermediate iterables and allocate unnecessary closures.
-        // Solution: Use a direct collection `[for ... if ...]` comprehension.
-        // Impact: Reduces garbage collection pressure and CPU overhead during UI rendering.
         final categoryItems = [
           for (var c in state.availableCategories)
             if (c.id != Category.uncategorized.id)

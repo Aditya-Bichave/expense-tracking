@@ -2,17 +2,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
-import 'package:expense_tracker/features/settings/domain/usecases/toggle_app_lock.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
-import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
-
-class MockToggleAppLockUseCase extends Mock implements ToggleAppLockUseCase {}
 
 class MockDemoModeService extends Mock implements DemoModeService {}
 
@@ -20,7 +16,6 @@ void main() {
   group('SettingsBloc Comprehensive', () {
     late SettingsBloc bloc;
     late MockSettingsRepository mockSettingsRepository;
-    late MockToggleAppLockUseCase mockToggleAppLockUseCase;
     late MockDemoModeService mockDemoModeService;
 
     setUpAll(() {
@@ -30,14 +25,12 @@ void main() {
 
     setUp(() {
       mockSettingsRepository = MockSettingsRepository();
-      mockToggleAppLockUseCase = MockToggleAppLockUseCase();
       mockDemoModeService = MockDemoModeService();
 
       when(() => mockDemoModeService.isDemoActive).thenReturn(false);
 
       bloc = SettingsBloc(
         settingsRepository: mockSettingsRepository,
-        toggleAppLockUseCase: mockToggleAppLockUseCase,
         demoModeService: mockDemoModeService,
       );
     });
@@ -62,9 +55,6 @@ void main() {
         when(
           () => mockSettingsRepository.getSelectedCountryCode(),
         ).thenAnswer((_) async => const Right('US'));
-        when(
-          () => mockSettingsRepository.getAppLockEnabled(),
-        ).thenAnswer((_) async => const Right(true));
         return bloc;
       },
       act: (bloc) => bloc.add(const LoadSettings()),
@@ -79,8 +69,7 @@ void main() {
             .having((s) => s.themeMode, 'themeMode', ThemeMode.dark)
             .having((s) => s.paletteIdentifier, 'palette', 'palette1')
             .having((s) => s.uiMode, 'uiMode', UIMode.quantum)
-            .having((s) => s.selectedCountryCode, 'country', 'US')
-            .having((s) => s.isAppLockEnabled, 'lock', true),
+            .having((s) => s.selectedCountryCode, 'country', 'US'),
       ],
     );
 
@@ -99,9 +88,6 @@ void main() {
         when(
           () => mockSettingsRepository.getSelectedCountryCode(),
         ).thenAnswer((_) async => const Right('US'));
-        when(
-          () => mockSettingsRepository.getAppLockEnabled(),
-        ).thenAnswer((_) async => const Right(true));
         return bloc;
       },
       act: (bloc) => bloc.add(const LoadSettings()),
@@ -373,49 +359,6 @@ void main() {
           'errorMessage',
           'Country Error',
         ),
-      ],
-    );
-
-    // --- UpdateAppLock ---
-    blocTest<SettingsBloc, SettingsState>(
-      'UpdateAppLock updates lock',
-      build: () {
-        when(
-          () => mockToggleAppLockUseCase(any()),
-        ).thenAnswer((_) async => const Right(null));
-        return bloc;
-      },
-      act: (bloc) => bloc.add(const UpdateAppLock(true)),
-      expect: () => [
-        isA<SettingsState>().having(
-          (s) => s.status,
-          'status',
-          SettingsStatus.loading,
-        ),
-        isA<SettingsState>()
-            .having((s) => s.isAppLockEnabled, 'lock', true)
-            .having((s) => s.status, 'status', SettingsStatus.loaded),
-      ],
-    );
-
-    blocTest<SettingsBloc, SettingsState>(
-      'UpdateAppLock handles failure',
-      build: () {
-        when(
-          () => mockToggleAppLockUseCase(any()),
-        ).thenAnswer((_) async => const Left(CacheFailure('Lock Error')));
-        return bloc;
-      },
-      act: (bloc) => bloc.add(const UpdateAppLock(true)),
-      expect: () => [
-        isA<SettingsState>().having(
-          (s) => s.status,
-          'status',
-          SettingsStatus.loading,
-        ),
-        isA<SettingsState>()
-            .having((s) => s.errorMessage, 'errorMessage', 'Lock Error')
-            .having((s) => s.status, 'status', SettingsStatus.error),
       ],
     );
 

@@ -10,7 +10,7 @@ import 'package:expense_tracker/features/transactions/presentation/bloc/transact
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:collection/collection.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
@@ -100,8 +100,6 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     // Attempt to find transaction from Bloc if not provided or if we want updates
     final txnState = context.watch<TransactionListBloc>().state;
     TransactionEntity? currentTransaction;

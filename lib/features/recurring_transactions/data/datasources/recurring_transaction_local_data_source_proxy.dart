@@ -2,7 +2,7 @@ import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/datasources/recurring_transaction_local_data_source.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_audit_log_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_model.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 class DemoAwareRecurringTransactionDataSource
     implements RecurringTransactionLocalDataSource {

@@ -1,4 +1,3 @@
-// lib/features/accounts/presentation/pages/accounts_tab_page.dart
 // ignore_for_file: deprecated_member_use
 
 import 'package:expense_tracker/core/constants/route_names.dart';
@@ -12,9 +11,8 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:toggle_switch/toggle_switch.dart'; // Import ToggleSwitch
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';

@@ -1,11 +1,9 @@
-// lib/features/settings/data/repositories/settings_repository_impl.dart
-
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:flutter/material.dart';
-import 'package:expense_tracker/main.dart'; // Import logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart'; // Import UIMode
 import 'package:simple_logger/simple_logger.dart'; // Import Level for log.log
 
@@ -172,34 +170,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
         SettingsFailure(
           'Unexpected error deriving currency symbol: ${e.toString()}',
         ),
-      );
-    }
-  }
-
-  @override
-  Future<Either<Failure, bool>> getAppLockEnabled() async {
-    try {
-      final isEnabled = await localDataSource.getAppLockEnabled();
-      return Right(isEnabled);
-    } catch (e, s) {
-      log.log(Level.SEVERE, '[SettingsRepo] Error getting app lock status$e$s');
-      return Left(
-        SettingsFailure('Failed to load app lock setting: ${e.toString()}'),
-      );
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> saveAppLockEnabled(bool enabled) async {
-    log.info("[SettingsRepo] Saving app lock status: $enabled");
-    try {
-      await localDataSource.saveAppLockEnabled(enabled);
-      log.info("[SettingsRepo] App lock status saved successfully.");
-      return const Right(null);
-    } catch (e, s) {
-      log.log(Level.SEVERE, '[SettingsRepo] Error saving app lock status$e$s');
-      return Left(
-        SettingsFailure('Failed to save app lock setting: ${e.toString()}'),
       );
     }
   }

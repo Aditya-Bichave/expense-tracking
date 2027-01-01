@@ -13,7 +13,7 @@ import 'package:expense_tracker/features/categories/domain/repositories/category
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart'; // Import Category Entity
 // Import CategorizationStatus
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 // Keep Sort Options and Params as they are
 enum TransactionSortBy { date, amount, category, title } // Added title
@@ -230,10 +230,6 @@ class GetTransactionsUseCase
       }
 
       // Apply Sorting
-      // ⚡ Bolt Performance Optimization
-      // Problem: toLowerCase() is called repeatedly during sorting which is O(N log N)
-      // Solution: Pre-compute lowercase values before the sort loop
-      // Impact: Significantly faster sorting on large lists by reducing string allocations
 
       filteredList.sort((a, b) {
         int comparison;

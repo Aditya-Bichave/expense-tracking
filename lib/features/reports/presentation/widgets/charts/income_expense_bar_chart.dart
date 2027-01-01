@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/income_expense_bar_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
@@ -7,9 +6,6 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class IncomeExpenseBarChart extends StatelessWidget {

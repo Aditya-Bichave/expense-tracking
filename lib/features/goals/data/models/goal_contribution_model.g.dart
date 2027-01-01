@@ -54,3 +54,29 @@ class GoalContributionModelAdapter extends TypeAdapter<GoalContributionModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+GoalContributionModel _$GoalContributionModelFromJson(
+  Map<String, dynamic> json,
+) => GoalContributionModel(
+  id: json['id'] as String,
+  goalId: json['goalId'] as String,
+  amount: (json['amount'] as num).toDouble(),
+  date: DateTime.parse(json['date'] as String),
+  note: json['note'] as String?,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+);
+
+Map<String, dynamic> _$GoalContributionModelToJson(
+  GoalContributionModel instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'goalId': instance.goalId,
+  'amount': instance.amount,
+  'date': instance.date.toIso8601String(),
+  'note': instance.note,
+  'createdAt': instance.createdAt.toIso8601String(),
+};

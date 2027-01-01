@@ -1,4 +1,3 @@
-// lib/features/goals/data/repositories/goal_contribution_repository_impl.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source.dart';
@@ -7,7 +6,7 @@ import 'package:expense_tracker/features/goals/data/models/goal_contribution_mod
 import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
 import 'package:expense_tracker/features/goals/domain/repositories/goal_contribution_repository.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 class GoalContributionRepositoryImpl implements GoalContributionRepository {
   final GoalContributionLocalDataSource contributionDataSource;
@@ -155,10 +154,6 @@ class GoalContributionRepositoryImpl implements GoalContributionRepository {
       final models = await contributionDataSource.getContributionsForGoal(
         goalId,
       );
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       final entities = [for (final m in models) m.toEntity()];
       // Sort by date descending
       entities.sort((a, b) => b.date.compareTo(a.date));
@@ -181,10 +176,6 @@ class GoalContributionRepositoryImpl implements GoalContributionRepository {
     log.fine("[ContributionRepo] Getting all goal contributions");
     try {
       final models = await contributionDataSource.getAllContributions();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       final entities = [for (final m in models) m.toEntity()];
       // Sort by date descending for consistency
       entities.sort((a, b) => b.date.compareTo(a.date));

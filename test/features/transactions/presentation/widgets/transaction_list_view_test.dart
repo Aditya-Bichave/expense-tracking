@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/pump_app.dart';
-import '../../../../helpers/test_data.dart';
 
 class MockTransactionListBloc
     extends MockBloc<TransactionListEvent, TransactionListState>

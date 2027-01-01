@@ -34,7 +34,6 @@ class ExpenseCard extends StatelessWidget {
   });
 
   Widget _buildIcon(BuildContext context, AppModeTheme? modeTheme) {
-    final kit = context.kit;
     final category = expense.category ?? Category.uncategorized;
     IconData fallbackIcon = Icons.label_outline;
     try {

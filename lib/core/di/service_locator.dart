@@ -8,7 +8,6 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
-import 'package:expense_tracker/main.dart';
 
 import 'package:expense_tracker/core/events/data_change_event.dart';
 
@@ -59,8 +58,6 @@ import 'package:expense_tracker/features/expenses/data/datasources/expense_local
 import 'package:expense_tracker/features/income/data/datasources/income_local_data_source.dart';
 import 'package:expense_tracker/features/accounts/data/datasources/asset_account_local_data_source.dart';
 import 'package:expense_tracker/features/budgets/data/datasources/budget_local_data_source.dart';
-import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source.dart';
-import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source.dart';
 
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/utils/e2e_mode.dart';

@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/goal_contribution_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/chart_utils.dart';
@@ -29,10 +28,6 @@ class GoalContributionChart extends StatelessWidget {
       ..sort((a, b) => a.date.compareTo(b.date));
 
     double cumulativeAmount = 0;
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.map().toList()` chaining creates an intermediate iterable.
-    // Solution: Iterate using a standard loop to append to the list.
-    // Impact: Reduces garbage collection pressure when building chart data points.
     final List<FlSpot> spots = [];
     for (var c in sortedContributions) {
       cumulativeAmount += c.amount;

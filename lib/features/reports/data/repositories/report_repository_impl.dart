@@ -1,4 +1,4 @@
-// lib/features/reports/data/repositories/report_repository_impl.dart
+import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -20,9 +20,10 @@ import 'package:expense_tracker/features/income/domain/repositories/income_repos
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/features/reports/domain/repositories/report_repository.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart'; // For Color
-import 'package:expense_tracker/core/di/service_locator.dart'; // For sl
+
+// For sl
 
 class ReportRepositoryImpl implements ReportRepository {
   final ExpenseRepository expenseRepository;
@@ -911,10 +912,6 @@ class ReportRepositoryImpl implements ReportRepository {
     List<Budget> relevantBudgets = allBudgets;
     if (budgetIds != null && budgetIds.isNotEmpty) {
       final budgetIdSet = budgetIds.toSet();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `where(...).toList()` iterates the entire list and creates a sublist.
-      // Solution: Iterate once directly with a collection comprehension.
-      // Impact: Reduces GC pressure when filtering reports.
       relevantBudgets = [
         for (var b in allBudgets)
           if (budgetIdSet.contains(b.id)) b,
@@ -973,7 +970,7 @@ class ReportRepositoryImpl implements ReportRepository {
 
       // Ensure expense date falls within the effective period for the budget
       final endDateInclusive = effEnd
-          .add(const Duration(days: 1))
+          .addDays(1)
           .subtract(const Duration(microseconds: 1));
 
       // Filter expenses for *this* budget within the *effective* date range
@@ -1015,10 +1012,6 @@ class ReportRepositoryImpl implements ReportRepository {
       );
     }
 
-    // ⚡ Bolt Performance Optimization
-    // Problem: a.budget.name.toLowerCase() inside .sort() allocates O(N log N) strings
-    // Solution: Cache lowercased names outside the sort function
-    // Impact: Faster report generation for users with many budgets
     final lowerCaseNames = {
       for (var p in performanceList) p.budget.id: p.budget.name.toLowerCase(),
     };
@@ -1054,20 +1047,17 @@ class ReportRepositoryImpl implements ReportRepository {
       final contribResult =
           results[1] as Either<Failure, List<GoalContribution>>;
 
-      if (goalsResult.isLeft())
+      if (goalsResult.isLeft()) {
         return await goalsResult.fold(
           (l) => Left(l),
           (_) => const Left(CacheFailure("Failed")),
         );
+      }
       final allActiveGoals = goalsResult.getOrElse(() => []);
 
       List<Goal> relevantGoals = allActiveGoals;
       if (goalIds != null && goalIds.isNotEmpty) {
         final goalIdSet = goalIds.toSet();
-        // ⚡ Bolt Performance Optimization
-        // Problem: `where(...).toList()` iterates the entire list and creates a sublist.
-        // Solution: Iterate once directly with a collection comprehension.
-        // Impact: Reduces GC pressure when filtering goals in reports.
         relevantGoals = [
           for (var g in allActiveGoals)
             if (goalIdSet.contains(g.id)) g,
@@ -1185,12 +1175,11 @@ class ReportRepositoryImpl implements ReportRepository {
     log.info("[ReportRepo] getRecentDailySpending: Days=$days");
     try {
       final now = DateTime.now();
-      final endDate = now;
       final startDate = DateTime(
         now.year,
         now.month,
         now.day,
-      ).subtract(Duration(days: days - 1));
+      ).addDays(1 - days);
       final endDateEndOfDay = DateTime(
         now.year,
         now.month,
@@ -1216,7 +1205,7 @@ class ReportRepositoryImpl implements ReportRepository {
         };
         final List<TimeSeriesDataPoint> filledData = [];
         for (int i = 0; i < days; i++) {
-          final date = startDate.add(Duration(days: i));
+          final date = startDate.addDays(i);
           filledData.add(
             TimeSeriesDataPoint(
               date: date,
@@ -1247,7 +1236,7 @@ class ReportRepositoryImpl implements ReportRepository {
         now.year,
         now.month,
         now.day,
-      ).subtract(Duration(days: days - 1));
+      ).addDays(1 - days);
       final endDateEndOfDay = DateTime(
         now.year,
         now.month,
@@ -1289,7 +1278,7 @@ class ReportRepositoryImpl implements ReportRepository {
       // 4. Fill missing days with 0 and create TimeSeriesDataPoints
       final List<TimeSeriesDataPoint> filledData = [];
       for (int i = 0; i < days; i++) {
-        final date = startDate.add(Duration(days: i));
+        final date = startDate.addDays(i);
         filledData.add(
           TimeSeriesDataPoint(
             date: date,

@@ -16,11 +16,9 @@ import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_gap.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 
 class GoalProgressPage extends StatefulWidget {
   const GoalProgressPage({super.key});
@@ -111,10 +109,6 @@ class _GoalProgressPageState extends State<GoalProgressPage> {
                   );
                 }
 
-                // ⚡ Bolt Performance Optimization
-                // Problem: ListView.builder creates a standard scroll view which can be janky with many items
-                // Solution: Add findChildIndexCallback for O(1) tracking via precomputed map
-                // Impact: Improves scrolling performance and reduces widget rebuilds
                 if (_previousProgressData != reportData.progressData) {
                   _updateChildIndexMap(reportData.progressData);
                 }

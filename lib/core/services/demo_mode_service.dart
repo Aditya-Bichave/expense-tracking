@@ -7,7 +7,7 @@ import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_audit_log_model.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:collection/collection.dart';
 
 /// Manages the demo mode state and in-memory demo data.
@@ -162,10 +162,6 @@ class DemoModeService {
   Future<List<GoalContributionModel>> getDemoContributionsForGoal(
     String goalId,
   ) async {
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` iterates the entire list and allocates memory for a sublist before converting to List.
-    // Solution: Iterate once using a list comprehension to skip the intermediate allocation.
-    // Impact: Reduces garbage collection overhead when filtering contributions.
     return [
       for (final c in _demoContributions)
         if (c.goalId == goalId) c,
@@ -221,10 +217,6 @@ class DemoModeService {
   Future<List<RecurringRuleAuditLogModel>> getDemoRecurringAuditLogsForRule(
     String ruleId,
   ) async {
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` iterates the entire list and allocates memory for a sublist before converting to List.
-    // Solution: Iterate once using a list comprehension to skip the intermediate allocation.
-    // Impact: Reduces garbage collection overhead when filtering audit logs.
     return [
       for (final l in _demoAuditLogs)
         if (l.ruleId == ruleId) l,

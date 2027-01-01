@@ -10,7 +10,7 @@ import 'package:expense_tracker/core/services/file_picker_service.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/services.dart';
 import 'package:expense_tracker/core/constants/app_constants.dart';
 
@@ -68,10 +68,11 @@ class BackupDataUseCase implements UseCase<String?, BackupParams> {
 
       log.info("[BackupUseCase] Encoding data to JSON...");
       final jsonString = jsonEncode(backupData);
-      final encryptedPayload = EncryptionHelper.encryptString(
-        jsonString,
-        params.password,
-      );
+      // In a background isolate: deriving the key is slow by design.
+      final encryptedPayload = await compute(_encrypt, (
+        text: jsonString,
+        password: params.password,
+      ));
       final payloadString = jsonEncode(encryptedPayload);
       final backupFilename =
           '${AppConstants.appName.toLowerCase().replaceAll(' ', '_')}_backup_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.json';
@@ -166,3 +167,6 @@ class BackupParams {
   final String password;
   const BackupParams(this.password);
 }
+
+Map<String, dynamic> _encrypt(({String text, String password}) input) =>
+    EncryptionHelper.encryptString(input.text, input.password);

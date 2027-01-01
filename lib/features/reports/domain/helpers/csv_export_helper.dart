@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:intl/intl.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart' as df;
 import 'package:dartz/dartz.dart';
@@ -25,13 +24,28 @@ class CsvExportHelper {
   CsvExportHelper({required DownloaderService downloaderService})
     : _downloaderService = downloaderService;
 
+  static final _formulaStart = RegExp(r'^[=+\-@\t\r]');
+  static final _signedAmount = RegExp(r'^[+-][^A-Za-z=@(|!]*$');
+
+  /// Spreadsheets run a cell starting with `=`, `+`, `-` or `@` as a formula,
+  /// and names in a report can come from other group members. A leading quote
+  /// makes the cell plain text; signed amounts are left as they are.
+  static dynamic _safeCell(dynamic cell) =>
+      cell is String &&
+          _formulaStart.hasMatch(cell) &&
+          !_signedAmount.hasMatch(cell)
+      ? "'$cell"
+      : cell;
+
   Future<String> _generateCsv(
     List<List<dynamic>> dataRows,
     List<String> headers,
   ) async {
     try {
-      List<List<dynamic>> csvData = [headers];
-      csvData.addAll(dataRows);
+      final csvData = [
+        headers,
+        for (final row in dataRows) [for (final cell in row) _safeCell(cell)],
+      ];
       String csv = const ListToCsvConverter().convert(csvData);
       return csv;
     } catch (e, s) {

@@ -1,5 +1,3 @@
-// lib/features/settings/domain/usecases/restore_data_usecase.dart
-
 import 'dart:convert';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
@@ -9,7 +7,7 @@ import 'package:expense_tracker/core/utils/encryption_helper.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/data_management_repository.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/services.dart';
 
 // Import constants
@@ -95,10 +93,10 @@ class RestoreDataUseCase implements UseCase<void, RestoreParams> {
 
       String decryptedJsonString;
       try {
-        decryptedJsonString = EncryptionHelper.decryptString(
-          payload,
-          params.password,
-        );
+        decryptedJsonString = await compute(_decrypt, (
+          payload: payload,
+          password: params.password,
+        ));
       } catch (e, s) {
         log.warning("[RestoreUseCase] Decryption failed: $e\n$s");
         return const Left(
@@ -200,3 +198,6 @@ class RestoreParams {
   final String password;
   const RestoreParams(this.password);
 }
+
+String _decrypt(({Map<String, dynamic> payload, String password}) input) =>
+    EncryptionHelper.decryptString(input.payload, input.password);

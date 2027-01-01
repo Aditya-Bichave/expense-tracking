@@ -66,3 +66,40 @@ class BudgetModelAdapter extends TypeAdapter<BudgetModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+BudgetModel _$BudgetModelFromJson(Map<String, dynamic> json) => BudgetModel(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  budgetTypeIndex: (json['budgetTypeIndex'] as num).toInt(),
+  targetAmount: (json['targetAmount'] as num).toDouble(),
+  periodTypeIndex: (json['periodTypeIndex'] as num).toInt(),
+  startDate: json['startDate'] == null
+      ? null
+      : DateTime.parse(json['startDate'] as String),
+  endDate: json['endDate'] == null
+      ? null
+      : DateTime.parse(json['endDate'] as String),
+  categoryIds: (json['categoryIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+  notes: json['notes'] as String?,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+);
+
+Map<String, dynamic> _$BudgetModelToJson(BudgetModel instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'budgetTypeIndex': instance.budgetTypeIndex,
+      'targetAmount': instance.targetAmount,
+      'periodTypeIndex': instance.periodTypeIndex,
+      'startDate': instance.startDate?.toIso8601String(),
+      'endDate': instance.endDate?.toIso8601String(),
+      'categoryIds': instance.categoryIds,
+      'notes': instance.notes,
+      'createdAt': instance.createdAt.toIso8601String(),
+    };

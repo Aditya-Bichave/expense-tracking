@@ -14,7 +14,6 @@ import 'package:expense_tracker/features/goals/domain/repositories/goal_reposito
 import 'package:expense_tracker/features/goals/domain/repositories/goal_contribution_repository.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 
 class MockExpenseRepository extends Mock implements ExpenseRepository {}
 

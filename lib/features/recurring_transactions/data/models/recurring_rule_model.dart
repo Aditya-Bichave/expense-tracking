@@ -2,9 +2,11 @@ import 'package:expense_tracker/features/recurring_transactions/domain/entities/
 import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_rule_enums.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'recurring_rule_model.g.dart';
 
+@JsonSerializable()
 @HiveType(typeId: 10) // Placeholder TypeId
 class RecurringRuleModel extends HiveObject {
   @HiveField(0)
@@ -81,6 +83,11 @@ class RecurringRuleModel extends HiveObject {
     required this.nextOccurrenceDate,
     required this.occurrencesGenerated,
   });
+
+  factory RecurringRuleModel.fromJson(Map<String, dynamic> json) =>
+      _$RecurringRuleModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$RecurringRuleModelToJson(this);
 
   factory RecurringRuleModel.fromEntity(RecurringRule entity) {
     return RecurringRuleModel(

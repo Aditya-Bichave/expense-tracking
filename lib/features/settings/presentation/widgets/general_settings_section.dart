@@ -1,7 +1,5 @@
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_section.dart';
 
 class GeneralSettingsSection extends StatelessWidget {
   final SettingsState state;

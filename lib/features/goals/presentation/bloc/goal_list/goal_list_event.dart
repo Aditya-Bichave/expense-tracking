@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/goal_list/goal_list_event.dart
 part of 'goal_list_bloc.dart';
 
 abstract class GoalListEvent extends Equatable {

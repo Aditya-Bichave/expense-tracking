@@ -6,7 +6,6 @@ import 'package:expense_tracker/features/transactions/presentation/bloc/transact
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 
 import '../../../../helpers/mocks.dart';

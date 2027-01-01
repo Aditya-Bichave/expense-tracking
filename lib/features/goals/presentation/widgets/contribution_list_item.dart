@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/widgets/contribution_list_item.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';

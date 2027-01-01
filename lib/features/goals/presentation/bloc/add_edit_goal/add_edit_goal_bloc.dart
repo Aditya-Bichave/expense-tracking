@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/add_edit_goal/add_edit_goal_bloc.dart
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -8,8 +7,8 @@ import 'package:expense_tracker/features/goals/domain/usecases/add_goal.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/update_goal.dart'; // ADDED
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/main.dart';
-import 'package:flutter/material.dart'; // For ValueGetter
+import 'package:expense_tracker/core/utils/logger.dart';
+// For ValueGetter
 import 'package:uuid/uuid.dart'; // For generating ID
 
 part 'add_edit_goal_event.dart';

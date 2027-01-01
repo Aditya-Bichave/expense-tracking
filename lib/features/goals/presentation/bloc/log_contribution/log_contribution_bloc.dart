@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/log_contribution/log_contribution_bloc.dart
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -9,7 +8,7 @@ import 'package:expense_tracker/features/goals/domain/usecases/delete_contributi
 import 'package:expense_tracker/features/goals/domain/usecases/check_goal_achievement.dart'; // Import Check Achievement UseCase
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart'; // For ValueGetter
 import 'package:uuid/uuid.dart'; // For new contribution ID
 

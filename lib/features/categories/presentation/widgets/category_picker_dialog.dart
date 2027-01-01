@@ -1,10 +1,9 @@
-// lib/features/categories/presentation/widgets/category_picker_dialog.dart
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'dart:async';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/icon_picker_dialog.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
@@ -61,26 +60,14 @@ class _CategoryPickerDialogContentState
     super.initState();
     final uncategorizedId = Category.uncategorized.id;
 
-    // ⚡ Bolt Performance Optimization
-    // Problem: a.name.toLowerCase() inside .sort() allocates O(N log N) strings during dialog load
-    // Solution: Cache lowercased names outside the sort function
-    // Impact: Improves dialog open speed by reducing CPU cycles and garbage collection
     _lowerCaseNames = {
       for (var c in widget.categories) c.id: c.name.toLowerCase(),
     };
 
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` iterates the entire list and allocates memory for a sublist.
-    // Solution: Iterate once using a list comprehension to skip the intermediate allocation.
-    // Impact: Reduces garbage collection overhead when filtering uncategorized out.
     _allCategories = [
       for (var c in widget.categories)
         if (c.id != uncategorizedId) c,
     ]..sort((a, b) => _lowerCaseNames[a.id]!.compareTo(_lowerCaseNames[b.id]!));
-    // ⚡ Bolt Performance Optimization
-    // Problem: List.from creates a full clone which is unnecessary when we just need a reference to the sorted list
-    // Solution: Assign the reference directly. _filterCategories reassings _filteredCategories instead of mutating.
-    // Impact: Avoids unnecessary O(N) memory allocation and copy.
     _filteredCategories = _allCategories;
     _searchController.addListener(_filterCategories);
   }
@@ -93,19 +80,11 @@ class _CategoryPickerDialogContentState
     super.dispose();
   }
 
-  // ⚡ Bolt Performance Optimization
-  // Problem: Re-calculating lowercased names and filtering on every keystroke
-  // Solution: Debounce the search input using Dart's async features
-  // Impact: Reduces UI jank and unnecessary re-renders when typing fast
   void _filterCategories() {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
       final query = _searchController.text.toLowerCase();
       setState(() {
-        // ⚡ Bolt Performance Optimization
-        // Problem: `category.name.toLowerCase()` allocates strings during the search loop
-        // Solution: Use the cached _lowerCaseNames map we already computed!
-        // Impact: Further reduces lag when searching categories
         _filteredCategories = _allCategories
             .where((category) => _lowerCaseNames[category.id]!.contains(query))
             .toList();

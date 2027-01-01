@@ -1,4 +1,3 @@
-import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source_proxy.dart';
 import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
 import 'package:flutter_test/flutter_test.dart';

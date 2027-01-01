@@ -1,4 +1,3 @@
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_state.dart';
 import 'package:flutter_test/flutter_test.dart';

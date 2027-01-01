@@ -48,7 +48,9 @@ void main() {
         ).thenAnswer((_) async => FunctionResponse(status: 200));
         return bloc;
       },
-      act: (bloc) => bloc.add(const SendNudge(groupId: 'group1', debt: debt)),
+      act: (bloc) => bloc.add(
+        const SendNudge(groupId: 'group1', debt: debt, currency: 'EUR'),
+      ),
       expect: () => [const NudgeSending('user1'), const NudgeSuccess('user1')],
     );
 
@@ -60,7 +62,9 @@ void main() {
         ).thenThrow(FunctionException(status: 429));
         return bloc;
       },
-      act: (bloc) => bloc.add(const SendNudge(groupId: 'group1', debt: debt)),
+      act: (bloc) => bloc.add(
+        const SendNudge(groupId: 'group1', debt: debt, currency: 'EUR'),
+      ),
       expect: () => [
         const NudgeSending('user1'),
         isA<NudgeFailure>().having(
@@ -79,7 +83,9 @@ void main() {
         ).thenThrow(FunctionException(status: 404));
         return bloc;
       },
-      act: (bloc) => bloc.add(const SendNudge(groupId: 'group1', debt: debt)),
+      act: (bloc) => bloc.add(
+        const SendNudge(groupId: 'group1', debt: debt, currency: 'EUR'),
+      ),
       expect: () => [
         const NudgeSending('user1'),
         isA<NudgeFailure>().having(
@@ -98,7 +104,9 @@ void main() {
         ).thenThrow(Exception('Unknown error'));
         return bloc;
       },
-      act: (bloc) => bloc.add(const SendNudge(groupId: 'group1', debt: debt)),
+      act: (bloc) => bloc.add(
+        const SendNudge(groupId: 'group1', debt: debt, currency: 'EUR'),
+      ),
       expect: () => [
         const NudgeSending('user1'),
         isA<NudgeFailure>().having(

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:dartz/dartz.dart' as dartz;
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
@@ -17,7 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:expense_tracker/main.dart'; // Logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
@@ -25,8 +26,6 @@ import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/ui_kit/foundation/ui_enums.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 
 class SpendingOverTimePage extends StatefulWidget {
   const SpendingOverTimePage({super.key});
@@ -69,14 +68,10 @@ class _SpendingOverTimePageState extends State<SpendingOverTimePage> {
     DateTime end;
     switch (granularity) {
       case TimeSeriesGranularity.daily:
-        end = start
-            .add(const Duration(days: 1))
-            .subtract(const Duration(seconds: 1));
+        end = start.addDays(1).subtract(const Duration(seconds: 1));
         break;
       case TimeSeriesGranularity.weekly:
-        end = start
-            .add(const Duration(days: 7))
-            .subtract(const Duration(seconds: 1));
+        end = start.addDays(7).subtract(const Duration(seconds: 1));
         break;
       case TimeSeriesGranularity.monthly:
         end = DateTime(
@@ -187,8 +182,9 @@ class _SpendingOverTimePageState extends State<SpendingOverTimePage> {
       },
       body: BlocBuilder<SpendingTimeReportBloc, SpendingTimeReportState>(
         builder: (context, state) {
-          if (state is SpendingTimeReportLoading)
+          if (state is SpendingTimeReportLoading) {
             return const Center(child: AppLoadingIndicator());
+          }
           if (state is SpendingTimeReportError) {
             return Center(
               child: AppText(

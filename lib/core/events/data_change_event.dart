@@ -1,5 +1,3 @@
-// lib/core/events/data_change_event.dart
-
 // Describes the type of data operation
 enum DataChangeReason {
   added,

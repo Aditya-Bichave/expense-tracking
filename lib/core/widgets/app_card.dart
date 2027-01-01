@@ -1,4 +1,3 @@
-// lib/core/widgets/app_card.dart
 import 'dart:ui';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:flutter/material.dart';

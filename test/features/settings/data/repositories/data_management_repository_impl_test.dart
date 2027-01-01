@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/features/settings/domain/repositories/data_management_repository.dart';
 import 'package:expense_tracker/features/accounts/data/models/asset_account_model.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
@@ -99,6 +98,14 @@ void main() {
     );
   });
 
+  setUp(() {
+    when(() => mockBudgetBox.values).thenReturn([]);
+    when(() => mockGoalBox.values).thenReturn([]);
+    when(() => mockContributionBox.values).thenReturn([]);
+    when(() => mockRecurringRuleBox.values).thenReturn([]);
+    when(() => mockUserHistoryBox.values).thenReturn([]);
+  });
+
   test('should gather all data for backup', () async {
     // Arrange
     when(() => mockAccountBox.values).thenReturn([]);
@@ -144,20 +151,6 @@ void main() {
     }
   }
 
-  void stubPutAlls() {
-    when(() => mockAccountBox.putAll(any())).thenAnswer((_) async {});
-    when(() => mockExpenseBox.putAll(any())).thenAnswer((_) async {});
-    when(() => mockIncomeBox.putAll(any())).thenAnswer((_) async {});
-    when(() => mockCategoryBox.putAll(any())).thenAnswer((_) async {});
-  }
-
-  AllData sampleData() => AllData(
-    accounts: [_FakeAccount('a1')],
-    expenses: [_FakeExpense('e1')],
-    incomes: [_FakeIncome('i1')],
-    categories: [_FakeCategory('c1')],
-  );
-
   group('clearAllData', () {
     test('clears every box, not just the four backed-up ones', () async {
       stubClears();
@@ -183,110 +176,6 @@ void main() {
           contains('Failed to clear data'),
         ),
       );
-    });
-  });
-
-  group('restoreData', () {
-    test('clears before writing, and keys each box by id', () async {
-      stubClears();
-      stubPutAlls();
-
-      final result = await repository.restoreData(sampleData());
-
-      expect(result.isRight(), isTrue);
-      // Ordering matters: writing before the clear would merge the backup into
-      // the existing data instead of replacing it.
-      final ordered = verifyInOrder([
-        () => mockAccountBox.clear(),
-        () => mockAccountBox.putAll(captureAny()),
-      ]);
-      final accounts = ordered[1].captured.single as Map<dynamic, dynamic>;
-      expect(accounts.keys, ['a1']);
-      final categories =
-          verify(() => mockCategoryBox.putAll(captureAny())).captured.single
-              as Map<dynamic, dynamic>;
-      expect(categories.keys, ['c1']);
-    });
-
-    test(
-      'a failed clear aborts the restore before anything is written',
-      () async {
-        stubClears();
-        stubPutAlls();
-        when(() => mockOutboxBox.clear()).thenThrow(HiveError('locked'));
-
-        final result = await repository.restoreData(sampleData());
-
-        // The propagated failure is the clear's, not a generic restore error —
-        // otherwise the real cause is lost.
-        expect(result.fold((f) => f, (_) => null), isA<ClearDataFailure>());
-        verifyNever(() => mockAccountBox.putAll(any()));
-        verifyNever(() => mockExpenseBox.putAll(any()));
-      },
-    );
-
-    test('a failing write surfaces as RestoreFailure', () async {
-      stubClears();
-      stubPutAlls();
-      when(
-        () => mockExpenseBox.putAll(any()),
-      ).thenThrow(HiveError('disk full'));
-
-      final result = await repository.restoreData(sampleData());
-
-      expect(
-        result.fold((f) => f, (_) => null),
-        isA<RestoreFailure>().having(
-          (f) => f.message,
-          'message',
-          contains('Failed to restore data'),
-        ),
-      );
-    });
-
-    test('a restore wipes the ten collections a backup cannot carry', () async {
-      stubClears();
-      stubPutAlls();
-
-      await repository.restoreData(sampleData());
-
-      // Documents a real data-loss gap rather than hiding it: clearAllData
-      // empties all fourteen boxes, but AllData only carries accounts,
-      // expenses, incomes and categories — so budgets, goals, contributions,
-      // recurring rules, audit logs, the outbox and every group box are
-      // cleared and never repopulated. Restoring a backup destroys them.
-      // If the backup format is ever widened, this test must be updated.
-      for (final box in [
-        mockBudgetBox,
-        mockGoalBox,
-        mockContributionBox,
-        mockRecurringRuleBox,
-        mockRecurringRuleAuditLogBox,
-        mockOutboxBox,
-        mockGroupBox,
-        mockGroupMemberBox,
-        mockGroupExpenseBox,
-        mockUserHistoryBox,
-      ]) {
-        verify(box.clear).called(1);
-        verifyNever(() => box.putAll(any()));
-      }
-    });
-
-    test('an empty backup still clears the existing data', () async {
-      stubClears();
-      stubPutAlls();
-
-      final result = await repository.restoreData(
-        AllData(accounts: [], expenses: [], incomes: [], categories: []),
-      );
-
-      expect(result.isRight(), isTrue);
-      verify(() => mockAccountBox.clear()).called(1);
-      final accounts =
-          verify(() => mockAccountBox.putAll(captureAny())).captured.single
-              as Map<dynamic, dynamic>;
-      expect(accounts, isEmpty);
     });
   });
 

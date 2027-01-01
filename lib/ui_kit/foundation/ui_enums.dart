@@ -1,4 +1,3 @@
-// lib/ui_kit/foundation/ui_enums.dart
 // This file centralizes the shared enums for the UI Kit components.
 // All new components should rely on these variants where possible.
 

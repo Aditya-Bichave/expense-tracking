@@ -12,8 +12,14 @@ class SendNudge extends NudgeEvent {
   final String groupId;
   final SimplifiedDebt debt;
 
-  const SendNudge({required this.groupId, required this.debt});
+  final String currency;
+
+  const SendNudge({
+    required this.groupId,
+    required this.debt,
+    required this.currency,
+  });
 
   @override
-  List<Object?> get props => [groupId, debt];
+  List<Object?> get props => [groupId, debt, currency];
 }

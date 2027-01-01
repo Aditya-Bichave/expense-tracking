@@ -8,7 +8,7 @@ import 'package:expense_tracker/features/accounts/domain/usecases/add_asset_acco
 import 'package:expense_tracker/features/accounts/domain/usecases/update_asset_account.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/add_edit_account/add_edit_account_bloc.dart';
-import 'package:expense_tracker/features/accounts/presentation/pages/account_list_page.dart';
+import 'package:expense_tracker/features/accounts/presentation/pages/accounts_tab_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/pages/add_edit_account_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_form.dart';
@@ -91,7 +91,7 @@ void main() {
         GoRoute(
           path: '/accounts',
           name: 'accounts',
-          builder: (_, __) => const AccountListPage(),
+          builder: (_, __) => const AccountsTabPage(),
           routes: [
             GoRoute(
               path: 'add',

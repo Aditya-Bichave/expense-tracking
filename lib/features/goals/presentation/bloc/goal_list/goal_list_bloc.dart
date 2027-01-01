@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/goal_list/goal_list_bloc.dart
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -10,7 +9,7 @@ import 'package:expense_tracker/features/goals/domain/usecases/get_goals.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/archive_goal.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/delete_goal.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 part 'goal_list_event.dart';
 part 'goal_list_state.dart';

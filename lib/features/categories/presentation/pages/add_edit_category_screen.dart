@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/pages/add_edit_category_screen.dart
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 // Keep if needed elsewhere
 import 'package:expense_tracker/core/widgets/common_form_fields.dart'; // Import common builders
@@ -10,12 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 // Keep for section if needed
 import 'package:expense_tracker/core/utils/color_utils.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:uuid/uuid.dart';
 import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 // Keep for common builder

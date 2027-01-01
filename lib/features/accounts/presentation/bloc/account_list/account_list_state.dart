@@ -1,4 +1,3 @@
-// lib/features/accounts/presentation/bloc/account_list/account_list_state.dart
 part of 'account_list_bloc.dart';
 
 // Base state for this feature

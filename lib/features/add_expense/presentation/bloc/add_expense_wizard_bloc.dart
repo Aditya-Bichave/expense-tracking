@@ -3,7 +3,6 @@ import 'package:bloc/bloc.dart';
 import 'package:expense_tracker/features/add_expense/domain/repositories/add_expense_repository.dart';
 import 'package:expense_tracker/features/add_expense/domain/logic/split_preview_engine.dart';
 import 'package:expense_tracker/features/groups/domain/repositories/groups_repository.dart';
-import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
 import 'package:expense_tracker/core/services/image_compression_service.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/add_expense/domain/models/add_expense_enums.dart';
@@ -263,12 +262,9 @@ class AddExpenseWizardBloc
             fileOptions: const FileOptions(upsert: true),
           );
 
-      final publicUrl = supabase.storage
-          .from('receipts')
-          .getPublicUrl(uploadPath);
-
+      // The bucket is private, so the path is stored rather than a URL.
       emit(
-        state.copyWith(isUploadingReceipt: false, receiptCloudUrl: publicUrl),
+        state.copyWith(isUploadingReceipt: false, receiptCloudUrl: uploadPath),
       );
     } catch (e) {
       log.severe('Receipt upload failed: $e');

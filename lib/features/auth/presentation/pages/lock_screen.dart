@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:expense_tracker/core/auth/pin_guard.dart';
 import 'package:expense_tracker/core/auth/session_cubit.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -31,17 +32,16 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen> {
   final LocalAuthentication auth = LocalAuthentication();
-  final SecureStorageService storage = sl<SecureStorageService>();
+  final PinGuard _pinGuard = PinGuard(sl<SecureStorageService>());
   String enteredPin = '';
-  String? savedPin;
   bool _canCheckBiometrics = false;
-  bool _pinLoaded = false;
+  bool _verifying = false;
 
   @override
   void initState() {
     super.initState();
     _checkBiometrics();
-    _loadPin().then((_) => _authenticate());
+    _authenticate();
   }
 
   Future<void> _checkBiometrics() async {
@@ -51,11 +51,6 @@ class _LockScreenState extends State<LockScreen> {
     } catch (e, s) {
       log.severe('Silent failure: $e\n$s');
     }
-  }
-
-  Future<void> _loadPin() async {
-    savedPin = await storage.getPin();
-    if (mounted) setState(() => _pinLoaded = true);
   }
 
   Future<void> _authenticate() async {
@@ -72,12 +67,13 @@ class _LockScreenState extends State<LockScreen> {
         context.read<SessionCubit>().unlock();
       }
     } catch (e) {
-      // Fallback
+      // The PIN keypad stays available.
+      log.info('Biometric unlock unavailable: $e');
     }
   }
 
   void _onPinDigit(String digit) {
-    if (!_pinLoaded) return;
+    if (_verifying) return;
     HapticFeedback.selectionClick();
     if (enteredPin.length < 4) {
       setState(() {
@@ -98,34 +94,67 @@ class _LockScreenState extends State<LockScreen> {
     }
   }
 
-  void _verifyPin() {
-    if (savedPin == null) {
-      log.severe('PIN verification attempted but saved PIN is null.');
-      setState(() => enteredPin = '');
-
-      AppDialog.show(
-        context: context,
-        title: 'Security Configuration Error',
-        content:
-            'Your security PIN is missing or corrupted. You need to log out and set it up again.',
-        confirmLabel: 'Logout & Reset',
-        onConfirm: () {
-          Navigator.of(context).pop();
-          context.read<AuthBloc>().add(AuthLogoutRequested());
-        },
-        isDestructive: true,
+  Future<void> _verifyPin() async {
+    final pin = enteredPin;
+    setState(() => _verifying = true);
+    final PinResult result;
+    try {
+      result = await _pinGuard.verify(pin);
+    } catch (e, s) {
+      log.severe('PIN check failed: $e\n$s');
+      if (!mounted) return;
+      _clearPin();
+      AppToast.show(
+        context,
+        'Could not check the PIN. Try again.',
+        type: AppToastType.error,
       );
       return;
     }
+    if (!mounted) return;
+    _clearPin();
 
-    if (enteredPin == savedPin) {
-      context.read<SessionCubit>().unlock();
-    } else {
-      setState(() {
-        enteredPin = '';
-      });
-      AppToast.show(context, 'Incorrect PIN', type: AppToastType.error);
+    switch (result) {
+      case PinAccepted():
+        context.read<SessionCubit>().unlock();
+      case PinRejected():
+        AppToast.show(context, 'Incorrect PIN', type: AppToastType.error);
+      case PinLockedOut(:final until):
+        final seconds = until.difference(DateTime.now()).inSeconds + 1;
+        final wait = seconds > 60
+            ? '${(seconds / 60).ceil()} minutes'
+            : '$seconds seconds';
+        AppToast.show(
+          context,
+          'Too many wrong PINs. Try again in $wait.',
+          type: AppToastType.error,
+        );
+      case PinMissing():
+        log.severe('PIN verification attempted but no PIN is saved.');
+        _showMissingPinDialog();
     }
+  }
+
+  void _clearPin() {
+    setState(() {
+      enteredPin = '';
+      _verifying = false;
+    });
+  }
+
+  void _showMissingPinDialog() {
+    AppDialog.show(
+      context: context,
+      title: 'Security Configuration Error',
+      content:
+          'Your security PIN is missing or corrupted. You need to log out and set it up again.',
+      confirmLabel: 'Logout & Reset',
+      onConfirm: () {
+        Navigator.of(context).pop();
+        context.read<AuthBloc>().add(AuthLogoutRequested());
+      },
+      isDestructive: true,
+    );
   }
 
   @override

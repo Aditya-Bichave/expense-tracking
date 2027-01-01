@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/widgets/category_list_section_widget.dart
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/category_list_item_widget.dart';
 import 'package:flutter/material.dart';
@@ -32,10 +31,6 @@ class CategoryListSectionWidget extends StatelessWidget {
         ),
       );
     }
-    // ⚡ Bolt Performance Optimization
-    // Problem: a.name.toLowerCase() inside .sort() allocates O(N log N) strings during widget build
-    // Solution: Cache lowercased names outside the sort function
-    // Impact: Improves UI rendering speed by avoiding tight-loop allocations
     final lowerCaseNames = {
       for (var c in categories) c.id: c.name.toLowerCase(),
     };

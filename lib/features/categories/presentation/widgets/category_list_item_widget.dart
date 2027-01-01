@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/widgets/category_list_item_widget.dart
 import 'package:expense_tracker/core/widgets/app_card.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/icon_picker_dialog.dart';

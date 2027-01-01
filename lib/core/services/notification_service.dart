@@ -1,5 +1,4 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter/foundation.dart';
@@ -14,15 +13,19 @@ class NotificationService {
   final FirebaseMessaging? _fcmInstance;
   final SimpleLogger _log = SimpleLogger();
   final SharedPreferences? _prefs;
+  final void Function(String groupId)? _onOpenGroup;
   StreamSubscription<String>? _tokenRefreshSub;
+  StreamSubscription<RemoteMessage>? _openedAppSub;
 
   NotificationService({
     SupabaseClient? supabase,
     FirebaseMessaging? fcm,
     SharedPreferences? prefs,
+    void Function(String groupId)? onOpenGroup,
   }) : _supabase = supabase ?? Supabase.instance.client,
        _fcmInstance = fcm,
-       _prefs = prefs;
+       _prefs = prefs,
+       _onOpenGroup = onOpenGroup;
 
   FirebaseMessaging _getFcm() {
     return _fcmInstance ?? FirebaseMessaging.instance;
@@ -70,15 +73,14 @@ class NotificationService {
       }
 
       // Listen for notification taps when the app is in the background or terminated
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        _log.info('Notification tapped: ${message.data}');
-        _handleNotificationRouting(message.data);
-      });
+      // This method runs on every sign-in, so only subscribe once.
+      _openedAppSub ??= FirebaseMessaging.onMessageOpenedApp.listen(
+        (message) => _handleNotificationRouting(message.data),
+      );
 
       // Also check if the app was opened from a terminated state via a notification
       RemoteMessage? initialMessage = await _getFcm().getInitialMessage();
       if (initialMessage != null) {
-        _log.info('App opened via notification: ${initialMessage.data}');
         _handleNotificationRouting(initialMessage.data);
       }
 
@@ -135,10 +137,10 @@ class NotificationService {
 
       // Also delete the token locally from firebase messaging so it can regenerate properly next time
       await _getFcm().deleteToken();
-      await _tokenRefreshSub?.cancel();
-      _tokenRefreshSub = null;
     } catch (e, s) {
       _log.severe('Error deleting device token: $e\n$s');
+    } finally {
+      await _stopListening();
     }
   }
 
@@ -174,20 +176,18 @@ class NotificationService {
   }
 
   void _handleNotificationRouting(Map<String, dynamic> data) {
-    if (data['type'] == 'NUDGE' && data.containsKey('group_id')) {
-      final groupId = data['group_id'];
-      _log.info('Routing to group details for Nudge: $groupId');
-      // For proper routing, ideally we'd use a GlobalKey<NavigatorState> or stream to the Router.
-      // E.g., AppRouter.router.go('/dashboard/groups/$groupId/balances');
-      // Adding it to a broadcast stream or handling via DeepLinkBloc is an option.
-
-      // Since DeepLinkBloc is available, let's use a workaround to dispatch it as a deep link.
-      // Note: Full implementation would depend on the routing strategy.
+    final groupId = data['group_id'];
+    if (data['type'] == 'NUDGE' && groupId is String && groupId.isNotEmpty) {
+      _onOpenGroup?.call(groupId);
     }
   }
 
-  void dispose() {
-    _tokenRefreshSub?.cancel();
+  Future<void> _stopListening() async {
+    await _tokenRefreshSub?.cancel();
     _tokenRefreshSub = null;
+    await _openedAppSub?.cancel();
+    _openedAppSub = null;
   }
+
+  void dispose() => unawaited(_stopListening());
 }

@@ -1,5 +1,4 @@
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_state.dart';

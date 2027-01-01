@@ -1,4 +1,3 @@
-// lib/features/budgets/presentation/pages/budget_detail_page.dart
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -21,7 +20,7 @@ import 'package:expense_tracker/features/transactions/domain/entities/transactio
 import 'package:expense_tracker/features/transactions/domain/usecases/get_transactions_usecase.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_list_item.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

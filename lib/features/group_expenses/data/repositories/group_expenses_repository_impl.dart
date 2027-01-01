@@ -1,7 +1,7 @@
-import 'package:expense_tracker/core/utils/logger.dart';
-import 'dart:convert';
+import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dartz/dartz.dart';
+import 'package:expense_tracker/core/network/connectivity_ext.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
 import 'package:expense_tracker/core/sync/outbox_repository.dart';
@@ -37,20 +37,7 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
       final model = GroupExpenseModel.fromEntity(expense);
       await _localDataSource.saveExpense(model);
 
-      final outboxItem = SyncMutationModel(
-        id: expense.id,
-        table: 'expenses', // Assumed table name
-        operation: OpType.create,
-        payload: model.toJson(),
-        createdAt: DateTime.now(),
-      );
-      await _outboxRepository.add(outboxItem);
-
-      final connectivityResult = await _connectivity.checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.mobile) ||
-          connectivityResult.contains(ConnectivityResult.wifi)) {
-        _syncService.processOutbox();
-      }
+      await _queueChange(expense.id, OpType.create, model.toJson());
 
       return Right(expense);
     } catch (e) {
@@ -66,20 +53,7 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
       final model = GroupExpenseModel.fromEntity(expense);
       await _localDataSource.saveExpense(model);
 
-      final outboxItem = SyncMutationModel(
-        id: expense.id,
-        table: 'expenses',
-        operation: OpType.update,
-        payload: model.toJson(),
-        createdAt: DateTime.now(),
-      );
-      await _outboxRepository.add(outboxItem);
-
-      final connectivityResult = await _connectivity.checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.mobile) ||
-          connectivityResult.contains(ConnectivityResult.wifi)) {
-        _syncService.processOutbox();
-      }
+      await _queueChange(expense.id, OpType.update, model.toJson());
 
       return Right(expense);
     } catch (e) {
@@ -92,24 +66,30 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
     try {
       await _localDataSource.deleteExpense(expenseId);
 
-      final outboxItem = SyncMutationModel(
-        id: expenseId,
-        table: 'expenses',
-        operation: OpType.delete,
-        payload: {'id': expenseId},
-        createdAt: DateTime.now(),
-      );
-      await _outboxRepository.add(outboxItem);
-
-      final connectivityResult = await _connectivity.checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.mobile) ||
-          connectivityResult.contains(ConnectivityResult.wifi)) {
-        _syncService.processOutbox();
-      }
+      await _queueChange(expenseId, OpType.delete, {'id': expenseId});
 
       return const Right(null);
     } catch (e) {
       return Left(CacheFailure(e.toString()));
+    }
+  }
+
+  Future<void> _queueChange(
+    String expenseId,
+    OpType operation,
+    Map<String, dynamic> payload,
+  ) async {
+    await _outboxRepository.add(
+      SyncMutationModel(
+        id: expenseId,
+        table: 'expenses',
+        operation: operation,
+        payload: payload,
+        createdAt: DateTime.now(),
+      ),
+    );
+    if ((await _connectivity.checkConnectivity()).isOnline) {
+      unawaited(_syncService.processOutbox());
     }
   }
 
@@ -119,10 +99,6 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
   ) async {
     try {
       final models = _localDataSource.getExpenses(groupId);
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       return Right([for (final e in models) e.toEntity()]);
     } catch (e) {
       return Left(CacheFailure(e.toString()));
@@ -133,7 +109,7 @@ class GroupExpensesRepositoryImpl implements GroupExpensesRepository {
   Future<Either<Failure, void>> syncExpenses(String groupId) async {
     try {
       final connectivityResult = await _connectivity.checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.none)) {
+      if (!connectivityResult.isOnline) {
         return const Right(null);
       }
 

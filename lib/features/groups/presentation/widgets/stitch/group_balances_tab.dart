@@ -23,7 +23,13 @@ import 'package:expense_tracker/core/utils/app_dialogs.dart';
 class GroupBalancesTab extends StatefulWidget {
   final String groupId;
 
-  const GroupBalancesTab({super.key, required this.groupId});
+  final String currency;
+
+  const GroupBalancesTab({
+    super.key,
+    required this.groupId,
+    required this.currency,
+  });
 
   @override
   State<GroupBalancesTab> createState() => _GroupBalancesTabState();
@@ -99,7 +105,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
     String title;
     Color color;
     String amountText =
-        '${myNetBalance.abs().toStringAsFixed(2)} INR'; // Assume INR for now
+        '${myNetBalance.abs().toStringAsFixed(2)} ${widget.currency}';
 
     if (myNetBalance < 0) {
       title = 'You owe';
@@ -170,7 +176,11 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
                 ? null
                 : () {
                     context.read<NudgeBloc>().add(
-                      SendNudge(groupId: widget.groupId, debt: debt),
+                      SendNudge(
+                        groupId: widget.groupId,
+                        debt: debt,
+                        currency: widget.currency,
+                      ),
                     );
                   },
           );
@@ -208,7 +218,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
             receiverName: debt.toUserName,
             receiverUpiId: debt.toUserUpi,
             amount: debt.amount,
-            currency: 'INR', // Defaulting to INR based on earlier logic
+            currency: widget.currency,
             onSettled: () {
               context.read<GroupBalancesBloc>().add(
                 ApplyOptimisticSettlement(

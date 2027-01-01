@@ -6,10 +6,9 @@ import 'package:expense_tracker/features/expenses/data/datasources/expense_local
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
-import 'package:expense_tracker/main.dart'; // Import logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
-import 'package:collection/collection.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/features/expenses/domain/utils/split_engine.dart';
 import 'package:expense_tracker/core/sync/outbox_repository.dart';
@@ -372,8 +371,9 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
   ) async {
     try {
       final existing = await localDataSource.getExpenseById(expenseId);
-      if (existing == null)
+      if (existing == null) {
         return const Left(CacheFailure("Expense not found"));
+      }
 
       // We can't use copyWith easily on Model as it doesn't exist, constructing new one
       final updated = ExpenseModel(
@@ -408,10 +408,6 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
   ) async {
     try {
       final all = await localDataSource.getExpenses();
-      // ⚡ Bolt Performance Optimization
-      // Problem: `where(...).toList()` iterates the entire list and creates a sublist.
-      // Solution: Iterate once directly, skipping the intermediate list allocation.
-      // Impact: Reduces GC pressure and improves speed of category reassignment.
       int updatedCount = 0;
       List<Future<void>> futures = [];
       for (var m in all) {

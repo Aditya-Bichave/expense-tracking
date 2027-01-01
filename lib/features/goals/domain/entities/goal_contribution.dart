@@ -1,4 +1,3 @@
-// lib/features/goals/domain/entities/goal_contribution.dart
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 

@@ -16,14 +16,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
-import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/ui_kit/foundation/ui_enums.dart';
 
 class IncomeVsExpensePage extends StatefulWidget {
   const IncomeVsExpensePage({super.key});
@@ -183,21 +181,24 @@ class _IncomeVsExpensePageState extends State<IncomeVsExpensePage> {
       },
       body: BlocBuilder<IncomeExpenseReportBloc, IncomeExpenseReportState>(
         builder: (context, state) {
-          if (state is IncomeExpenseReportLoading)
+          if (state is IncomeExpenseReportLoading) {
             return const Center(child: AppLoadingIndicator());
-          if (state is IncomeExpenseReportError)
+          }
+          if (state is IncomeExpenseReportError) {
             return Center(
               child: AppText(
                 "Error: ${state.message}",
                 color: kit.colors.error,
               ),
             );
+          }
           if (state is IncomeExpenseReportLoaded) {
             final reportData = state.reportData;
-            if (reportData.periodData.isEmpty)
+            if (reportData.periodData.isEmpty) {
               return const Center(
                 child: AppText("No income or expense data for this period."),
               );
+            }
 
             Widget chartWidget = IncomeExpenseBarChart(
               data: reportData.periodData,

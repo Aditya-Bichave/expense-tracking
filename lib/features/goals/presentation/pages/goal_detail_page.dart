@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/pages/goal_detail_page.dart
 import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
@@ -18,7 +17,7 @@ import 'package:expense_tracker/features/goals/presentation/widgets/contribution
 import 'package:expense_tracker/features/goals/presentation/widgets/log_contribution_sheet.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/goal_contribution_chart.dart'; // Import chart
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -318,7 +317,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     AppModeTheme? modeTheme,
     UIMode uiMode,
   ) {
-    final theme = Theme.of(context);
     final settings = context.watch<SettingsBloc>().state;
 
     if (_isLoadingContributions) {

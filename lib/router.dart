@@ -23,7 +23,6 @@ import 'package:expense_tracker/features/groups/domain/entities/group_entity.dar
 import 'package:expense_tracker/features/goals/presentation/pages/add_edit_goal_page.dart';
 import 'package:expense_tracker/features/goals/presentation/pages/goal_detail_page.dart';
 import 'package:expense_tracker/features/income/domain/entities/income.dart';
-import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_rule.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/add_edit_recurring_rule_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/recurring_rule_list_page.dart';
 import 'package:expense_tracker/features/reports/presentation/bloc/budget_performance_report/budget_performance_report_bloc.dart';
@@ -45,9 +44,8 @@ import 'package:expense_tracker/features/transactions/domain/entities/transactio
 import 'package:expense_tracker/features/transactions/presentation/pages/add_edit_transaction_page.dart';
 import 'package:expense_tracker/features/transactions/presentation/pages/transaction_detail_page.dart';
 import 'package:expense_tracker/features/transactions/presentation/pages/transaction_list_page.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/main_shell.dart';
-import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -623,12 +621,13 @@ class AppRouter {
     }
     // Validate ID if initialData has one
     String? extraId;
-    if (initialData is TransactionEntity)
+    if (initialData is TransactionEntity) {
       extraId = initialData.id;
-    else if (initialData is Expense)
+    } else if (initialData is Expense) {
       extraId = initialData.id;
-    else if (initialData is Income)
+    } else if (initialData is Income) {
       extraId = initialData.id;
+    }
 
     if (transactionId != null && extraId != null && transactionId != extraId) {
       log.warning(

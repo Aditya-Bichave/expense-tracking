@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 import 'package:faker/faker.dart';
 
 /// Global faker instance for generating deterministic test data when a seed is

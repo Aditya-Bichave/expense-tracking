@@ -4,7 +4,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:simple_logger/simple_logger.dart';
 import 'dart:convert';
-import 'dart:typed_data';
 
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 

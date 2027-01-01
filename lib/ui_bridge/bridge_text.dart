@@ -1,4 +1,3 @@
-// lib/ui_bridge/bridge_text.dart
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
 

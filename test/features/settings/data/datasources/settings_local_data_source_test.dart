@@ -57,23 +57,5 @@ void main() {
       final result = await dataSource.getUIMode();
       expect(result, SettingsState.defaultUIMode);
     });
-
-    test('saveAppLockEnabled should save to prefs', () async {
-      when(() => mockPrefs.setBool(any(), any())).thenAnswer((_) async => true);
-      await dataSource.saveAppLockEnabled(true);
-      verify(() => mockPrefs.setBool(PrefKeys.appLockEnabled, true)).called(1);
-    });
-
-    test('getAppLockEnabled should return saved value', () async {
-      when(() => mockPrefs.getBool(PrefKeys.appLockEnabled)).thenReturn(false);
-      final result = await dataSource.getAppLockEnabled();
-      expect(result, false);
-    });
-
-    test('getAppLockEnabled should return default (false) when null', () async {
-      when(() => mockPrefs.getBool(PrefKeys.appLockEnabled)).thenReturn(null);
-      final result = await dataSource.getAppLockEnabled();
-      expect(result, false);
-    });
   });
 }

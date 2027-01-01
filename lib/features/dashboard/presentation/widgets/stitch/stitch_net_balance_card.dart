@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_net_balance_card.dart
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
@@ -6,9 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'dart:ui';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart'; // Import AppCard (though we might use Container for custom style)
+// Import AppCard (though we might use Container for custom style)
 import 'package:expense_tracker/ui_bridge/bridge_text.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_bridge/bridge_decoration.dart';
 
