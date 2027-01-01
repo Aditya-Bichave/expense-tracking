@@ -15,8 +15,6 @@ import 'package:expense_tracker/features/categories/domain/usecases/apply_catego
 import 'package:expense_tracker/features/categories/domain/usecases/categorize_transaction.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/delete_custom_category.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/get_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_expense_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_income_categories.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/save_user_categorization_history.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/update_custom_category.dart';
 import 'package:expense_tracker/features/categories/presentation/bloc/category_management/category_management_bloc.dart';
@@ -63,8 +61,6 @@ class CategoriesDependencies {
     );
     // Use Cases
     sl.registerLazySingleton(() => GetCategoriesUseCase(sl()));
-    sl.registerLazySingleton(() => GetExpenseCategoriesUseCase(sl()));
-    sl.registerLazySingleton(() => GetIncomeCategoriesUseCase(sl()));
     sl.registerLazySingleton(
       () => AddCustomCategoryUseCase(sl(), sl()),
     ); // Inject Uuid

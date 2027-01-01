@@ -142,8 +142,13 @@ Future<void> _loadRoboto() async {
   final fonts = Directory(
     '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts',
   );
+  // The names differ in case between systems.
+  final files = {
+    for (final file in fonts.listSync().whereType<File>())
+      file.uri.pathSegments.last.toLowerCase(): file,
+  };
   Future<ByteData> read(String name) async =>
-      ByteData.sublistView(File('${fonts.path}/$name.ttf').readAsBytesSync());
+      ByteData.sublistView(files['$name.ttf']!.readAsBytesSync());
   final loaders = [
     FontLoader('Roboto')
       ..addFont(read('roboto-regular'))

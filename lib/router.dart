@@ -1,5 +1,6 @@
 import 'package:expense_tracker/features/analysis/presentation/analysis_cubit.dart';
-import 'package:expense_tracker/features/analysis/presentation/analysis_page.dart';
+import 'package:expense_tracker/features/analysis/presentation/analysis_page.dart'
+    deferred as analysis;
 import 'dart:async';
 
 import 'package:expense_tracker/core/auth/session_cubit.dart';
@@ -9,7 +10,8 @@ import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/screens/initial_setup_screen.dart';
 import 'package:expense_tracker/features/accounts/presentation/pages/accounts_tab_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/pages/add_edit_account_page.dart';
-import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
+import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart'
+    deferred as wizard;
 import 'package:expense_tracker/features/auth/presentation/pages/e2e_bypass_page.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/lock_screen.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/login_page.dart';
@@ -24,26 +26,34 @@ import 'package:expense_tracker/features/categories/presentation/pages/category_
 import 'package:expense_tracker/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:expense_tracker/features/goals/presentation/pages/add_edit_goal_page.dart';
 import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
-import 'package:expense_tracker/features/groups/presentation/pages/create_group_page.dart';
-import 'package:expense_tracker/features/groups/presentation/pages/group_detail_page.dart';
+import 'package:expense_tracker/features/groups/presentation/pages/create_group_page.dart'
+    deferred as create_group;
+import 'package:expense_tracker/features/groups/presentation/pages/group_detail_page.dart'
+    deferred as group_detail;
 import 'package:expense_tracker/features/groups/presentation/pages/group_list_page.dart';
 import 'package:expense_tracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:expense_tracker/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/add_edit_recurring_rule_page.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/pages/recurring_rule_list_page.dart';
-import 'package:expense_tracker/features/savings/presentation/pages/savings_lab_page.dart';
+import 'package:expense_tracker/features/savings/presentation/pages/savings_lab_page.dart'
+    deferred as savings_lab;
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/features/subscription/presentation/upgrade_page.dart';
-import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart';
+import 'package:expense_tracker/features/subscription/presentation/upgrade_page.dart'
+    deferred as upgrade;
+import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart'
+    deferred as about;
 import 'package:expense_tracker/features/settings/presentation/pages/settings_page.dart';
-import 'package:expense_tracker/features/settings/presentation/pages/trash_bin_page.dart';
+import 'package:expense_tracker/features/settings/presentation/pages/trash_bin_page.dart'
+    deferred as trash;
 import 'package:expense_tracker/features/transactions/presentation/pages/add_edit_transaction_page.dart';
 import 'package:expense_tracker/features/transactions/presentation/pages/transaction_list_page.dart';
 import 'package:expense_tracker/main_shell.dart';
 import 'package:expense_tracker/router/e2e_route_observer.dart';
 import 'package:expense_tracker/router/entity_pages.dart';
+import 'package:expense_tracker/router/lazy_page.dart';
 import 'package:expense_tracker/router/report_routes.dart';
-import 'package:expense_tracker/ui_kit/showcase/ui_kit_showcase_page.dart';
+import 'package:expense_tracker/ui_kit/showcase/ui_kit_showcase_page.dart'
+    deferred as showcase;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -140,7 +150,10 @@ class AppRouter {
     routes: [
       GoRoute(
         path: '/ui-kit',
-        builder: (context, state) => const UiKitShowcasePage(),
+        builder: (context, state) => LazyPage(
+          load: showcase.loadLibrary,
+          builder: (_) => showcase.UiKitShowcasePage(),
+        ),
       ),
       GoRoute(
         path: '/login-callback',
@@ -185,27 +198,39 @@ class AppRouter {
         path: RouteNames.addExpenseWizard,
         name: RouteNames.addExpenseWizard,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const AddExpenseWizardPage(),
+        builder: (context, state) => LazyPage(
+          load: wizard.loadLibrary,
+          builder: (_) => wizard.AddExpenseWizardPage(),
+        ),
       ),
       GoRoute(
         path: RouteNames.analysis,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => BlocProvider(
           create: (_) => sl<AnalysisCubit>()..load(),
-          child: const AnalysisPage(),
+          child: LazyPage(
+            load: analysis.loadLibrary,
+            builder: (_) => analysis.AnalysisPage(),
+          ),
         ),
       ),
       GoRoute(
         path: RouteNames.savingsLab,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const SavingsLabPage(),
+        builder: (context, state) => LazyPage(
+          load: savings_lab.loadLibrary,
+          builder: (_) => savings_lab.SavingsLabPage(),
+        ),
       ),
       GoRoute(
         path: RouteNames.upgrade,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => UpgradePage(
-          returnedFromCheckout:
-              state.uri.queryParameters['checkout'] == 'success',
+        builder: (context, state) => LazyPage(
+          load: upgrade.loadLibrary,
+          builder: (_) => upgrade.UpgradePage(
+            returnedFromCheckout:
+                state.uri.queryParameters['checkout'] == 'success',
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -298,22 +323,32 @@ class AppRouter {
                   GoRoute(
                     path: 'create',
                     name: RouteNames.groupCreate,
-                    builder: (context, state) => const CreateGroupPage(),
+                    builder: (context, state) => LazyPage(
+                      load: create_group.loadLibrary,
+                      builder: (_) => create_group.CreateGroupPage(),
+                    ),
                   ),
                   GoRoute(
                     path: ':id',
                     name: RouteNames.groupDetail,
-                    builder: (context, state) =>
-                        GroupDetailPage(groupId: state.pathParameters['id']!),
+                    builder: (context, state) => LazyPage(
+                      load: group_detail.loadLibrary,
+                      builder: (_) => group_detail.GroupDetailPage(
+                        groupId: state.pathParameters['id']!,
+                      ),
+                    ),
                     routes: [
                       GoRoute(
                         path: 'edit',
                         name: RouteNames.groupEdit,
-                        builder: (context, state) => CreateGroupPage(
-                          groupId: state.pathParameters['id']!,
-                          initialGroup: state.extra is GroupEntity
-                              ? state.extra as GroupEntity
-                              : null,
+                        builder: (context, state) => LazyPage(
+                          load: create_group.loadLibrary,
+                          builder: (_) => create_group.CreateGroupPage(
+                            groupId: state.pathParameters['id']!,
+                            initialGroup: state.extra is GroupEntity
+                                ? state.extra as GroupEntity
+                                : null,
+                          ),
                         ),
                       ),
                     ],
@@ -467,13 +502,19 @@ class AppRouter {
                     path: RouteNames.about,
                     name: RouteNames.about,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const AboutPage(),
+                    builder: (context, state) => LazyPage(
+                      load: about.loadLibrary,
+                      builder: (_) => about.AboutPage(),
+                    ),
                   ),
                   GoRoute(
                     path: RouteNames.trashBin,
                     name: RouteNames.trashBin,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const TrashBinPage(),
+                    builder: (context, state) => LazyPage(
+                      load: trash.loadLibrary,
+                      builder: (_) => trash.TrashBinPage(),
+                    ),
                   ),
                 ],
               ),

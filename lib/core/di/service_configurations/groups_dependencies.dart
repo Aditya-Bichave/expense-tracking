@@ -1,5 +1,4 @@
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/core/network/supabase_client_provider.dart';
 import 'package:expense_tracker/features/groups/data/datasources/groups_local_data_source.dart';
 import 'package:expense_tracker/features/groups/data/datasources/groups_remote_data_source.dart';
 import 'package:expense_tracker/features/groups/data/models/group_model.dart';
