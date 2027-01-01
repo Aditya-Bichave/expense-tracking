@@ -115,33 +115,4 @@ void main() {
       verify(() => mockDataSource.saveSelectedCountryCode('GB')).called(1);
     });
   });
-
-  group('CurrencySymbol', () {
-    test('getCurrencySymbol returns correct symbol for country code', () async {
-      when(
-        () => mockDataSource.getSelectedCountryCode(),
-      ).thenAnswer((_) async => 'US');
-      final result = await repository.getCurrencySymbol();
-      // Assuming AppCountries.getCurrencyForCountry('US') returns '$'
-      expect(result, const Right('\$'));
-    });
-
-    test('getCurrencySymbol defaults if country code fetch fails', () async {
-      when(
-        () => mockDataSource.getSelectedCountryCode(),
-      ).thenThrow(Exception('Error'));
-      // The repo catches this exception in getSelectedCountryCode, returning Left.
-      // Wait, repository.getSelectedCountryCode returns Either.
-      // But getCurrencySymbol calls getSelectedCountryCode (the repo method).
-      // Let's look at getCurrencySymbol implementation again.
-      // it calls `await getSelectedCountryCode()`. This calls `this.getSelectedCountryCode()`.
-      // So if I mock `mockDataSource.getSelectedCountryCode()` to throw,
-      // `repository.getSelectedCountryCode()` returns `Left`.
-      // `getCurrencySymbol` handles the fold.
-
-      final result = await repository.getCurrencySymbol();
-      // It should return default currency (likely $)
-      expect(result.isRight(), true);
-    });
-  });
 }

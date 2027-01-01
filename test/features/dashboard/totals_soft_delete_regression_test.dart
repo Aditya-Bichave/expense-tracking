@@ -9,19 +9,15 @@ import 'package:expense_tracker/features/expenses/data/repositories/expense_repo
 import 'package:expense_tracker/features/income/data/repositories/income_repository_impl.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockBox<T> extends Mock implements Box<T> {}
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
 void main() {
   late ExpenseRepositoryImpl expenseRepository;
   late IncomeRepositoryImpl incomeRepository;
   late MockCategoryRepository mockCategoryRepository;
-  late MockSupabaseClient mockSupabaseClient;
 
   final activeExpense = ExpenseModel(
     id: 'exp1',
@@ -63,12 +59,10 @@ void main() {
     when(() => expenseBox.values).thenReturn([activeExpense, deletedExpense]);
     when(() => incomeBox.values).thenReturn([activeIncome, deletedIncome]);
     mockCategoryRepository = MockCategoryRepository();
-    mockSupabaseClient = MockSupabaseClient();
 
     expenseRepository = ExpenseRepositoryImpl(
       localDataSource: HiveExpenseLocalDataSource(expenseBox),
       categoryRepository: mockCategoryRepository,
-      supabaseClient: mockSupabaseClient,
     );
 
     incomeRepository = IncomeRepositoryImpl(

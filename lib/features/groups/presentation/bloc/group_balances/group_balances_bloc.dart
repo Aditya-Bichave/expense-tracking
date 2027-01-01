@@ -97,7 +97,13 @@ class GroupBalancesBloc extends Bloc<GroupBalancesEvent, GroupBalancesState> {
       }
     } catch (e, s) {
       _log.severe('Failed to fetch group balances', e, s);
-      emit(const GroupBalancesError('Could not load balances. Try again.'));
+      final shown = state;
+      // Balances that could not be refreshed are still worth more than none.
+      emit(
+        shown is GroupBalancesLoaded
+            ? shown.copyWith(isRefreshing: false)
+            : const GroupBalancesError('Could not load balances. Try again.'),
+      );
     }
   }
 

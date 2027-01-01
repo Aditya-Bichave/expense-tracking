@@ -19,6 +19,7 @@ import 'package:expense_tracker/features/profile/data/datasources/profile_local_
 import 'package:expense_tracker/features/profile/data/models/profile_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_audit_log_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,7 +28,12 @@ class E2EBootstrap {
     if (!E2EMode.enabled) {
       return;
     }
+    await reset();
+  }
 
+  /// Replaces everything stored on this device with the demo data.
+  @visibleForTesting
+  static Future<void> reset() async {
     log.info('[E2EBootstrap] Resetting local test state.');
 
     final prefs = sl<SharedPreferences>();

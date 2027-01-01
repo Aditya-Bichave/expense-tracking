@@ -7,7 +7,6 @@ import 'package:expense_tracker/features/expenses/domain/repositories/expense_re
 import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'package:expense_tracker/features/expenses/domain/usecases/delete_expense.dart';
 import 'package:expense_tracker/features/expenses/domain/usecases/update_expense.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'; // Import SupabaseClient
 
 class ExpensesDependencies {
   static void register() {
@@ -23,7 +22,6 @@ class ExpensesDependencies {
       () => ExpenseRepositoryImpl(
         localDataSource: sl(),
         categoryRepository: sl(),
-        supabaseClient: sl<SupabaseClient>(), // Inject SupabaseClient
       ),
     );
 

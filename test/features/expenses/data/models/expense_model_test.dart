@@ -67,30 +67,6 @@ void main() {
       splits: const [tSplit],
     );
 
-    test('toRpcJson generates correct payload', () {
-      final json = tExpenseModel.toRpcJson();
-
-      expect(json['p_group_id'], 'grp1');
-      expect(json['p_created_by'], 'user1');
-      expect(json['p_amount_total'], 100.00);
-      expect(json['p_currency'], 'USD');
-      expect(json['p_description'], 'Dinner');
-      expect(json['p_notes'], 'Yummy');
-      expect(json['p_expense_date'], isNotNull);
-
-      final payers = json['p_payers'] as List;
-      expect(payers.length, 1);
-      expect(payers[0]['user_id'], 'user1');
-      expect(payers[0]['amount_paid'], 100.00);
-
-      final splits = json['p_splits'] as List;
-      expect(splits.length, 1);
-      expect(splits[0]['user_id'], 'user1');
-      expect(splits[0]['share_type'], 'EQUAL');
-      expect(splits[0]['share_value'], 1.0);
-      expect(splits[0]['computed_amount'], 100.00);
-    });
-
     test('fromEntity creates correct model', () {
       final result = ExpenseModel.fromEntity(tExpenseEntity);
 

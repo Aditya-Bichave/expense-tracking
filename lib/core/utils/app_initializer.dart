@@ -34,7 +34,12 @@ class AppInitializer {
     // Supabase must be up before the service locator, which resolves clients
     // from it while registering dependencies.
     await SupabaseClientProvider.initialize();
+    await openLocalData();
+  }
 
+  /// Opens what is stored on this device and brings it up to date.
+  @visibleForTesting
+  static Future<void> openLocalData() async {
     final secureStorageService = SecureStorageService();
     final encryptionKey = await secureStorageService.getHiveKey();
     final boxes = await initHiveBoxes(encryptionKey);

@@ -140,37 +140,4 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
     }
   }
-
-  @override
-  Future<Either<Failure, String>> getCurrencySymbol() async {
-    try {
-      final codeEither = await getSelectedCountryCode();
-      return await codeEither.fold(
-        (failure) {
-          log.warning(
-            "[SettingsRepo] Failed to get country code for currency derivation: ${failure.message}. Defaulting.",
-          );
-          // *** FIXED: Call the method from AppCountries ***
-          return Right(
-            AppCountries.getCurrencyForCountry(AppCountries.defaultCountryCode),
-          );
-        },
-        (code) {
-          // *** FIXED: Call the method from AppCountries ***
-          final symbol = AppCountries.getCurrencyForCountry(code);
-          return Right(symbol);
-        },
-      );
-    } catch (e, s) {
-      log.log(
-        Level.SEVERE,
-        '[SettingsRepo] Unexpected error deriving currency symbol$e$s',
-      );
-      return Left(
-        SettingsFailure(
-          'Unexpected error deriving currency symbol: ${e.toString()}',
-        ),
-      );
-    }
-  }
 }

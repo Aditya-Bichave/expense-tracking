@@ -43,7 +43,4 @@ abstract class ExpenseRepository {
     String oldCategoryId,
     String newCategoryId,
   );
-
-  // New method for Split Brain transaction
-  Future<Either<Failure, Expense>> createExpenseTransaction(Expense expense);
 }

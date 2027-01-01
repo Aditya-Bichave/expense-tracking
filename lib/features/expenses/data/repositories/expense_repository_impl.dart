@@ -9,18 +9,14 @@ import 'package:expense_tracker/features/expenses/domain/repositories/expense_re
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:expense_tracker/features/expenses/domain/utils/split_engine.dart';
 
 class ExpenseRepositoryImpl implements ExpenseRepository {
   final ExpenseLocalDataSource localDataSource;
   final CategoryRepository categoryRepository;
-  final SupabaseClient supabaseClient;
 
   ExpenseRepositoryImpl({
     required this.localDataSource,
     required this.categoryRepository,
-    required this.supabaseClient,
   });
 
   Future<Either<Failure, Expense>> _hydrateSingleModel(
@@ -328,58 +324,6 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       await Future.wait(futures);
       return Right(updatedCount);
     } catch (e) {
-      return Left(UnexpectedFailure(e.toString()));
-    }
-  }
-
-  // --- NEW METHOD ---
-  @override
-  Future<Either<Failure, Expense>> createExpenseTransaction(
-    Expense expense,
-  ) async {
-    log.info("[ExpenseRepo] creating expense transaction via RPC");
-    try {
-      // 1. Validate with SplitEngine
-      log.info("[ExpenseRepo] Validating splits locally...");
-      SplitEngine.calculateSplits(
-        totalAmount: expense.amount,
-        splits: expense.splits,
-      );
-      SplitEngine.validatePayers(
-        totalAmount: expense.amount,
-        payers: expense.payers,
-      );
-
-      // 2. Prepare payload
-      final model = ExpenseModel.fromEntity(expense);
-      final payload = model.toRpcJson();
-
-      // 3. Call RPC
-      log.info("[ExpenseRepo] Calling create_expense_transaction RPC...");
-      final String expenseId = await supabaseClient.rpc(
-        'create_expense_transaction',
-        params: payload,
-      );
-
-      log.info("[ExpenseRepo] RPC success. New ID: $expenseId");
-
-      // 4. Return updated expense
-      final updatedExpense = expense.copyWith(id: expenseId);
-
-      // Optionally save to local?
-      // await localDataSource.addExpense(ExpenseModel.fromEntity(updatedExpense));
-
-      return Right(updatedExpense);
-    } on PostgrestException catch (e, s) {
-      log.severe("Exception in repository: $e\n$s");
-      log.severe("[ExpenseRepo] RPC Failed: ${e.message}");
-      return Left(ServerFailure('Supabase Error: ${e.message}'));
-    } on ValidationException catch (e, s) {
-      log.severe("Exception in repository: $e\n$s");
-      log.warning("[ExpenseRepo] Validation Failed: ${e.message}");
-      return Left(ValidationFailure(e.message));
-    } catch (e, s) {
-      log.severe("[ExpenseRepo] Unexpected error in transaction: $e\n$s");
       return Left(UnexpectedFailure(e.toString()));
     }
   }

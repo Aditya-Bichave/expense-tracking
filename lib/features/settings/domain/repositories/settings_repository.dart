@@ -21,7 +21,6 @@ abstract class SettingsRepository {
   // Country & Currency
   Future<Either<Failure, void>> saveSelectedCountryCode(String countryCode);
   Future<Either<Failure, String?>> getSelectedCountryCode();
-  Future<Either<Failure, String>> getCurrencySymbol();
 
   // App Lock
 }

@@ -4,20 +4,16 @@ import 'package:expense_tracker/features/expenses/data/datasources/expense_local
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/expenses/data/repositories/expense_repository_impl.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockExpenseLocalDataSource extends Mock
     implements ExpenseLocalDataSource {}
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
 void main() {
   late ExpenseRepositoryImpl repository;
   late MockExpenseLocalDataSource mockLocalDataSource;
   late MockCategoryRepository mockCategoryRepository;
-  late MockSupabaseClient mockSupabaseClient;
 
   setUpAll(() {
     registerFallbackValue(
@@ -34,12 +30,10 @@ void main() {
   setUp(() {
     mockLocalDataSource = MockExpenseLocalDataSource();
     mockCategoryRepository = MockCategoryRepository();
-    mockSupabaseClient = MockSupabaseClient();
 
     repository = ExpenseRepositoryImpl(
       localDataSource: mockLocalDataSource,
       categoryRepository: mockCategoryRepository,
-      supabaseClient: mockSupabaseClient,
     );
   });
 
