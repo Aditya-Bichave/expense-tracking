@@ -7,7 +7,7 @@ GitHub Actions. Four workflows:
 | Flutter CI (Strict) | `.github/workflows/flutter-ci.yml` | PRs to `main`, pushes to `main` |
 | Security Audit | `.github/workflows/security.yml` | PRs, pushes to `main`, weekly |
 | Supabase CI | `.github/workflows/supabase.yml` | PRs to `main`, pushes to `main` |
-| Deploy Web | `.github/workflows/deploy_web.yml` | after CI passes on `main` |
+| Deploy Web (database, functions, site) | `.github/workflows/deploy_web.yml` | after CI passes on `main` |
 
 ## Shared setup
 

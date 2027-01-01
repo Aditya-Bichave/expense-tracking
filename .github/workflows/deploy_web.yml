@@ -1,6 +1,9 @@
 name: Deploy Web
 
-# Deploys the built Flutter web app to Vercel as a prebuilt artifact.
+# Deploys the Supabase database and edge functions, then the built Flutter web
+# app to Vercel as a prebuilt artifact. In that order, so the site never expects
+# something the database does not have yet; if the database step fails, the old
+# site stays up.
 #
 # Two things changed from the previous version of this workflow, which built on
 # every push to main and committed the output back into the repository:
@@ -16,13 +19,27 @@ name: Deploy Web
 # Requires three repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID and
 # VERCEL_PROJECT_ID. See docs/core/DEPLOYMENT.md, including the one-time Vercel
 # dashboard change needed to stop the Git integration double-deploying.
+#
+# The database and functions also need the secret SUPABASE_ACCESS_TOKEN, and the
+# functions the variable ALLOWED_ORIGINS. Without them those steps are skipped
+# with a warning and only the site is deployed.
 on:
   workflow_run:
     workflows: ["Flutter CI (Strict)"]
     types: [completed]
     branches: [main]
-  # Manual re-deploy, for rolling forward without a new commit.
+  # Manual re-deploy, for rolling forward without a new commit, and the one-time
+  # database set-up described in docs/core/DEPLOYMENT.md.
   workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        default: deploy
+        options:
+          - deploy
+          - check-database
+          - adopt-migration-history
 
 concurrency:
   group: deploy-web
@@ -42,6 +59,9 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
     environment: production
+    env:
+      TASK: ${{ inputs.task || 'deploy' }}
+      HAS_SUPABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -49,9 +69,49 @@ jobs:
           # than whatever main points at now.
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
+      # The project ref is the first part of the project URL.
+      - name: Find the Supabase project
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [[ "$HAS_SUPABASE_TOKEN" != "true" ]]; then
+            if [[ "$TASK" != "deploy" ]]; then
+              echo "::error::The secret SUPABASE_ACCESS_TOKEN is not set."
+              exit 1
+            fi
+            echo "::warning title=Database not deployed::The secret SUPABASE_ACCESS_TOKEN is not set, so only the website is deployed. See docs/core/DEPLOYMENT.md."
+            exit 0
+          fi
+          if [[ ! "$SUPABASE_URL" =~ ^https://([a-z0-9]{20})\.supabase\.co/?$ ]]; then
+            echo "::error::SUPABASE_URL does not look like https://<project ref>.supabase.co"
+            exit 1
+          fi
+          echo "SUPABASE_TARGET=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+
+      - name: Install Supabase CLI
+        if: env.HAS_SUPABASE_TOKEN == 'true'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+
+      - name: Check the database
+        if: env.TASK == 'check-database'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: bash ci/scripts/supabase_database.sh check
+
+      - name: Record migrations that were applied by hand
+        if: env.TASK == 'adopt-migration-history'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: bash ci/scripts/supabase_database.sh adopt
+
       - uses: ./.github/actions/setup-flutter
+        if: env.TASK == 'deploy'
 
       - name: Build web
+        if: env.TASK == 'deploy'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -64,6 +124,7 @@ jobs:
       # build of its own -- it has no Flutter toolchain, which is why the output
       # used to be committed in the first place.
       - name: Assemble Vercel build output
+        if: env.TASK == 'deploy'
         run: |
           set -euo pipefail
           mkdir -p .vercel/output/static
@@ -85,9 +146,33 @@ jobs:
           echo "Static files: $(find .vercel/output/static -type f | wc -l)"
 
       - name: Install Vercel CLI
+        if: env.TASK == 'deploy'
         run: npm install --global vercel@48.2.0
 
+      # After the build, so a broken build changes nothing in production.
+      - name: Update the database
+        if: env.TASK == 'deploy' && env.HAS_SUPABASE_TOKEN == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: bash ci/scripts/supabase_database.sh apply
+
+      # Without ALLOWED_ORIGINS the functions would refuse every browser.
+      - name: Deploy edge functions
+        if: env.TASK == 'deploy' && env.HAS_SUPABASE_TOKEN == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ALLOWED_ORIGINS" ]]; then
+            echo "::warning title=Edge functions not deployed::The variable ALLOWED_ORIGINS is not set. See docs/core/DEPLOYMENT.md."
+            exit 0
+          fi
+          supabase secrets set "ALLOWED_ORIGINS=$ALLOWED_ORIGINS" --yes --remote="$SUPABASE_TARGET"
+          supabase functions deploy --use-api --yes --remote="$SUPABASE_TARGET"
+
       - name: Deploy to Vercel
+        if: env.TASK == 'deploy'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}

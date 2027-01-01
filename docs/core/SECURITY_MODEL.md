@@ -33,7 +33,7 @@ The policies live in `supabase/migrations`; `20270101000000_security_hardening.s
 *   The `receipts` and `settlement_proofs` storage buckets are private. The database stores paths, not links. No screen shows these files yet; one that does must ask for a signed URL.
 *   Edge functions accept browser calls only from the origins in the `ALLOWED_ORIGINS` secret (comma separated).
 
-Migrations and edge functions are not deployed by CI. Apply the migration before deploying the functions.
+The Deploy Web workflow applies migrations and then deploys the functions, once it is set up as described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 3. Data Protection
 *   **Local Storage (Hive)**:
