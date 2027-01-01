@@ -142,16 +142,16 @@ class _BudgetFormState extends State<BudgetForm> {
 
   void _showCategoryMultiSelect(BuildContext context) {
     final theme = Theme.of(context);
-    final expenseCategories = widget.availableCategories
-        .where(
-          (cat) =>
-              cat.type == CategoryType.expense &&
-              cat.id != Category.uncategorized.id,
-        )
-        .toList();
-    final items = expenseCategories
-        .map((category) => MultiSelectItem<String>(category.id, category.name))
-        .toList();
+    // ⚡ Bolt Performance Optimization
+    // Problem: `.where().toList()` and `.map().toList()` chains create intermediate iterables.
+    // Solution: Use a single collection `[for ... if ...]` comprehension.
+    // Impact: Reduces garbage collection pressure when opening category multi-select.
+    final items = [
+      for (var cat in widget.availableCategories)
+        if (cat.type == CategoryType.expense &&
+            cat.id != Category.uncategorized.id)
+          MultiSelectItem<String>(cat.id, cat.name),
+    ];
     // ⚡ Bolt Performance Optimization
     // Problem: .any() inside .where() creates an O(N*M) time complexity loop during dialog opening
     // Solution: Precompute a Set of valid item values for O(1) lookups

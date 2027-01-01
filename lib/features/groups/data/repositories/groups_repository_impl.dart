@@ -158,7 +158,11 @@ class GroupsRepositoryImpl implements GroupsRepository {
   ) async {
     try {
       final models = _localDataSource.getGroupMembers(groupId);
-      return Right(models.map((model) => model.toEntity()).toList());
+      // ⚡ Bolt Performance Optimization
+      // Problem: `.map().toList()` creates an intermediate iterable.
+      // Solution: Use a list comprehension to map items directly.
+      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
+      return Right([for (final model in models) model.toEntity()]);
     } catch (e, s) {
       log.severe("Exception in repository: $e\n$s");
       if (e is Failure) {
@@ -185,11 +189,15 @@ class GroupsRepositoryImpl implements GroupsRepository {
       await _localDataSource.saveGroups(remoteGroups);
 
       final remoteGroupIds = remoteGroups.map((group) => group.id).toSet();
-      final staleGroupIds = _localDataSource
-          .getGroups()
-          .where((group) => !remoteGroupIds.contains(group.id))
-          .map((group) => group.id)
-          .toList();
+      // ⚡ Bolt Performance Optimization
+      // Problem: `.where(...).map(...).toList()` chains create multiple intermediate iterables and closures, causing O(N) memory allocations and GC pressure.
+      // Solution: Use a direct Dart list comprehension to filter and map in a single pass.
+      // Impact: Reduces garbage collection pressure and memory allocations during sync.
+      final localGroups = _localDataSource.getGroups();
+      final staleGroupIds = [
+        for (final group in localGroups)
+          if (!remoteGroupIds.contains(group.id)) group.id,
+      ];
       if (staleGroupIds.isNotEmpty) {
         await _localDataSource.deleteGroups(staleGroupIds);
         await Future.wait(
@@ -272,7 +280,11 @@ class GroupsRepositoryImpl implements GroupsRepository {
   }
 
   List<GroupEntity> _mapAndSortGroups(List<GroupModel> models) {
-    final groups = models.map((model) => model.toEntity()).toList();
+    // ⚡ Bolt Performance Optimization
+    // Problem: `.map().toList()` creates an intermediate iterable.
+    // Solution: Use a list comprehension to map items directly.
+    // Impact: Reduces GC pressure by avoiding intermediate object allocation.
+    final groups = [for (final model in models) model.toEntity()];
     groups.sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
     return groups;
   }
@@ -290,9 +302,11 @@ class GroupsRepositoryImpl implements GroupsRepository {
   }
 
   Future<void> _cleanupGroupLocally(String groupId) async {
-    await _localDataSource.deleteGroup(groupId);
-    await _localDataSource.deleteGroupMembers(groupId);
-    await _groupExpensesLocalDataSource.deleteExpensesForGroup(groupId);
+    await Future.wait([
+      _localDataSource.deleteGroup(groupId),
+      _localDataSource.deleteGroupMembers(groupId),
+      _groupExpensesLocalDataSource.deleteExpensesForGroup(groupId),
+    ]);
   }
 
   Future<void> _syncRemoteMembersForGroup(GroupModel group) {
