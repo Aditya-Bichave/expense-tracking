@@ -59,7 +59,7 @@ does not hide the state of the others.
 - `ci/scripts/check_coverage_floor.sh` enforces `ci/coverage-floor.txt`. Below the
   floor fails. More than 1 point above it warns, asking you to raise the floor —
   that ratchet is what stops coverage sagging against a fixed threshold forever.
-- `diff-cover` requires **80%** coverage on changed lines (PRs only).
+- `diff-cover` requires **90%** coverage on changed lines (PRs only).
 
 **`web-build`** — `flutter build web --release`, then the bundle-size budget in
 `ci/budgets.json`.

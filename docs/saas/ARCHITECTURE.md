@@ -90,14 +90,15 @@ phone app too.
 
 In the order it should be done:
 
-1. **Cloud backup of personal data.** Only groups and their expenses sync. Personal
-   transactions, budgets and goals live on one device, so a paying user who loses a
-   phone loses them unless they made a backup file. Solve this before charging.
-2. Terms, privacy policy and refund policy, linked from the upgrade page.
-3. In-app purchase for Android and iOS.
-4. Server-side checks for the first feature that costs money to run.
-5. Error and uptime monitoring, and daily database backups (a paid Supabase plan).
-6. Family plan, bank import, receipt scanning.
+1. Terms, privacy policy and refund policy, linked from the upgrade page. The links in
+   the app still point to example pages.
+2. In-app purchase for Android and iOS.
+3. Server-side checks for the first feature that costs money to run.
+4. Error and uptime monitoring, and daily database backups (a paid Supabase plan).
+5. Family plan, bank import, receipt scanning.
+
+Cloud backup of personal entries is built: see "What goes to the server" in
+[the architecture document](../core/ARCHITECTURE.md).
 
 ## Cost to run
 

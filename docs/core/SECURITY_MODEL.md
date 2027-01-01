@@ -41,7 +41,8 @@ The Deploy Web workflow applies migrations and then deploys the functions, once 
     *   Encryption keys are generated and stored securely via `flutter_secure_storage`.
     *   `HiveKeyCorruptionException` (unreadable or missing key) stops startup on a recovery screen. Local data is deleted only if the user chooses to reset.
     *   Logging out keeps the encryption key, so data that has not synced yet is not lost.
-    *   Backups are encrypted with a key derived from the user's password (PBKDF2, 210,000 rounds) and authenticated, so a modified file is rejected.
+    *   Backup files are encrypted with a key derived from the user's password (PBKDF2, 210,000 rounds) and authenticated, so a modified file is rejected.
+    *   Cloud backups are protected in transit and by row level security, but not end-to-end encrypted: whoever runs the database can read them. Each person can store at most 8 MB per copy and about ten copies.
 *   **Network**:
     *   All communication over HTTPS (TLS 1.2+).
     *   Supabase API keys (Anon key) are safe to expose in client code, but Service Role keys are **strictly forbidden**.

@@ -30,8 +30,12 @@ The system uses a sophisticated **Local-First Sync Strategy**:
 
 ### Key Components
 *   **Hive**: NoSQL local database. Used for fast reads and offline storage.
-*   **Supabase**: PostgreSQL backend. Handles Auth, RLS, and backup.
+*   **Supabase**: PostgreSQL backend. Handles sign-in, groups, billing and cloud backup.
 *   **GetIt**: Dependency Injection.
+
+### What goes to the server
+*   **Groups and their expenses** sync through the outbox as described above.
+*   **Personal entries** stay on the device. If cloud backup is on, `lib/features/cloud_backup` saves complete copies to `user_backups` through the `save_backup` function. If another device saved a newer copy in the meantime, the function refuses and the person chooses which copy to keep.
 
 ## Navigation
 *   **Library**: `go_router`.
