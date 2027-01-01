@@ -10,12 +10,14 @@ import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class IncomeExpenseBarChart extends StatelessWidget {
   final List<IncomeExpensePeriodData> data;
+  final IncomeExpensePeriodType periodType;
   final bool showComparison;
   final Function(int groupIndex, int rodIndex)? onTapBar;
 
   const IncomeExpenseBarChart({
     super.key,
     required this.data,
+    this.periodType = IncomeExpensePeriodType.monthly,
     this.showComparison = false,
     this.onTapBar,
   });
@@ -57,13 +59,6 @@ class IncomeExpenseBarChart extends StatelessWidget {
     if (maxY <= 0) {
       maxY = 10; // Ensure some height
     }
-
-    final isMonthly =
-        data.length > 1 &&
-        data[1].periodStart.month != data[0].periodStart.month;
-    final periodType = isMonthly
-        ? IncomeExpensePeriodType.monthly
-        : IncomeExpensePeriodType.yearly;
 
     return BarChart(
       BarChartData(

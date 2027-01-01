@@ -168,16 +168,16 @@ class TimeSeriesLineChart extends StatelessWidget {
                 spotsByX.putIfAbsent(spot.x, () => []).add(spot);
               }
 
-              // Create one tooltip item per date, showing both values if comparing
-              return spotsByX.entries.map((entry) {
-                final xValue = entry.key;
-                final spots = entry.value;
+              // One label per date with both values. The chart insists on an
+              // answer for every touched spot, so the others get none.
+              return touchedBarSpots.map((touched) {
+                final xValue = touched.x;
+                final spots = spotsByX[xValue]!;
+                if (spots.first != touched) return null;
                 final date = DateTime.fromMillisecondsSinceEpoch(
                   xValue.toInt(),
                 );
                 final dateStr = _formatTooltipDate(date, granularity);
-
-                if (spots.isEmpty) return null; // map callback
 
                 final currentSpot = spots.firstWhere(
                   (s) => s.barIndex == 0,

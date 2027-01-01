@@ -361,10 +361,7 @@ void main() {
       await tester.tap(helpCentre);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Could not open ${ExternalUrls.help}'),
-        findsOneWidget,
-      );
+      expect(find.text('Could not open ${ExternalUrls.help}'), findsOneWidget);
     });
   });
 

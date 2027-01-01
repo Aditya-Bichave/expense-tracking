@@ -204,6 +204,7 @@ class _IncomeVsExpensePageState extends State<IncomeVsExpensePage> {
 
             Widget chartWidget = IncomeExpenseBarChart(
               data: reportData.periodData,
+              periodType: reportData.periodType,
               showComparison: _showComparison,
               onTapBar: (groupIndex, rodIndex) {
                 TransactionType type;
