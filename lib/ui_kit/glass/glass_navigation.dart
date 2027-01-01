@@ -221,10 +221,14 @@ class GlassNavRail extends StatelessWidget {
             width: 184,
             child: ListView(
               children: [
-                FilledButton.icon(
-                  onPressed: onAdd,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(addTooltip, overflow: TextOverflow.ellipsis),
+                // The full text would be cut off here.
+                Tooltip(
+                  message: addTooltip,
+                  child: FilledButton.icon(
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Add'),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 for (final (index, destination) in destinations.indexed)
