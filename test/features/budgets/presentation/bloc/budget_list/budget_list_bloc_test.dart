@@ -28,7 +28,6 @@ class MockExpenseRepository extends Mock implements ExpenseRepository {}
 void main() {
   late BudgetListBloc bloc;
   late MockGetBudgetsUseCase mockGetBudgetsUseCase;
-  late MockBudgetRepository mockBudgetRepository;
   late MockDeleteBudgetUseCase mockDeleteBudgetUseCase;
   late MockExpenseRepository mockExpenseRepository;
   late StreamController<DataChangedEvent> dataChangeController;
@@ -50,7 +49,6 @@ void main() {
 
   setUp(() {
     mockGetBudgetsUseCase = MockGetBudgetsUseCase();
-    mockBudgetRepository = MockBudgetRepository();
     mockDeleteBudgetUseCase = MockDeleteBudgetUseCase();
     mockExpenseRepository = MockExpenseRepository();
     dataChangeController = StreamController<DataChangedEvent>.broadcast();

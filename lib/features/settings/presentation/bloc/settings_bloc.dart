@@ -1,11 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:expense_tracker/features/settings/domain/usecases/toggle_app_lock.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/core/data/countries.dart';
-import 'package:expense_tracker/core/constants/app_constants.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
@@ -20,15 +18,12 @@ typedef ValueGetter<T> = T Function();
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsRepository _settingsRepository;
-  final ToggleAppLockUseCase _toggleAppLockUseCase;
   final DemoModeService _demoModeService;
 
   SettingsBloc({
     required SettingsRepository settingsRepository,
-    required ToggleAppLockUseCase toggleAppLockUseCase,
     required DemoModeService demoModeService,
   }) : _settingsRepository = settingsRepository,
-       _toggleAppLockUseCase = toggleAppLockUseCase,
        _demoModeService = demoModeService,
        super(const SettingsState()) {
     on<LoadSettings>(_onLoadSettings);
@@ -36,7 +31,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<UpdatePaletteIdentifier>(_onUpdatePaletteIdentifier);
     on<UpdateUIMode>(_onUpdateUIMode);
     on<UpdateCountry>(_onUpdateCountry);
-    on<UpdateAppLock>(_onUpdateAppLock);
     on<ClearSettingsMessage>(_onClearMessage);
     on<EnterDemoMode>(_onEnterDemoMode);
     on<ExitDemoMode>(_onExitDemoMode);
@@ -86,7 +80,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       String loadedPaletteIdentifier = SettingsState.defaultPaletteIdentifier;
       UIMode loadedUIMode = SettingsState.defaultUIMode;
       String loadedCountryCode = SettingsState.defaultCountryCode;
-      bool loadedLock = SettingsState.defaultAppLockEnabled;
       String? settingsLoadError;
 
       // Theme
@@ -117,13 +110,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         (code) => loadedCountryCode = code ?? SettingsState.defaultCountryCode,
       );
 
-      // App Lock
-      final lockResult = await _settingsRepository.getAppLockEnabled();
-      lockResult.fold(
-        (f) => settingsLoadError = _appendError(settingsLoadError, f.message),
-        (enabled) => loadedLock = enabled,
-      );
-
       emit(
         state.copyWith(
           status: settingsLoadError != null
@@ -134,7 +120,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           paletteIdentifier: loadedPaletteIdentifier,
           uiMode: loadedUIMode,
           selectedCountryCode: loadedCountryCode,
-          isAppLockEnabled: loadedLock,
           packageInfoStatus: packageInfoLoadError != null
               ? PackageInfoStatus.error
               : PackageInfoStatus.loaded,
@@ -356,45 +341,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         publishDataChangedEvent(
           type: DataChangeType.settings,
           reason: DataChangeReason.updated,
-        );
-      },
-    );
-  }
-
-  Future<void> _onUpdateAppLock(
-    UpdateAppLock event,
-    Emitter<SettingsState> emit,
-  ) async {
-    if (_demoModeService.isDemoActive) {
-      log.warning("[SettingsBloc] Ignoring UpdateAppLock in Demo Mode.");
-      return;
-    }
-    emit(
-      state.copyWith(status: SettingsStatus.loading, clearAllMessages: true),
-    );
-    log.info("[SettingsBloc] Received UpdateAppLock event: ${event.isEnabled}");
-    final result = await _toggleAppLockUseCase(event.isEnabled);
-    result.fold(
-      (failure) {
-        log.warning(
-          "[SettingsBloc] Failed to save app lock setting: ${failure.message}",
-        );
-        emit(
-          state.copyWith(
-            status: SettingsStatus.error,
-            errorMessage: () => failure.message,
-            clearAllMessages: true,
-          ),
-        );
-      },
-      (_) {
-        log.info("[SettingsBloc] App lock setting saved. Emitting new state.");
-        emit(
-          state.copyWith(
-            isAppLockEnabled: event.isEnabled,
-            status: SettingsStatus.loaded,
-            clearAllMessages: true,
-          ),
         );
       },
     );

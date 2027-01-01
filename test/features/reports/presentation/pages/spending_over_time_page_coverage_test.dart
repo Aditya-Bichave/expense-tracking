@@ -7,7 +7,6 @@ import 'package:expense_tracker/features/reports/presentation/bloc/report_filter
 import 'package:expense_tracker/features/reports/presentation/bloc/spending_time_report/spending_time_report_bloc.dart';
 import 'package:expense_tracker/features/reports/presentation/pages/spending_over_time_page.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/time_series_line_chart.dart';
-import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

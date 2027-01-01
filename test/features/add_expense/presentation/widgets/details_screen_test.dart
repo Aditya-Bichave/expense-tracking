@@ -8,7 +8,6 @@ import 'package:expense_tracker/features/categories/domain/repositories/category
 import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
 import 'package:expense_tracker/features/groups/domain/repositories/groups_repository.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_chip.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,7 +16,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:dartz/dartz.dart';
-import 'package:intl/intl.dart';
 
 class MockAddExpenseWizardBloc
     extends MockBloc<AddExpenseWizardEvent, AddExpenseWizardState>

@@ -51,3 +51,27 @@ class UserHistoryRuleModelAdapter extends TypeAdapter<UserHistoryRuleModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+UserHistoryRuleModel _$UserHistoryRuleModelFromJson(
+  Map<String, dynamic> json,
+) => UserHistoryRuleModel(
+  ruleId: json['ruleId'] as String,
+  ruleType: json['ruleType'] as String,
+  matcher: json['matcher'] as String,
+  assignedCategoryId: json['assignedCategoryId'] as String,
+  timestamp: DateTime.parse(json['timestamp'] as String),
+);
+
+Map<String, dynamic> _$UserHistoryRuleModelToJson(
+  UserHistoryRuleModel instance,
+) => <String, dynamic>{
+  'ruleId': instance.ruleId,
+  'ruleType': instance.ruleType,
+  'matcher': instance.matcher,
+  'assignedCategoryId': instance.assignedCategoryId,
+  'timestamp': instance.timestamp.toIso8601String(),
+};

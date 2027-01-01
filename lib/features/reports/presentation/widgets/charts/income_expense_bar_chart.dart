@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/income_expense_bar_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
@@ -7,9 +6,6 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class IncomeExpenseBarChart extends StatelessWidget {
@@ -31,11 +27,11 @@ class IncomeExpenseBarChart extends StatelessWidget {
     final currencySymbol = settings.currencySymbol;
     final incomeColor = context.kit.colors.success; // Consistent Income color
     final expenseColor = theme.colorScheme.error;
-    final prevIncomeColor = incomeColor.withOpacity(
-      0.4,
+    final prevIncomeColor = incomeColor.withValues(
+      alpha: 0.4,
     ); // Lighter for previous
-    final prevExpenseColor = expenseColor.withOpacity(
-      0.4,
+    final prevExpenseColor = expenseColor.withValues(
+      alpha: 0.4,
     ); // Lighter for previous
 
     if (data.isEmpty) return const Center(child: Text("No data to display"));
@@ -199,7 +195,7 @@ class IncomeExpenseBarChart extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 5,
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -309,7 +305,7 @@ class IncomeExpenseBarChart extends StatelessWidget {
     }
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style, textAlign: TextAlign.center),
     );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
@@ -42,7 +43,11 @@ class _FakeTransformBuilder<T> extends Mock
   Future<U> then<U>(
     FutureOr<U> Function(T value) onValue, {
     Function? onError,
-  }) async => onValue(_value);
+  }) async {
+    // Like a real request, never answers within the same turn.
+    await null;
+    return onValue(_value);
+  }
 }
 
 class _FakeFilterBuilder<T> extends Mock implements PostgrestFilterBuilder<T> {
@@ -67,7 +72,11 @@ class _FakeFilterBuilder<T> extends Mock implements PostgrestFilterBuilder<T> {
   Future<U> then<U>(
     FutureOr<U> Function(T value) onValue, {
     Function? onError,
-  }) async => onValue(_value);
+  }) async {
+    // Like a real request, never answers within the same turn.
+    await null;
+    return onValue(_value);
+  }
 }
 
 /// SyncService is the offline write path: an outbox drained against Supabase,
@@ -267,21 +276,72 @@ void main() {
       service.dispose();
     });
 
-    test('an item past the retry cap is failed, never sent', () async {
-      final exhausted = mutation(retryCount: 5);
-      when(() => outbox.getPendingItems()).thenReturn([exhausted]);
+    test('an item past the retry cap is kept but never sent', () async {
+      when(
+        () => outbox.getPendingItems(),
+      ).thenReturn([mutation(retryCount: 5)]);
       final service = build();
+      final statuses = <SyncServiceStatus>[];
+      service.statusStream.listen(statuses.add);
 
       await service.processOutbox();
+      await pumpEventQueue();
 
-      verify(
-        () => outbox.markAsFailed(exhausted, 'Max retries exceeded.'),
-      ).called(1);
+      // Rewriting it on every run would only grow its retry count.
+      verifyNever(() => outbox.markAsFailed(any(), any()));
       verifyNever(() => outbox.markAsSent(any()));
-      // It must not reach the network at all.
       verifyNever(() => client.from(any()));
+      // The change never reached the server, so this is not "synced".
+      expect(statuses.last, SyncServiceStatus.error);
       service.dispose();
     });
+
+    test('losing the network does not use up a retry', () async {
+      when(
+        () => outbox.getPendingItems(),
+      ).thenReturn([mutation(id: 'a'), mutation(id: 'b')]);
+      final queryBuilder = MockQueryBuilder();
+      when(() => client.from(any())).thenAnswer((_) => queryBuilder);
+      when(
+        () => queryBuilder.upsert(any()),
+      ).thenThrow(const SocketException('no route to host'));
+
+      final service = build();
+      final statuses = <SyncServiceStatus>[];
+      service.statusStream.listen(statuses.add);
+      await service.processOutbox();
+      await pumpEventQueue();
+
+      verifyNever(() => outbox.markAsFailed(any(), any()));
+      verify(() => queryBuilder.upsert(any())).called(1);
+      expect(statuses.last, SyncServiceStatus.offline);
+      service.dispose();
+    });
+
+    test(
+      'a later change waits for an earlier failed one on the same row',
+      () async {
+        final create = mutation(id: 'e1');
+        final delete = mutation(
+          id: 'random',
+          operation: OpType.delete,
+          payload: const {'id': 'e1'},
+        );
+        when(() => outbox.getPendingItems()).thenReturn([create, delete]);
+        final queryBuilder = MockQueryBuilder();
+        when(() => client.from(any())).thenAnswer((_) => queryBuilder);
+        when(
+          () => queryBuilder.upsert(any()),
+        ).thenThrow(const PostgrestException(message: 'boom'));
+
+        final service = build();
+        await service.processOutbox();
+
+        verifyNever(() => queryBuilder.delete());
+        verifyNever(() => outbox.markAsFailed(delete, any()));
+        service.dispose();
+      },
+    );
 
     test('a failing item is recorded and the run ends in error', () async {
       final item = mutation();
@@ -330,16 +390,11 @@ void main() {
       service.dispose();
     });
 
-    test('a second call while one is in flight is dropped', () async {
-      // The first run suspends at the awaited upsert inside the fake builder;
-      // this flag just makes the second call see an empty queue.
-      var firstRunStarted = false;
-      when(() => outbox.getPendingItems()).thenAnswer((_) {
-        if (!firstRunStarted) {
-          firstRunStarted = true;
-          return [mutation()];
-        }
-        return [];
+    test('a change queued during a run is sent by that same run', () async {
+      final queue = [mutation(id: 'first')];
+      when(() => outbox.getPendingItems()).thenAnswer((_) => [...queue]);
+      when(() => outbox.markAsSent(any())).thenAnswer((call) async {
+        queue.remove(call.positionalArguments.single);
       });
       final queryBuilder = MockQueryBuilder();
       when(() => client.from(any())).thenAnswer((_) => queryBuilder);
@@ -348,12 +403,29 @@ void main() {
       ).thenAnswer((_) => _FakeFilterBuilder<dynamic>(null));
 
       final service = build();
-      final first = service.processOutbox();
-      // Re-entering before the first finishes must be a no-op.
+      final firstRun = service.processOutbox();
+      queue.add(mutation(id: 'second'));
       await service.processOutbox();
-      await first;
+      await firstRun;
 
-      // Only the first run drained; the re-entrant call returned immediately.
+      expect(queue, isEmpty);
+      // Each was sent once: the two calls did not run side by side.
+      verify(() => queryBuilder.upsert(any())).called(2);
+      service.dispose();
+    });
+
+    test('sync still works after logging out and back in', () async {
+      final service = build();
+      service.stopRealtime();
+
+      when(() => outbox.getPendingItems()).thenReturn([mutation()]);
+      final queryBuilder = MockQueryBuilder();
+      when(() => client.from(any())).thenAnswer((_) => queryBuilder);
+      when(
+        () => queryBuilder.upsert(any()),
+      ).thenAnswer((_) => _FakeFilterBuilder<dynamic>(null));
+      await service.processOutbox();
+
       verify(() => outbox.markAsSent(any())).called(1);
       service.dispose();
     });
@@ -367,7 +439,7 @@ void main() {
       when(() => client.from(any())).thenAnswer((_) => queryBuilder);
     });
 
-    test('an update that matches no rows falls back to upsert', () async {
+    test('an update that matches no rows fails instead of inserting', () async {
       final item = mutation(
         id: 'u1',
         operation: OpType.update,
@@ -378,16 +450,87 @@ void main() {
       when(
         () => queryBuilder.update(any()),
       ).thenAnswer((_) => _FakeFilterBuilder<dynamic>(null, selectResult: []));
+
+      final service = build();
+      await service.processOutbox();
+
+      // The payload is partial and has no id: inserting it would create a new,
+      // broken row with a random id.
+      verifyNever(() => queryBuilder.upsert(any()));
+      verify(() => outbox.markAsFailed(item, any())).called(1);
+      service.dispose();
+    });
+
+    test(
+      'an update uses the record id, not the id of the queue entry',
+      () async {
+        final item = mutation(
+          id: 'random',
+          operation: OpType.update,
+          payload: {'id': 'e1', 'deleted_at': null},
+        );
+        when(() => outbox.getPendingItems()).thenReturn([item]);
+        final updateBuilder = _FakeFilterBuilder<dynamic>(
+          null,
+          selectResult: [
+            {'id': 'e1'},
+          ],
+        );
+        when(() => queryBuilder.update(any())).thenAnswer((_) => updateBuilder);
+
+        final service = build();
+        await service.processOutbox();
+
+        expect(updateBuilder.eqCalls.single.value, 'e1');
+        verify(() => outbox.markAsSent(item)).called(1);
+        service.dispose();
+      },
+    );
+
+    test('editing a group expense updates its shares in one call', () async {
+      // As read back from Hive after a restart: nested maps lose their types.
+      final item = mutation(
+        id: 'x1',
+        operation: OpType.update,
+        payload: {
+          'id': 'x1',
+          'amount': 30,
+          'payers': <dynamic>[
+            <dynamic, dynamic>{'userId': 'u1', 'amount': 30},
+          ],
+          'splits': <dynamic>[
+            <dynamic, dynamic>{
+              'userId': 'u2',
+              'amount': 30,
+              'splitTypeValue': 'EQUAL',
+            },
+          ],
+        },
+      );
+      when(() => outbox.getPendingItems()).thenReturn([item]);
       when(
-        () => queryBuilder.upsert(any()),
+        () => client.rpc<dynamic>(any(), params: any(named: 'params')),
       ).thenAnswer((_) => _FakeFilterBuilder<dynamic>(null));
 
       final service = build();
       await service.processOutbox();
 
-      // The fallback is what stops an offline edit silently vanishing when the
-      // row does not exist on the server yet.
-      verify(() => queryBuilder.upsert(any())).called(1);
+      final params =
+          verify(
+                () => client.rpc<dynamic>(
+                  'update_expense_with_relations',
+                  params: captureAny(named: 'params'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(params['p_expense_id'], 'x1');
+      expect(params['p_expense_data'], {'id': 'x1', 'amount': 30});
+      expect(params['p_payers'], [
+        {'payer_user_id': 'u1', 'amount': 30},
+      ]);
+      expect(params['p_splits'], [
+        {'user_id': 'u2', 'amount': 30, 'split_type': 'EQUAL'},
+      ]);
       verify(() => outbox.markAsSent(item)).called(1);
       service.dispose();
     });

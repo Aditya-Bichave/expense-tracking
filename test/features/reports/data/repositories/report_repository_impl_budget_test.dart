@@ -3,7 +3,6 @@ import 'package:expense_tracker/features/accounts/domain/repositories/asset_acco
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.dart';
 import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
@@ -46,7 +45,6 @@ void main() {
     // Stub unrelated repositories
     final mockIncomeRepository = MockIncomeRepository();
     final mockCategoryRepository = MockCategoryRepository();
-    final mockAccountRepository = MockAssetAccountRepository();
     final mockGoalRepository = MockGoalRepository();
     final mockGoalContributionRepository = MockGoalContributionRepository();
 
@@ -54,7 +52,6 @@ void main() {
       expenseRepository: mockExpenseRepository,
       incomeRepository: mockIncomeRepository,
       categoryRepository: mockCategoryRepository,
-      accountRepository: mockAccountRepository,
       budgetRepository: mockBudgetRepo,
       goalRepository: mockGoalRepository,
       goalContributionRepository: mockGoalContributionRepository,

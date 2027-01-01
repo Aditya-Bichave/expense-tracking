@@ -24,7 +24,6 @@ class MockPauseResumeRecurringRule extends Mock
 class MockDeleteRecurringRule extends Mock implements DeleteRecurringRule {}
 
 void main() {
-  late RecurringListBloc bloc;
   late MockGetRecurringRules mockGetRecurringRules;
   late MockPauseResumeRecurringRule mockPauseResumeRecurringRule;
   late MockDeleteRecurringRule mockDeleteRecurringRule;

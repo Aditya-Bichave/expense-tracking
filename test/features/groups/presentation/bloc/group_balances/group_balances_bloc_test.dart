@@ -95,7 +95,7 @@ void main() {
     );
 
     blocTest<GroupBalancesBloc, GroupBalancesState>(
-      'emits mock data on FetchBalances if edge function fails',
+      'shows an error, never invented debts, if loading fails',
       build: () {
         when(
           () => mockFunctions.invoke(
@@ -106,14 +106,7 @@ void main() {
         return bloc;
       },
       act: (bloc) => bloc.add(const FetchBalances(groupId)),
-      expect: () => [
-        isA<GroupBalancesLoading>(),
-        isA<GroupBalancesLoaded>(), // Mock data fallback
-      ],
-      verify: (_) {
-        final state = bloc.state as GroupBalancesLoaded;
-        expect(state.balances.myNetBalance, -700.0);
-      },
+      expect: () => [isA<GroupBalancesLoading>(), isA<GroupBalancesError>()],
     );
 
     blocTest<GroupBalancesBloc, GroupBalancesState>(

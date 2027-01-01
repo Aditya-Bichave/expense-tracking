@@ -1,10 +1,11 @@
-// lib/features/budgets/data/models/budget_model.dart
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'budget_model.g.dart'; // Ensure this file is generated
 
+@JsonSerializable()
 @HiveType(typeId: 5) // New typeId
 class BudgetModel extends HiveObject {
   @HiveField(0)
@@ -49,6 +50,11 @@ class BudgetModel extends HiveObject {
     this.notes,
     required this.createdAt,
   });
+
+  factory BudgetModel.fromJson(Map<String, dynamic> json) =>
+      _$BudgetModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$BudgetModelToJson(this);
 
   factory BudgetModel.fromEntity(Budget entity) {
     return BudgetModel(

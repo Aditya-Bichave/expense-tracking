@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/bloc/report_filter/report_filter_state.dart
 part of 'report_filter_bloc.dart';
 
 enum FilterOptionsStatus { initial, loading, loaded, error }
@@ -9,21 +8,17 @@ class ReportFilterState extends Equatable {
   final String? optionsError;
   final List<Category> availableCategories;
   final List<AssetAccount> availableAccounts;
-  // --- ADDED ---
   final List<Budget> availableBudgets;
   final List<Goal> availableGoals;
-  // --- END ADDED ---
 
   // Current filter values
   final DateTime startDate; // Non-nullable, default to start of month
   final DateTime endDate; // Non-nullable, default to end of month
   final List<String> selectedCategoryIds;
   final List<String> selectedAccountIds;
-  // --- ADDED ---
   final List<String> selectedBudgetIds;
   final List<String> selectedGoalIds;
   final TransactionType? selectedTransactionType;
-  // --- END ADDED ---
 
   const ReportFilterState({
     required this.optionsStatus,
@@ -77,10 +72,8 @@ class ReportFilterState extends Equatable {
     // Flags
     bool clearDates = false,
     bool clearOptionsError = false,
-    // --- ADDED Clear Flags ---
     ValueGetter<TransactionType?>?
     selectedTransactionTypeOrNull, // For clearing
-    // --- END ADDED ---
   }) {
     final now = DateTime.now();
     final defaultStart = DateTime(now.year, now.month, 1);

@@ -16,8 +16,9 @@ class SplitEngine {
     required List<ExpenseSplit> splits,
   }) {
     // Check for total < 0
-    if (totalAmount < 0)
+    if (totalAmount < 0) {
       throw ValidationException('Total amount cannot be negative');
+    }
     if (splits.isEmpty) throw ValidationException('Splits cannot be empty');
 
     // Round total to 2 decimals to ensure we start clean
@@ -25,10 +26,6 @@ class SplitEngine {
 
     // Check if total is zero
     if (total == 0.0) {
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       return [for (final s in splits) s.copyWith(computedAmount: 0.0)];
     }
 
@@ -76,13 +73,15 @@ class SplitEngine {
     required List<ExpensePayer> payers,
   }) {
     if (payers.isEmpty) throw ValidationException('Payers cannot be empty');
-    if (totalAmount < 0)
+    if (totalAmount < 0) {
       throw ValidationException('Total amount cannot be negative');
+    }
 
     double sum = 0.0;
     for (var payer in payers) {
-      if (payer.amountPaid < 0)
+      if (payer.amountPaid < 0) {
         throw ValidationException('Payer amount cannot be negative');
+      }
       sum += payer.amountPaid;
     }
 
@@ -91,7 +90,7 @@ class SplitEngine {
 
     if (diff != 0.0) {
       throw ValidationException(
-        'Payers total ($_round(sum)) does not match expense total ($roundedTotal)',
+        'Payers total (${_round(sum)}) does not match expense total ($roundedTotal)',
       );
     }
   }
@@ -129,8 +128,9 @@ class SplitEngine {
     double sum = 0.0;
     List<ExpenseSplit> result = [];
     for (var split in splits) {
-      if (split.shareValue < 0)
+      if (split.shareValue < 0) {
         throw ValidationException('Negative share value not allowed');
+      }
       double val = _round(split.shareValue);
       sum += val;
       result.add(split.copyWith(computedAmount: val));
@@ -138,7 +138,7 @@ class SplitEngine {
 
     if (_round(total - sum) != 0.0) {
       throw ValidationException(
-        'Exact splits sum ($_round(sum)) does not match total ($total)',
+        'Exact splits sum (${_round(sum)}) does not match total ($total)',
       );
     }
     return result;
@@ -153,8 +153,9 @@ class SplitEngine {
     double currentSum = 0.0;
 
     for (var split in splits) {
-      if (split.shareValue < 0)
+      if (split.shareValue < 0) {
         throw ValidationException('Negative percent value not allowed');
+      }
       totalPercent += split.shareValue;
 
       double amount = _round((split.shareValue / 100.0) * total);
@@ -183,13 +184,15 @@ class SplitEngine {
   ) {
     double totalShares = 0.0;
     for (var split in splits) {
-      if (split.shareValue < 0)
+      if (split.shareValue < 0) {
         throw ValidationException('Negative share value not allowed');
+      }
       totalShares += split.shareValue;
     }
 
-    if (totalShares == 0.0)
+    if (totalShares == 0.0) {
       throw ValidationException('Total shares cannot be zero');
+    }
 
     List<ExpenseSplit> result = [];
     double currentSum = 0.0;

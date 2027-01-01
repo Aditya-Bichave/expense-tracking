@@ -37,8 +37,38 @@ every test still deployed, and the deploy commit itself was never tested. The
 | `SUPABASE_URL` | Compiled into the bundle via `--dart-define` |
 | `SUPABASE_ANON_KEY` | Compiled into the bundle via `--dart-define` |
 
+| `SUPABASE_ACCESS_TOKEN` | Lets the workflow update the database and edge functions. Optional: without it only the website is deployed |
+
+The edge functions also need the repository **variable** `ALLOWED_ORIGINS`: the
+addresses of the website, comma separated, without a trailing slash.
+
 `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are in `.vercel/project.json` after
 running `vercel link` locally, or in the project settings in the dashboard.
+
+## Database and edge functions
+
+Each deploy builds the site, runs new files in `supabase/migrations`, deploys the
+edge functions and only then publishes the site. A migration that fails is rolled
+back and the old site stays up. The `production` environment asks a reviewer to
+approve every run.
+
+### One-time set-up
+
+Migrations used to be applied by hand, so the database has no record of them.
+
+1. Create a token at <https://supabase.com/dashboard/account/tokens> and save it
+   as the repository secret `SUPABASE_ACCESS_TOKEN`. Add the variable
+   `ALLOWED_ORIGINS`.
+2. Run **Deploy Web** from the Actions tab with the task `check-database`. It
+   changes nothing and lists which migrations the database already has. It looks
+   for one object per migration, so read the list and check that it makes sense.
+3. If it does, run the task `adopt-migration-history`. This only records those
+   migrations as applied.
+4. Run the task `deploy`. From then on it is automatic.
+
+Until step 3 is done a deploy stops at the database step instead of running old
+migrations again. Take a backup before the first deploy: a migration that
+succeeds is not undone by re-deploying an older commit.
 
 ## Git-integration deploys are disabled deliberately
 
@@ -73,8 +103,10 @@ SPA fallback in `.vercel/output/config.json`; locally, prefer `flutter run -d ch
 SPA routing and caching. It depends on no committed build output:
 
 ```bash
-docker build -t expense-tracker-web --build-arg API_BASE_URL=<url> .
-docker run -p 8080:80 expense-tracker-web
+docker build -t expense-tracker-web \
+  --build-arg SUPABASE_URL=<url> \
+  --build-arg SUPABASE_ANON_KEY=<anon key> .
+docker run -p 8080:8080 expense-tracker-web
 ```
 
 This is the supported path for hosting the app anywhere other than Vercel.

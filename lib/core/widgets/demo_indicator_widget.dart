@@ -1,5 +1,5 @@
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/utils/app_dialogs.dart';
@@ -21,7 +21,9 @@ class DemoIndicatorWidget extends StatelessWidget {
           ? Material(
               // Use Material for elevation and background
               elevation: 4.0, // Add slight elevation
-              color: theme.colorScheme.secondaryContainer.withOpacity(0.95),
+              color: theme.colorScheme.secondaryContainer.withValues(
+                alpha: 0.95,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16.0,

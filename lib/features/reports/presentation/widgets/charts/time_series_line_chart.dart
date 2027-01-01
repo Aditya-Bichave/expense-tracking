@@ -1,4 +1,4 @@
-// lib/features/reports/presentation/widgets/charts/time_series_line_chart.dart
+import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
@@ -7,7 +7,6 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 class TimeSeriesLineChart extends StatelessWidget {
   final List<TimeSeriesDataPoint> data;
@@ -29,8 +28,8 @@ class TimeSeriesLineChart extends StatelessWidget {
     final settings = context.watch<SettingsBloc>().state;
     final currencySymbol = settings.currencySymbol;
     final primaryColor = theme.colorScheme.primary;
-    final comparisonColor = theme.colorScheme.secondary.withOpacity(
-      0.6,
+    final comparisonColor = theme.colorScheme.secondary.withValues(
+      alpha: 0.6,
     ); // Lighter/dashed color
 
     if (data.isEmpty) {
@@ -55,10 +54,6 @@ class TimeSeriesLineChart extends StatelessWidget {
     if (maxY <= 0) maxY = 10; // Ensure some height if all values are 0
 
     // Create spots for current period
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.map().toList()` chaining creates an intermediate iterable.
-    // Solution: Iterate using a list comprehension.
-    // Impact: Reduces garbage collection pressure when building chart data points.
     final List<FlSpot> currentSpots = [
       for (var point in data)
         FlSpot(
@@ -68,10 +63,6 @@ class TimeSeriesLineChart extends StatelessWidget {
     ];
 
     // Create spots for previous period if showing comparison
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.where().map().toList()` chains create intermediate iterables and allocate unnecessary closures.
-    // Solution: Use a direct collection `[for ... if ...]` comprehension.
-    // Impact: Reduces garbage collection pressure during frequent chart re-renders.
     final List<FlSpot> previousSpots = (showComparison)
         ? [
             for (var p in data)
@@ -91,7 +82,7 @@ class TimeSeriesLineChart extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 5, // Match left title intervals
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -134,7 +125,7 @@ class TimeSeriesLineChart extends StatelessWidget {
             isCurved: true,
             gradient: LinearGradient(
               // Use gradient for primary line
-              colors: [primaryColor.withOpacity(0.8), primaryColor],
+              colors: [primaryColor.withValues(alpha: 0.8), primaryColor],
             ),
             barWidth: 3,
             isStrokeCapRound: true,
@@ -145,8 +136,8 @@ class TimeSeriesLineChart extends StatelessWidget {
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  primaryColor.withOpacity(0.3),
-                  primaryColor.withOpacity(0.0),
+                  primaryColor.withValues(alpha: 0.3),
+                  primaryColor.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -294,7 +285,7 @@ class TimeSeriesLineChart extends StatelessWidget {
           'E, MMM d, yyyy',
         ); // More specific for tooltip
       case TimeSeriesGranularity.weekly:
-        final weekEnd = date.add(const Duration(days: 6));
+        final weekEnd = date.addDays(6);
         return 'Week: ${DateFormatter.format(date, 'MMM d')} - ${DateFormatter.format(weekEnd, 'MMM d')}';
       case TimeSeriesGranularity.monthly:
         return DateFormatter.format(date, 'MMMM yyyy');
@@ -342,7 +333,7 @@ class TimeSeriesLineChart extends StatelessWidget {
     }
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style, textAlign: TextAlign.center),
     );

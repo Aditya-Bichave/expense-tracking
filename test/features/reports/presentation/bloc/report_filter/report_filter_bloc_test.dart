@@ -27,7 +27,6 @@ class MockGetBudgetsUseCase extends Mock implements GetBudgetsUseCase {}
 class MockGetGoalsUseCase extends Mock implements GetGoalsUseCase {}
 
 void main() {
-  late ReportFilterBloc bloc;
   late MockGetCategoriesUseCase mockGetCategoriesUseCase;
   late MockGetAssetAccountsUseCase mockGetAssetAccountsUseCase;
   late MockGetBudgetsUseCase mockGetBudgetsUseCase;

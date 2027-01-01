@@ -1,4 +1,3 @@
-// lib/core/common/base_list_state.dart
 import 'package:equatable/equatable.dart';
 
 // Base class for Loaded state containing items and filters

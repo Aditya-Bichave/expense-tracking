@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
+import 'package:expense_tracker/core/storage/hive_box_names.dart';
 import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Last-resort UI shown when [AppInitializer] fails, in place of the real app.
@@ -82,11 +84,19 @@ class _InitializationErrorAppState extends State<InitializationErrorApp> {
     await Future.wait(entries.map(_deleteIfDatabaseFile));
   }
 
+  /// The documents folder is shared with the user's own files on desktop, so
+  /// only files belonging to this app's boxes may be deleted.
+  static final _databaseFileNames = {
+    for (final box in HiveBoxNames.all)
+      for (final extension in ['hive', 'hivec', 'lock'])
+        '$box.$extension'.toLowerCase(),
+  };
+
   /// A file that cannot be deleted is logged and skipped: the reset should
   /// remove everything it can rather than abort on the first locked file.
   Future<void> _deleteIfDatabaseFile(FileSystemEntity entry) async {
     final path = entry.path;
-    if (!path.endsWith('.hive') && !path.endsWith('.lock')) return;
+    if (!_databaseFileNames.contains(p.basename(path).toLowerCase())) return;
     try {
       await entry.delete();
     } catch (e, s) {

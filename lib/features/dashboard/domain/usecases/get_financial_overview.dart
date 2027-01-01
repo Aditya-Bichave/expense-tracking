@@ -1,4 +1,3 @@
-// lib/features/dashboard/domain/usecases/get_financial_overview.dart
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -13,9 +12,9 @@ import 'package:expense_tracker/features/goals/domain/repositories/goal_reposito
 import 'package:expense_tracker/features/budgets/domain/entities/budget_status.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart'; // For TimeSeriesDataPoint
 import 'package:expense_tracker/features/reports/domain/repositories/report_repository.dart'; // Import Report Repo
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart'; // For Colors in BudgetStatus calc
-import 'package:expense_tracker/core/di/service_locator.dart'; // For sl
+// For sl
 // Explicit Import for AssetAccount to solve type error
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 
@@ -80,8 +79,9 @@ class GetFinancialOverviewUseCase
       final recentSpendingEither =
           results[5] as Either<Failure, List<TimeSeriesDataPoint>>;
 
-      if (accountsResult.isLeft())
+      if (accountsResult.isLeft()) {
         return _handleFailure("accounts", accountsResult);
+      }
 
       final accounts = accountsResult.fold(
         (_) => <AssetAccount>[],

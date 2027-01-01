@@ -1,4 +1,3 @@
-// lib/features/budgets_cats/presentation/pages/budgets_cats_tab_page.dart
 // ignore_for_file: unused_import
 
 import 'package:expense_tracker/features/budgets/presentation/pages/budgets_sub_tab.dart';

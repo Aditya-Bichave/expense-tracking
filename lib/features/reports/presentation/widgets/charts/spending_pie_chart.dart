@@ -92,7 +92,7 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
         ),
         borderSide: isTouched
             ? BorderSide(color: kit.colors.surface, width: 2)
-            : BorderSide(color: item.categoryColor.withOpacity(0)),
+            : BorderSide(color: item.categoryColor.withValues(alpha: 0)),
       );
     });
   }

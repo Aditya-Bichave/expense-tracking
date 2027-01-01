@@ -1,17 +1,16 @@
-// lib/features/budgets/presentation/bloc/add_edit_budget/add_edit_budget_bloc.dart
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.dart';
 import 'package:expense_tracker/features/budgets/domain/usecases/add_budget.dart';
-import 'package:expense_tracker/features/budgets/domain/usecases/update_budget.dart'; // ADDED
+import 'package:expense_tracker/features/budgets/domain/usecases/update_budget.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart'; // Import enum
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart'; // For ValueGetter
 import 'package:uuid/uuid.dart'; // For generating ID if needed
 
@@ -20,16 +19,16 @@ part 'add_edit_budget_state.dart';
 
 class AddEditBudgetBloc extends Bloc<AddEditBudgetEvent, AddEditBudgetState> {
   final AddBudgetUseCase _addBudgetUseCase;
-  final UpdateBudgetUseCase _updateBudgetUseCase; // ADDED
+  final UpdateBudgetUseCase _updateBudgetUseCase;
   final CategoryRepository _categoryRepository;
 
   AddEditBudgetBloc({
     required AddBudgetUseCase addBudgetUseCase,
-    required UpdateBudgetUseCase updateBudgetUseCase, // ADDED
+    required UpdateBudgetUseCase updateBudgetUseCase,
     required CategoryRepository categoryRepository,
     Budget? initialBudget,
   }) : _addBudgetUseCase = addBudgetUseCase,
-       _updateBudgetUseCase = updateBudgetUseCase, // ADDED
+       _updateBudgetUseCase = updateBudgetUseCase,
        _categoryRepository = categoryRepository,
        super(AddEditBudgetState(initialBudget: initialBudget)) {
     on<InitializeBudgetForm>(_onInitializeBudgetForm);

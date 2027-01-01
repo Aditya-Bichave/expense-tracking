@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/goal_list/goal_list_event.dart
 part of 'goal_list_bloc.dart';
 
 abstract class GoalListEvent extends Equatable {
@@ -32,9 +31,6 @@ class DeleteGoal extends GoalListEvent {
   List<Object> get props => [goalId];
 }
 
-// --- ADDED: Reset State Event ---
 class ResetState extends GoalListEvent {
   const ResetState();
 }
-
-// --- END ADDED ---

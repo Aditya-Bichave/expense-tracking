@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:expense_tracker/core/network/connectivity_ext.dart';
 import 'package:expense_tracker/core/sync/realtime_service.dart';
 import 'package:expense_tracker/core/sync/sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,8 +26,7 @@ class SyncCoordinator {
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen((
       results,
     ) {
-      if (results.contains(ConnectivityResult.mobile) ||
-          results.contains(ConnectivityResult.wifi)) {
+      if (results.isOnline) {
         log.info('Network connected. Processing outbox...');
         _syncService.processOutbox();
       }
@@ -38,9 +38,9 @@ class SyncCoordinator {
         _syncService.processOutbox();
         _syncService.initializeRealtime();
       } else {
-        log.info('User logged out. Disposing sync services...');
+        log.info('User logged out. Stopping realtime...');
         _realtimeService.unsubscribe();
-        _syncService.dispose();
+        _syncService.stopRealtime();
       }
     });
 

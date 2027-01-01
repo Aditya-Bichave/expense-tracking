@@ -1,4 +1,3 @@
-// lib/features/settings/presentation/bloc/settings_state.dart
 part of 'settings_bloc.dart';
 
 // --- Status Enums ---
@@ -16,7 +15,6 @@ class SettingsState extends Equatable {
   final String paletteIdentifier;
   final UIMode uiMode;
   final String selectedCountryCode;
-  final bool isAppLockEnabled;
   final String? errorMessage;
 
   // --- Demo Mode ---
@@ -35,7 +33,6 @@ class SettingsState extends Equatable {
   static const defaultPaletteIdentifier = AppTheme.elementalPalette1;
   static const defaultUIMode = UIMode.elemental;
   static const String defaultCountryCode = AppCountries.defaultCountryCode;
-  static const bool defaultAppLockEnabled = AppConstants.defaultAppLockEnabled;
 
   // --- Computed Property ---
   String get currencySymbol =>
@@ -50,7 +47,6 @@ class SettingsState extends Equatable {
     this.paletteIdentifier = defaultPaletteIdentifier,
     this.uiMode = defaultUIMode,
     this.selectedCountryCode = defaultCountryCode,
-    this.isAppLockEnabled = defaultAppLockEnabled,
     this.errorMessage,
     this.isInDemoMode = false,
     this.setupSkipped = false,
@@ -66,7 +62,6 @@ class SettingsState extends Equatable {
     String? paletteIdentifier,
     UIMode? uiMode,
     String? selectedCountryCode,
-    bool? isAppLockEnabled,
     ValueGetter<String?>? errorMessage,
     bool? isInDemoMode,
     bool? setupSkipped,
@@ -81,7 +76,6 @@ class SettingsState extends Equatable {
       paletteIdentifier: paletteIdentifier ?? this.paletteIdentifier,
       uiMode: uiMode ?? this.uiMode,
       selectedCountryCode: selectedCountryCode ?? this.selectedCountryCode,
-      isAppLockEnabled: isAppLockEnabled ?? this.isAppLockEnabled,
       errorMessage: clearAllMessages
           ? (errorMessage != null ? errorMessage() : null)
           : errorMessage != null
@@ -108,7 +102,6 @@ class SettingsState extends Equatable {
     uiMode,
     selectedCountryCode,
     currencySymbol,
-    isAppLockEnabled,
     errorMessage,
     isInDemoMode,
     setupSkipped,

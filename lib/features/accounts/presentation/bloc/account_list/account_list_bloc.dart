@@ -1,10 +1,8 @@
-// lib/features/accounts/presentation/bloc/account_list/account_list_bloc.dart
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/common/base_list_state.dart';
-import 'package:expense_tracker/main.dart'; // Import logger
-import 'package:expense_tracker/core/error/failure.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/core/error/failure_extensions.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart'; // For NoParams
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
@@ -61,14 +59,12 @@ class AccountListBloc extends Bloc<AccountListEvent, AccountListState> {
     log.info("[AccountListBloc] Initialized and subscribed to data changes.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<AccountListState> emit) {
     log.info("[AccountListBloc] Resetting state to initial.");
     emit(const AccountListInitial());
     // Trigger initial load after resetting
     add(const LoadAccounts());
   }
-  // --- END ADDED ---
 
   // ... rest of the handlers (_onDataChanged, _onLoadAccounts, _onDeleteAccountRequested, _mapFailureToMessage, close) remain the same ...
   // Internal event handler to trigger reload

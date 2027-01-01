@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
 import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
@@ -36,7 +35,6 @@ void main() {
   late MockExpenseRepository mockExpenseRepository;
   late MockIncomeRepository mockIncomeRepository;
   late MockCategoryRepository mockCategoryRepository;
-  late MockAssetAccountRepository mockAccountRepository;
   late MockBudgetRepository mockBudgetRepository;
   late MockGoalRepository mockGoalRepository;
   late MockGoalContributionRepository mockGoalContributionRepository;
@@ -45,7 +43,6 @@ void main() {
     mockExpenseRepository = MockExpenseRepository();
     mockIncomeRepository = MockIncomeRepository();
     mockCategoryRepository = MockCategoryRepository();
-    mockAccountRepository = MockAssetAccountRepository();
     mockBudgetRepository = MockBudgetRepository();
     mockGoalRepository = MockGoalRepository();
     mockGoalContributionRepository = MockGoalContributionRepository();
@@ -54,7 +51,6 @@ void main() {
       expenseRepository: mockExpenseRepository,
       incomeRepository: mockIncomeRepository,
       categoryRepository: mockCategoryRepository,
-      accountRepository: mockAccountRepository,
       budgetRepository: mockBudgetRepository,
       goalRepository: mockGoalRepository,
       goalContributionRepository: mockGoalContributionRepository,

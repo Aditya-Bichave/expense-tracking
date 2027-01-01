@@ -102,7 +102,7 @@ void main() {
       addIncome: mockAddIncomeUseCase,
       uuid: mockUuid,
     );
-    when(() => mockUuid.v4()).thenReturn('new_id'); // Match tExpense ID
+    when(() => mockUuid.v5(any(), any())).thenReturn('new_id');
   });
 
   final tRule = RecurringRule(
@@ -138,7 +138,6 @@ void main() {
     isCustom: false,
   );
 
-  // Updated tExpense to match mockUuid.v4() return value 'new_id'
   final tExpense = Expense(
     id: 'new_id',
     title: tRule.description,
@@ -165,30 +164,8 @@ void main() {
     isCustom: false,
   );
 
-  // Updated tIncome to match mockUuid.v4() return value 'new_id'
-  final tIncome = Income(
-    id: 'new_id',
-    title: tIncomeRule.description,
-    amount: tIncomeRule.amount,
-    date: tIncomeRule.nextOccurrenceDate,
-    category: tIncomeCategory,
-    accountId: tIncomeRule.accountId,
-    notes: '',
-    isRecurring: true,
-  );
-
   test('should clamp next occurrence date for monthly rules', () async {
-    final today = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day,
-    );
-    // Use a date in the past that would evaluate just once if we trick the repo, or set nextOccurrence to today.
-    // Wait, if it's today, it will just jump to next month from today. If we want to test Jan -> Feb logic specifically:
-    // We can just test calculateNextOccurrence directly, or mock the date, but since we can't, we just test with current date if it's Jan 31? No.
-    // What if we test with an occurrence date of `today` but we force the rule to have dayOfMonth=31 and frequency=monthly, and we just look at the captured rule's nextOccurrenceDate?
-    // Let's use a date in the current year. But we can't guarantee today is not the 31st.
-    // The previous test logic expected one loop execution. We can achieve this by making `occurrencesGenerated` reach totalOccurrences so it terminates after 1 loop!
+    // Ends after one occurrence, so exactly one step is taken.
     final janRule = tRule.copyWith(
       startDate: DateTime(2023, 1, 31),
       nextOccurrenceDate: DateTime(2023, 1, 31),
@@ -704,4 +681,96 @@ void main() {
       expect(capturedRule!.nextOccurrenceDate, equals(DateTime(2025, 2, 28)));
     },
   );
+
+  group('robustness', () {
+    void stubHappyPath(List<RecurringRule> rules) {
+      when(
+        () => mockRecurringTransactionRepository.getRecurringRules(),
+      ).thenAnswer((_) async => Right(rules));
+      when(
+        () => mockCategoryRepository.getAllCategories(),
+      ).thenAnswer((_) async => Right([tCategory]));
+      when(
+        () => mockRecurringTransactionRepository.updateRecurringRule(any()),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => mockAddExpenseUseCase(any()),
+      ).thenAnswer((_) async => Right(tExpense));
+    }
+
+    GenerateTransactionsOnLaunch withRealIds() => GenerateTransactionsOnLaunch(
+      recurringTransactionRepository: mockRecurringTransactionRepository,
+      categoryRepository: mockCategoryRepository,
+      addExpense: mockAddExpenseUseCase,
+      addIncome: mockAddIncomeUseCase,
+      uuid: const Uuid(),
+    );
+
+    List<String> addedIds() => verify(
+      () => mockAddExpenseUseCase(captureAny()),
+    ).captured.cast<AddExpenseParams>().map((p) => p.expense.id).toList();
+
+    test('repeating an occurrence reuses its id, so nothing doubles', () async {
+      stubHappyPath([tRule]);
+
+      // The stored rule never advances, as if the app stopped in between.
+      await withRealIds()(const NoParams());
+      await withRealIds()(const NoParams());
+
+      final ids = addedIds();
+      expect(ids, hasLength(2));
+      expect(ids.toSet(), hasLength(1));
+    });
+
+    test('a broken rule does not stop the ones after it', () async {
+      final broken = tRule.copyWith(id: 'broken', description: 'broken');
+      stubHappyPath([broken, tRule]);
+      when(
+        () => mockAddExpenseUseCase(
+          any(
+            that: isA<AddExpenseParams>().having(
+              (p) => p.expense.title,
+              'title',
+              'broken',
+            ),
+          ),
+        ),
+      ).thenAnswer((_) async => const Left(CacheFailure('no account')));
+
+      final result = await usecase(const NoParams());
+
+      expect(result, const Left<Failure, void>(CacheFailure('no account')));
+      final updated = verify(
+        () => mockRecurringTransactionRepository.updateRecurringRule(
+          captureAny(),
+        ),
+      ).captured.cast<RecurringRule>();
+      expect(updated.map((r) => r.id), [tRule.id]);
+    });
+
+    test('a 29 February rule returns to the 29th in a leap year', () async {
+      stubHappyPath([
+        tRule.copyWith(
+          frequency: Frequency.yearly,
+          startDate: DateTime(2020, 2, 29),
+          nextOccurrenceDate: DateTime(2020, 2, 29),
+          endConditionType: EndConditionType.afterOccurrences,
+          totalOccurrences: 5,
+        ),
+      ]);
+
+      await withRealIds()(const NoParams());
+
+      final dates = verify(
+        () => mockAddExpenseUseCase(captureAny()),
+      ).captured.cast<AddExpenseParams>().map((p) => p.expense.date).toList();
+      expect(dates, [
+        DateTime(2020, 2, 29),
+        DateTime(2021, 2, 28),
+        DateTime(2022, 2, 28),
+        DateTime(2023, 2, 28),
+        DateTime(2024, 2, 29),
+      ]);
+    });
+  });
 }

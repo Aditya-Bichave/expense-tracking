@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/main.dart'; // Import logger
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/accounts/data/datasources/asset_account_local_data_source.dart';
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';

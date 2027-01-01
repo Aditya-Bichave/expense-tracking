@@ -62,7 +62,7 @@ class AppColors {
   Color get textSecondary => _scheme.onSurfaceVariant;
 
   /// Muted/Disabled text color (low emphasis).
-  Color get textMuted => _scheme.onSurface.withOpacity(0.38);
+  Color get textMuted => _scheme.onSurface.withValues(alpha: 0.38);
 
   /// Brand accent color.
   Color get accent => _scheme.primary;
@@ -80,6 +80,6 @@ class AppColors {
   Color get danger => _scheme.error;
 
   // --- Alpha Helpers ---
-  Color get overlay => _scheme.shadow.withOpacity(0.1);
-  Color get barrier => _scheme.scrim.withOpacity(0.5);
+  Color get overlay => _scheme.shadow.withValues(alpha: 0.1);
+  Color get barrier => _scheme.scrim.withValues(alpha: 0.5);
 }

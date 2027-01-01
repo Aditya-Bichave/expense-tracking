@@ -32,12 +32,12 @@ class AppBanner extends StatelessWidget {
         icon = Icons.info_outline;
         break;
       case AppBannerType.success:
-        backgroundColor = kit.colors.success.withOpacity(0.1);
+        backgroundColor = kit.colors.success.withValues(alpha: 0.1);
         foregroundColor = kit.colors.success; // Assuming text color works
         icon = Icons.check_circle_outline;
         break;
       case AppBannerType.warning:
-        backgroundColor = kit.colors.warn.withOpacity(0.1);
+        backgroundColor = kit.colors.warn.withValues(alpha: 0.1);
         foregroundColor = kit.colors.warn;
         icon = Icons.warning_amber_rounded;
         break;
@@ -62,7 +62,7 @@ class AppBanner extends StatelessWidget {
               style: kit.typography.bodySmall.copyWith(color: foregroundColor),
             ),
           ),
-          if (action != null) action!,
+          ?action,
           if (onDismiss != null)
             GestureDetector(
               onTap: onDismiss,

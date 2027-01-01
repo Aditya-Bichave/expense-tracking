@@ -1,4 +1,3 @@
-// lib/core/widgets/app_dropdown_form_field.dart
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +36,7 @@ class AppDropdownFormField<T> extends StatelessWidget {
     final modeTheme = context.modeTheme;
 
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(
         labelText: labelText,
         hintText: hintText,

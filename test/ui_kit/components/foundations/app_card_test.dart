@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
-import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 void main() {
   Widget buildTestWidget({

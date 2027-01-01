@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expense_tracker/features/groups/presentation/widgets/group_balance_card.dart';
-import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 void main() {
   Widget buildTestableWidget(Widget child) {
@@ -14,7 +13,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         buildTestableWidget(
-          const GroupBalanceCard(netBalance: 0.0, key: Key('test')),
+          const GroupBalanceCard(
+            netBalance: 0.0,
+            currency: 'EUR',
+            key: Key('test'),
+          ),
         ),
       );
       expect(find.text('You are settled up'), findsOneWidget);
@@ -26,10 +29,14 @@ void main() {
     ) async {
       await tester.pumpWidget(
         buildTestableWidget(
-          const GroupBalanceCard(netBalance: 12.50, key: Key('test')),
+          const GroupBalanceCard(
+            netBalance: 12.50,
+            currency: 'EUR',
+            key: Key('test'),
+          ),
         ),
       );
-      expect(find.text('You are owed \$12.50'), findsOneWidget);
+      expect(find.text('You are owed 12.50 EUR'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
     });
 
@@ -38,10 +45,14 @@ void main() {
     ) async {
       await tester.pumpWidget(
         buildTestableWidget(
-          const GroupBalanceCard(netBalance: -25.75, key: Key('test')),
+          const GroupBalanceCard(
+            netBalance: -25.75,
+            currency: 'EUR',
+            key: Key('test'),
+          ),
         ),
       );
-      expect(find.text('You owe \$25.75'), findsOneWidget);
+      expect(find.text('You owe 25.75 EUR'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
     });
   });

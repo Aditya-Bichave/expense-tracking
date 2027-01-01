@@ -41,13 +41,35 @@ class SplitPreviewEngine {
     double totalAmount,
     List<SplitModel> currentSplits,
   ) {
-    return currentSplits.map((split) {
-      if (split.shareType != SplitType.PERCENT) return split;
-      double computed = (totalAmount * split.shareValue) / 100.0;
-      // Round to 2 decimals
-      computed = (computed * 100).roundToDouble() / 100.0;
-      return split.copyWith(computedAmount: computed);
-    }).toList();
+    final isPercent = [
+      for (final split in currentSplits) split.shareType == SplitType.PERCENT,
+    ];
+    final cents = [
+      for (final split in currentSplits)
+        (totalAmount * split.shareValue).round(),
+    ];
+
+    // Rounding each share can miss the total by a few cents, which the server
+    // rejects. Spread the difference once the percentages are complete.
+    if (!isPercent.contains(false) && validatePercent(currentSplits)) {
+      final shareholders = [
+        for (var i = 0; i < cents.length; i++)
+          if (currentSplits[i].shareValue > 0) i,
+      ];
+      var difference =
+          (totalAmount * 100).round() - cents.fold<int>(0, (sum, c) => sum + c);
+      for (var i = 0; difference != 0; i = (i + 1) % shareholders.length) {
+        cents[shareholders[i]] += difference.sign;
+        difference -= difference.sign;
+      }
+    }
+
+    return [
+      for (var i = 0; i < currentSplits.length; i++)
+        isPercent[i]
+            ? currentSplits[i].copyWith(computedAmount: cents[i] / 100)
+            : currentSplits[i],
+    ];
   }
 
   /// Recalculates amounts based on shares (weighted average).
@@ -61,10 +83,6 @@ class SplitPreviewEngine {
     );
 
     if (totalShares == 0) {
-      // ⚡ Bolt Performance Optimization
-      // Problem: `.map().toList()` creates an intermediate iterable.
-      // Solution: Use a list comprehension to map items directly.
-      // Impact: Reduces GC pressure by avoiding intermediate object allocation.
       return [for (final s in currentSplits) s.copyWith(computedAmount: 0)];
     }
 

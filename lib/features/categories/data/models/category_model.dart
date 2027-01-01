@@ -2,7 +2,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart'; // Import enum
-import 'package:expense_tracker/main.dart'; // Logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 part 'category_model.g.dart';
 
@@ -27,7 +27,6 @@ class CategoryModel extends HiveObject {
   @HiveField(5)
   @JsonKey(includeIfNull: false)
   final String? parentCategoryId;
-  // --- ADDED Field for Type ---
   @HiveField(6) // New field index
   @JsonKey(required: true, defaultValue: 0) // Default to expense (index 0)
   final int typeIndex; // Store enum index

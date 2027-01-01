@@ -6,10 +6,6 @@ import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart'
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_section.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_gap.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_surface.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_chip.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_badge.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 
 // Typography
@@ -42,7 +38,6 @@ import 'package:expense_tracker/ui_kit/components/feedback/app_bottom_sheet.dart
 import 'package:expense_tracker/ui_kit/components/feedback/app_dialog.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_banner.dart';
-import 'package:expense_tracker/ui_kit/components/feedback/app_tooltip.dart';
 
 // Loading
 import 'package:expense_tracker/ui_kit/components/loading/app_skeleton.dart';
@@ -50,7 +45,6 @@ import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.
 import 'package:expense_tracker/ui_kit/components/loading/app_empty_state.dart';
 
 // Charts
-import 'package:expense_tracker/ui_kit/components/charts/app_chart_card.dart';
 
 class UiKitShowcasePage extends StatefulWidget {
   const UiKitShowcasePage({super.key});

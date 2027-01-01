@@ -10,7 +10,7 @@ abstract class ExpenseLocalDataSource {
     String? categoryId,
     String? accountId,
   });
-  Future<ExpenseModel?> getExpenseById(String id); // ADDED: Return nullable
+  Future<ExpenseModel?> getExpenseById(String id);
   Future<List<ExpenseModel>> getAllRawExpenses();
   Future<ExpenseModel> addExpense(ExpenseModel expense);
   Future<ExpenseModel> updateExpense(ExpenseModel expense);
@@ -110,7 +110,6 @@ class HiveExpenseLocalDataSource implements ExpenseLocalDataSource {
     }
   }
 
-  // --- ADDED IMPLEMENTATION ---
   @override
   Future<ExpenseModel?> getExpenseById(String id) async {
     try {
@@ -126,7 +125,6 @@ class HiveExpenseLocalDataSource implements ExpenseLocalDataSource {
       throw CacheFailure('Failed to get expense by ID: ${e.toString()}');
     }
   }
-  // --- END ADDED ---
 
   @override
   Future<ExpenseModel> updateExpense(ExpenseModel expense) async {

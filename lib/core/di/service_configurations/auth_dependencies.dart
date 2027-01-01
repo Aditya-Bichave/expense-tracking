@@ -1,4 +1,6 @@
+import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/router.dart';
 import 'package:expense_tracker/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:expense_tracker/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:expense_tracker/features/auth/domain/repositories/auth_repository.dart';
@@ -16,7 +18,11 @@ import 'package:expense_tracker/core/services/notification_service.dart';
 class AuthDependencies {
   static void register() {
     sl.registerLazySingleton<NotificationService>(
-      () => NotificationService(prefs: sl()),
+      () => NotificationService(
+        prefs: sl(),
+        onOpenGroup: (groupId) =>
+            AppRouter.router.go('${RouteNames.groups}/$groupId'),
+      ),
     );
     sl.registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(sl()),

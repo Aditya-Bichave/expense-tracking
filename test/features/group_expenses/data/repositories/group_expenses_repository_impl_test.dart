@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -123,7 +122,7 @@ void main() {
 
       final result = await repository.getExpenses('g1');
 
-      // expect(result.isRight(), true);
+      expect(result.isRight(), true);
       result.fold(
         (failure) => fail('Expected Right'),
         (expenses) => expect(expenses, [tExpense]),
@@ -143,12 +142,41 @@ void main() {
       when(
         () => mockLocalDataSource.saveExpenses(any()),
       ).thenAnswer((_) async {});
+      when(() => mockLocalDataSource.getExpenses(any())).thenReturn([]);
+      when(() => mockOutboxRepository.getPendingItems()).thenReturn([]);
 
       final result = await repository.syncExpenses('g1');
 
-      // expect(result.isRight(), true);
-      // verify(() => mockRemoteDataSource.getExpenses('g1')).called(1);
-      // verify(() => mockLocalDataSource.saveExpenses([tExpenseModel])).called(1);
+      expect(result.isRight(), true);
+      verify(() => mockRemoteDataSource.getExpenses('g1')).called(1);
+      verify(() => mockLocalDataSource.saveExpenses([tExpenseModel])).called(1);
+    });
+
+    test('does not undo a change that is still waiting to be sent', () async {
+      when(
+        () => mockConnectivity.checkConnectivity(),
+      ).thenAnswer((_) async => [ConnectivityResult.wifi]);
+      when(
+        () => mockRemoteDataSource.getExpenses(any()),
+      ).thenAnswer((_) async => [tExpenseModel]);
+      when(
+        () => mockLocalDataSource.saveExpenses(any()),
+      ).thenAnswer((_) async {});
+      when(() => mockLocalDataSource.getExpenses(any())).thenReturn([]);
+      when(() => mockOutboxRepository.getPendingItems()).thenReturn([
+        SyncMutationModel(
+          id: 'random',
+          table: 'expenses',
+          operation: OpType.delete,
+          payload: {'id': tExpenseModel.id},
+          createdAt: DateTime(2026),
+        ),
+      ]);
+
+      await repository.syncExpenses('g1');
+
+      // Saving the server's copy would bring the deleted expense back.
+      verify(() => mockLocalDataSource.saveExpenses([])).called(1);
     });
 
     test('should do nothing when offline', () async {
@@ -158,7 +186,7 @@ void main() {
 
       final result = await repository.syncExpenses('g1');
 
-      // expect(result.isRight(), true);
+      expect(result.isRight(), true);
       verifyNever(() => mockRemoteDataSource.getExpenses(any()));
     });
   });

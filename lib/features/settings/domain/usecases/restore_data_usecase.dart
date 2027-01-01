@@ -1,7 +1,4 @@
-// lib/features/settings/domain/usecases/restore_data_usecase.dart
-
 import 'dart:convert';
-import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
@@ -9,7 +6,7 @@ import 'package:expense_tracker/core/utils/encryption_helper.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/data_management_repository.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/services.dart';
 
 // Import constants
@@ -28,57 +25,35 @@ class RestoreDataUseCase implements UseCase<void, RestoreParams> {
     try {
       // 1. Prompt user to pick a file
       log.info("[RestoreUseCase] Prompting user to pick backup file...");
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+      final pickedFile = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
-        withData: true, // Request data bytes
       );
 
-      if (result == null || result.files.isEmpty) {
-        log.info(
-          "[RestoreUseCase] User cancelled file picker or no file selected.",
-        );
+      if (pickedFile == null) {
+        log.info("[RestoreUseCase] User cancelled file picker.");
         return const Left(RestoreFailure("Restore cancelled by user."));
       }
 
-      final pickedFile = result.files.single;
-      log.info("[RestoreUseCase] User selected file: ${pickedFile.name}");
+      final Uint8List fileBytes;
+      try {
+        fileBytes = await pickedFile.readAsBytes();
+      } catch (e, s) {
+        log.severe("[RestoreUseCase] Failed to read the file: $e\n$s");
+        return const Left(RestoreFailure("Could not read file content."));
+      }
 
-      // 2. Read file content (Use bytes universally)
-      log.info("[RestoreUseCase] Reading file content...");
-      final Uint8List? fileBytes = pickedFile.bytes;
       String jsonString;
-
-      if (fileBytes == null) {
-        log.severe("[RestoreUseCase] File picker did not return bytes.");
-        if (!kIsWeb && pickedFile.path != null) {
-          log.info(
-            "[RestoreUseCase] Attempting to read from path as fallback: ${pickedFile.path}",
-          );
-          try {
-            final file = File(pickedFile.path!);
-            jsonString = await file.readAsString(); // Read as string directly
-          } catch (e, s) {
-            log.severe(
-              "[RestoreUseCase] Failed to read from path fallback: $e\n$s",
-            );
-            return const Left(RestoreFailure("Could not read file content."));
-          }
-        } else {
-          return const Left(RestoreFailure("Could not read file content."));
-        }
-      } else {
-        try {
-          jsonString = utf8.decode(fileBytes); // Decode bytes assuming UTF-8
-          log.info(
-            "[RestoreUseCase] File content read and decoded (${jsonString.length} chars).",
-          );
-        } catch (e, s) {
-          log.severe("[RestoreUseCase] Error decoding file bytes: $e\n$s");
-          return Left(
-            RestoreFailure("Failed to decode file content: ${e.toString()}"),
-          );
-        }
+      try {
+        jsonString = utf8.decode(fileBytes); // Decode bytes assuming UTF-8
+        log.info(
+          "[RestoreUseCase] File content read and decoded (${jsonString.length} chars).",
+        );
+      } catch (e, s) {
+        log.severe("[RestoreUseCase] Error decoding file bytes: $e\n$s");
+        return Left(
+          RestoreFailure("Failed to decode file content: ${e.toString()}"),
+        );
       }
 
       // 3. Decrypt payload and decode JSON
@@ -95,10 +70,10 @@ class RestoreDataUseCase implements UseCase<void, RestoreParams> {
 
       String decryptedJsonString;
       try {
-        decryptedJsonString = EncryptionHelper.decryptString(
-          payload,
-          params.password,
-        );
+        decryptedJsonString = await compute(_decrypt, (
+          payload: payload,
+          password: params.password,
+        ));
       } catch (e, s) {
         log.warning("[RestoreUseCase] Decryption failed: $e\n$s");
         return const Left(
@@ -200,3 +175,6 @@ class RestoreParams {
   final String password;
   const RestoreParams(this.password);
 }
+
+String _decrypt(({Map<String, dynamic> payload, String password}) input) =>
+    EncryptionHelper.decryptString(input.payload, input.password);

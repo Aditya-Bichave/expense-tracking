@@ -14,7 +14,6 @@ import 'package:expense_tracker/features/groups/presentation/bloc/group_balances
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/nudge_state.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/nudge_event.dart';
 import 'package:expense_tracker/features/groups/presentation/widgets/stitch/group_balances_tab.dart';
-import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/tokens/app_colors.dart';
 import 'package:expense_tracker/ui_kit/tokens/app_motion.dart';
@@ -43,6 +42,7 @@ void main() {
     registerFallbackValue(
       SendNudge(
         groupId: 'groupId',
+        currency: 'INR',
         debt: SimplifiedDebt(
           fromUserId: 'user123',
           toUserId: 'user456',
@@ -96,7 +96,10 @@ void main() {
                 BlocProvider<AuthBloc>.value(value: mockAuthBloc),
               ],
               child: const Scaffold(
-                body: GroupBalancesTab(groupId: 'test_group_id'),
+                body: GroupBalancesTab(
+                  groupId: 'test_group_id',
+                  currency: 'INR',
+                ),
               ),
             ),
           );

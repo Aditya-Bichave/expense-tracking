@@ -1,4 +1,3 @@
-// lib/core/constants/route_names.dart
 abstract class RouteNames {
   static const String initialSetup = '/setup';
   static const String login = '/login';

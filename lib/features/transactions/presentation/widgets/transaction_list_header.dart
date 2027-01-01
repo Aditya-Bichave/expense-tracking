@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/widgets/transaction_list_header.dart
 import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,10 +25,6 @@ class TransactionListHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return BlocBuilder<TransactionListBloc, TransactionListState>(
-      // ⚡ Bolt Performance Optimization
-      // Problem: Rebuilding the entire search header (and TextField) on every transaction list update
-      // Solution: Add buildWhen to only rebuild when search term, filter status, or batch mode changes
-      // Impact: Prevents TextField cursor jumping/jank during backend syncs or unrelated list updates
       buildWhen: (previous, current) {
         return previous.isInBatchEditMode != current.isInBatchEditMode ||
             previous.searchTerm != current.searchTerm ||

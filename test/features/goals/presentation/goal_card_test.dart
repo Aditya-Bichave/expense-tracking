@@ -4,7 +4,6 @@ import 'package:expense_tracker/features/goals/presentation/widgets/goal_card.da
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
-import 'package:expense_tracker/features/settings/domain/usecases/toggle_app_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +20,6 @@ void main() {
     final settingsBloc = SettingsBloc(
       settingsRepository: repo,
       demoModeService: DemoModeService(),
-      toggleAppLockUseCase: ToggleAppLockUseCase(repo, MockLocalAuth()),
     );
 
     final goal = Goal(
@@ -54,7 +52,7 @@ void main() {
     final theme = Theme.of(context);
     expect(
       textWidget.style?.color,
-      theme.colorScheme.onSurface.withOpacity(0.7),
+      theme.colorScheme.onSurface.withValues(alpha: 0.7),
     );
   });
 }

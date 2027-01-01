@@ -17,13 +17,13 @@ class NudgeBloc extends Bloc<NudgeEvent, NudgeState> {
     emit(NudgeSending(targetUserId));
 
     try {
-      final response = await supabase.functions.invoke(
+      await supabase.functions.invoke(
         'send-nudge',
         body: {
           'group_id': event.groupId,
-          'target_user_id': targetUserId,
+          'to_user_id': targetUserId,
           'amount_owed': event.debt.amount,
-          'currency': 'INR',
+          'currency': event.currency,
         },
       );
 
@@ -34,7 +34,7 @@ class NudgeBloc extends Bloc<NudgeEvent, NudgeState> {
       String message = 'Could not send nudge.';
       if (e is FunctionException) {
         if (e.status == 429) {
-          message = 'Whoa there! You can only nudge once every few minutes.';
+          message = 'Whoa there! You can only nudge someone once a day.';
         } else if (e.status == 404) {
           message = 'User has no registered devices to receive nudges.';
         } else if (e.reasonPhrase != null) {

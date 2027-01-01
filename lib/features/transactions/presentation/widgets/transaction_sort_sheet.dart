@@ -44,25 +44,26 @@ class TransactionSortSheet extends StatelessWidget {
                 ? Icons.arrow_downward_rounded
                 : Icons.arrow_upward_rounded);
 
-      return RadioListTile<TransactionSortBy>(
-        title: Text(toBeginningOfSentenceCase(sortBy.name) ?? sortBy.name),
-        value: sortBy,
-        groupValue: currentSortBy,
-        secondary: Icon(
+      // Not a radio tile: those ignore a tap on the selected option, which is
+      // how the direction is reversed.
+      return ListTile(
+        selected: isSelected,
+        leading: Icon(
+          isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+        ),
+        title: Text(toBeginningOfSentenceCase(sortBy.name)),
+        trailing: Icon(
           directionIcon,
           color: isSelected ? theme.colorScheme.primary : theme.disabledColor,
         ),
-        activeColor: theme.colorScheme.primary,
-        onChanged: (TransactionSortBy? value) {
-          if (value != null) {
-            final newDirection = isSelected
-                ? (currentSortDirection == SortDirection.descending
-                      ? SortDirection.ascending
-                      : SortDirection.descending)
-                : defaultDirection(value);
-            onApplySort(value, newDirection);
-            Navigator.pop(context);
-          }
+        onTap: () {
+          final newDirection = switch (currentSortDirection) {
+            _ when !isSelected => defaultDir,
+            SortDirection.descending => SortDirection.ascending,
+            SortDirection.ascending => SortDirection.descending,
+          };
+          onApplySort(sortBy, newDirection);
+          Navigator.pop(context);
         },
       );
     }).toList();

@@ -135,7 +135,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/goals',
-          builder: (_, __) => const GoalsSubTab(),
+          builder: (_, _) => const GoalsSubTab(),
           routes: [
             GoRoute(
               path: 'add',

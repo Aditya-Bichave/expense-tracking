@@ -1,6 +1,5 @@
 import 'package:expense_tracker/features/settings/presentation/widgets/help_settings_section.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../../../helpers/pump_app.dart';

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:expense_tracker/core/sync/realtime_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,7 +15,6 @@ void main() {
   late RealtimeService realtimeService;
   late MockSupabaseClient mockSupabaseClient;
   late MockRealtimeChannel mockRealtimeChannel;
-  late StreamController<PostgresChangePayload> changesController;
 
   setUpAll(() {
     registerFallbackValue(PostgresChangeEvent.all);
@@ -27,7 +25,6 @@ void main() {
   setUp(() {
     mockSupabaseClient = MockSupabaseClient();
     mockRealtimeChannel = MockRealtimeChannel();
-    changesController = StreamController<PostgresChangePayload>.broadcast();
 
     // Default stubs
     when(

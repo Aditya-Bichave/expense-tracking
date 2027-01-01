@@ -13,7 +13,7 @@ import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
@@ -62,10 +62,7 @@ class BudgetPerformancePage extends StatelessWidget {
             final bool showComparison = state is BudgetPerformanceReportLoaded
                 ? state.showComparison
                 : false;
-            final bool canCompare =
-                state is BudgetPerformanceReportLoaded &&
-                (state.reportData.previousPerformanceData != null ||
-                    showComparison);
+            final canCompare = state is BudgetPerformanceReportLoaded;
 
             return IconButton(
               icon: Icon(
@@ -112,24 +109,27 @@ class BudgetPerformancePage extends StatelessWidget {
             BudgetPerformanceReportState
           >(
             builder: (context, state) {
-              if (state is BudgetPerformanceReportLoading)
+              if (state is BudgetPerformanceReportLoading) {
                 return const Center(child: AppLoadingIndicator());
-              if (state is BudgetPerformanceReportError)
+              }
+              if (state is BudgetPerformanceReportError) {
                 return Center(
                   child: AppText(
                     "Error: ${state.message}",
                     color: kit.colors.error,
                   ),
                 );
+              }
               if (state is BudgetPerformanceReportLoaded) {
                 final reportData = state.reportData;
-                if (reportData.performanceData.isEmpty)
+                if (reportData.performanceData.isEmpty) {
                   return Center(
                     child: AppText(
                       AppLocalizations.of(context)!.noBudgetsFoundForPeriod,
                       color: kit.colors.textSecondary,
                     ),
                   );
+                }
                 final bool showComparison = state.showComparison;
 
                 return ListView(

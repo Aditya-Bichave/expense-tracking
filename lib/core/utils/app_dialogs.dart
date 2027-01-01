@@ -142,7 +142,7 @@ class _StrongConfirmationDialogState extends State<_StrongConfirmationDialog> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _controller,
-              autofocus: true, // --- ADDED ---
+              autofocus: true,
               decoration: InputDecoration(
                 hintText: widget.confirmationPhrase,
                 border: const OutlineInputBorder(),

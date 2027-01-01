@@ -8,7 +8,7 @@ import 'package:expense_tracker/features/accounts/domain/usecases/add_asset_acco
 import 'package:expense_tracker/features/accounts/domain/usecases/update_asset_account.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/add_edit_account/add_edit_account_bloc.dart';
-import 'package:expense_tracker/features/accounts/presentation/pages/account_list_page.dart';
+import 'package:expense_tracker/features/accounts/presentation/pages/accounts_tab_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/pages/add_edit_account_page.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_form.dart';
@@ -91,12 +91,12 @@ void main() {
         GoRoute(
           path: '/accounts',
           name: 'accounts',
-          builder: (_, __) => const AccountListPage(),
+          builder: (_, _) => const AccountsTabPage(),
           routes: [
             GoRoute(
               path: 'add',
               name: RouteNames.addAccount,
-              builder: (_, __) => const AddEditAccountPage(),
+              builder: (_, _) => const AddEditAccountPage(),
             ),
             GoRoute(
               path: 'edit/:accountId',
@@ -153,9 +153,12 @@ void main() {
       when(() => addAccount(any())).thenAnswer((_) async => const Right(bank));
 
       await pumpFlow(tester);
-      expect(find.text('No accounts yet!'), findsOneWidget);
+      expect(
+        find.textContaining('No asset accounts added yet'),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.byKey(const ValueKey('fab_accountList_add')));
+      await tester.tap(find.text('Add Asset Account'));
       await tester.pumpAndSettle();
       expect(find.text('Add Account'), findsWidgets);
       expect(find.byType(AccountForm), findsOneWidget);
@@ -176,7 +179,7 @@ void main() {
       when(() => addAccount(any())).thenAnswer((_) async => const Right(bank));
 
       await pumpFlow(tester);
-      await tester.tap(find.byKey(const ValueKey('fab_accountList_add')));
+      await tester.tap(find.text('Add Asset Account'));
       await tester.pumpAndSettle();
       await fillAccountForm(tester, name: 'Savings', balance: '10');
       await submitAccountForm(tester);
@@ -189,7 +192,7 @@ void main() {
       tester,
     ) async {
       await pumpFlow(tester);
-      await tester.tap(find.byKey(const ValueKey('fab_accountList_add')));
+      await tester.tap(find.text('Add Asset Account'));
       await tester.pumpAndSettle();
 
       await submitAccountForm(tester);
@@ -209,7 +212,7 @@ void main() {
       );
 
       await pumpFlow(tester);
-      await tester.tap(find.byKey(const ValueKey('fab_accountList_add')));
+      await tester.tap(find.text('Add Asset Account'));
       await tester.pumpAndSettle();
       await fillAccountForm(tester, name: 'Bank', balance: '0');
       await submitAccountForm(tester);

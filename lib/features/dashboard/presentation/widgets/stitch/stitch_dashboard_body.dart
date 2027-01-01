@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_dashboard_body.dart
 import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/recent_transactions_section.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/stitch/stitch_goals_list.dart';
@@ -8,7 +7,6 @@ import 'package:expense_tracker/features/dashboard/presentation/widgets/stitch/s
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 
 class StitchDashboardBody extends StatelessWidget {
   final FinancialOverview overview;
@@ -31,9 +29,9 @@ class StitchDashboardBody extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverAppBar(
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surface.withOpacity(0.9), // Normalized to surface
+            backgroundColor: Theme.of(context).colorScheme.surface.withValues(
+              alpha: 0.9,
+            ), // Normalized to surface
             pinned: true,
             automaticallyImplyLeading: false,
             toolbarHeight: 90,

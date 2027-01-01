@@ -1,4 +1,3 @@
-// lib/features/accounts/presentation/widgets/account_form.dart
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/core/utils/currency_parser.dart';
@@ -44,7 +43,6 @@ class _AccountFormState extends State<AccountForm> {
     _isEditing = initial != null; // Determine if editing
 
     _nameController = TextEditingController(text: initial?.name ?? '');
-    // --- MODIFIED: Use currentBalanceForDisplay if editing, otherwise initialBalance or default ---
     _balanceController = TextEditingController(
       text: _isEditing
           ? widget.currentBalanceForDisplay?.toStringAsFixed(2) ??
@@ -52,7 +50,6 @@ class _AccountFormState extends State<AccountForm> {
           : initial?.initialBalance.toStringAsFixed(2) ??
                 '0.00', // Use initial or default if adding
     );
-    // --- END MODIFIED ---
     _selectedType = initial?.type ?? AssetType.bank;
   }
 
@@ -160,7 +157,6 @@ class _AccountFormState extends State<AccountForm> {
           ),
           const SizedBox(height: 16),
 
-          // --- MODIFIED: Use dynamic label and renamed controller ---
           // Balance (Displayed as Current when editing, Initial when adding)
           CommonFormFields.buildAmountField(
             context: context,
@@ -194,7 +190,6 @@ class _AccountFormState extends State<AccountForm> {
                 ),
               ),
             ),
-          // --- END MODIFIED ---
           const SizedBox(height: 32),
 
           // Submit Button

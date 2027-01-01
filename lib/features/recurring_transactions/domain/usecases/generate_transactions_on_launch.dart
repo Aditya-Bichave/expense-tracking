@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
+import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
@@ -51,23 +54,28 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
                 .where((rule) => rule.status == RuleStatus.active)
                 .toList();
 
-            for (var rule in activeRules) {
+            Failure? firstFailure;
+            for (final rule in activeRules) {
               var currentRule = rule;
               while (currentRule.nextOccurrenceDate.isBefore(today) ||
                   currentRule.nextOccurrenceDate.isAtSameMomentAs(today)) {
                 final category = categoryMap[currentRule.categoryId];
                 final result = await _processRule(currentRule, category);
                 if (result.isLeft()) {
-                  return result.fold(
-                    (failure) => Left(failure),
-                    (_) => const Right(null), // Unreachable due to isLeft check
+                  // One broken rule must not hold up the others.
+                  firstFailure ??= result.fold(
+                    (failure) => failure,
+                    (_) => null,
                   );
+                  break;
                 }
                 currentRule = result.getOrElse(() => currentRule);
                 if (currentRule.status == RuleStatus.completed) break;
               }
             }
-            return const Right(null);
+            return firstFailure == null
+                ? const Right(null)
+                : Left(firstFailure);
           },
         );
       },
@@ -78,11 +86,17 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
     RecurringRule rule,
     Category? category,
   ) async {
-    // 1. Generate transaction
+    // The same occurrence always gets the same id. If the app stops before the
+    // rule is advanced below, the next launch overwrites the entry instead of
+    // adding a second one.
+    final transactionId = uuid.v5(
+      Namespace.url.value,
+      'recurring/${rule.id}/${rule.occurrencesGenerated}',
+    );
     late Either<Failure, void> transactionResult;
     if (rule.transactionType == TransactionType.expense) {
       final newExpense = Expense(
-        id: uuid.v4(),
+        id: transactionId,
         title: rule.description,
         amount: rule.amount,
         date: rule.nextOccurrenceDate,
@@ -93,7 +107,7 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
       transactionResult = await addExpense(AddExpenseParams(newExpense));
     } else {
       final newIncome = Income(
-        id: uuid.v4(),
+        id: transactionId,
         title: rule.description,
         amount: rule.amount,
         date: rule.nextOccurrenceDate,
@@ -152,10 +166,10 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
     DateTime nextDate = rule.nextOccurrenceDate;
     switch (rule.frequency) {
       case Frequency.daily:
-        nextDate = nextDate.add(Duration(days: rule.interval));
+        nextDate = nextDate.addDays(rule.interval);
         break;
       case Frequency.weekly:
-        nextDate = nextDate.add(Duration(days: 7 * rule.interval));
+        nextDate = nextDate.addDays(7 * rule.interval);
         break;
       case Frequency.monthly:
         var newMonth = nextDate.month + rule.interval;
@@ -182,9 +196,12 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
         final targetYear = nextDate.year + rule.interval;
         final targetMonth = nextDate.month;
         final daysInTargetMonth = DateTime(targetYear, targetMonth + 1, 0).day;
-        final targetDay = nextDate.day > daysInTargetMonth
-            ? daysInTargetMonth
+        // From the start date, so a 29 February rule returns to the 29th in
+        // the next leap year instead of staying on the 28th.
+        final wantedDay = targetMonth == rule.startDate.month
+            ? rule.startDate.day
             : nextDate.day;
+        final targetDay = min(wantedDay, daysInTargetMonth);
         nextDate = DateTime(
           targetYear,
           targetMonth,

@@ -7,7 +7,6 @@ import 'package:expense_tracker/features/groups/presentation/bloc/group_members_
 import 'package:expense_tracker/features/groups/presentation/bloc/group_members_state.dart';
 import 'package:expense_tracker/core/utils/app_dialogs.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_icon_button.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_avatar.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';

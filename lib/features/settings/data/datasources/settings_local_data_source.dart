@@ -1,14 +1,11 @@
-// lib/features/settings/data/datasources/settings_local_data_source.dart
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Removed: import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 // Import constants
 import 'package:expense_tracker/core/constants/pref_keys.dart';
-import 'package:expense_tracker/core/constants/app_constants.dart';
 
 // REMOVED Keys (moved to core/constants/pref_keys.dart)
 
@@ -21,8 +18,6 @@ abstract class SettingsLocalDataSource {
   Future<UIMode> getUIMode();
   Future<void> saveSelectedCountryCode(String countryCode);
   Future<String?> getSelectedCountryCode();
-  Future<void> saveAppLockEnabled(bool enabled);
-  Future<bool> getAppLockEnabled();
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -115,21 +110,5 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
     // Use constant key
     await prefs.setString(PrefKeys.selectedCountryCode, countryCode);
     log.info("[SettingsDS] Saved Selected Country Code: '$countryCode'");
-  }
-
-  @override
-  Future<bool> getAppLockEnabled() async {
-    // Use constant key and default from AppConstants
-    final enabled =
-        prefs.getBool(PrefKeys.appLockEnabled) ??
-        AppConstants.defaultAppLockEnabled;
-    return enabled;
-  }
-
-  @override
-  Future<void> saveAppLockEnabled(bool enabled) async {
-    // Use constant key
-    await prefs.setBool(PrefKeys.appLockEnabled, enabled);
-    log.info("[SettingsDS] Saved App Lock Enabled: $enabled");
   }
 }

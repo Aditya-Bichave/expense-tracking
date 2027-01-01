@@ -46,11 +46,6 @@ void main() {
   testWidgets('SpendingPieChart renders empty state when no data', (
     tester,
   ) async {
-    const tData = SpendingCategoryReportData(
-      totalSpending: ComparisonValue(currentValue: 0.0),
-      spendingByCategory: [],
-    );
-
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: SpendingPieChart(data: [])),

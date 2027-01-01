@@ -90,10 +90,10 @@ void main() {
 
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const SpendingByCategoryPage()),
+        GoRoute(path: '/', builder: (_, _) => const SpendingByCategoryPage()),
         GoRoute(
           path: RouteNames.transactionsList,
-          builder: (_, __) => const SizedBox(),
+          builder: (_, _) => const SizedBox(),
         ),
       ],
     );
@@ -117,7 +117,7 @@ void main() {
     final table = tester.widget<DataTable>(find.byType(DataTable));
     runZonedGuarded(() {
       table.rows.first.onSelectChanged!(true);
-    }, (_, __) {});
+    }, (_, _) {});
 
     expect(clicked, isTrue);
   });

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
@@ -76,10 +75,8 @@ Future<void> provideMockSvg() async {
   const svgString =
       '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"></svg>';
   final data = ByteData.view(Uint8List.fromList(svgString.codeUnits).buffer);
-  ServicesBinding.instance.defaultBinaryMessenger.setMockMessageHandler(
-    'flutter/assets',
-    (message) async => data,
-  );
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMessageHandler('flutter/assets', (message) async => data);
 }
 
 const categoryFood = Category(

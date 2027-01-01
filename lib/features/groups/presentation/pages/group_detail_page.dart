@@ -19,7 +19,6 @@ import 'package:expense_tracker/features/groups/presentation/widgets/group_balan
 import 'package:expense_tracker/features/groups/presentation/widgets/stitch/group_members_tab.dart';
 import 'package:expense_tracker/features/groups/presentation/widgets/stitch/invite_generation_sheet.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_fab.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_icon_button.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
@@ -234,7 +233,10 @@ class _GroupDetailPageState extends State<GroupDetailPage>
             if (currentUser != null)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: GroupBalanceCard(netBalance: netBalance),
+                child: GroupBalanceCard(
+                  netBalance: netBalance,
+                  currency: _currentGroup(context)?.currency ?? 'USD',
+                ),
               ),
             Expanded(
               child: state.expenses.isEmpty

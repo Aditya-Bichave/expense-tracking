@@ -1,5 +1,4 @@
-// lib/features/dashboard/presentation/widgets/budget_summary_widget.dart
-import 'package:flutter/foundation.dart'; // Import for kIsWeb
+// Import for kIsWeb
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/widgets/section_header.dart';
@@ -31,10 +30,6 @@ class BudgetSummaryWidget extends StatelessWidget {
 
   List<FlSpot> _getSparklineSpots(List<TimeSeriesDataPoint> data) {
     if (data.isEmpty) return [const FlSpot(0, 0)];
-    // ⚡ Bolt Performance Optimization
-    // Problem: `asMap().entries.map(...).toList()` chains create intermediate Iterables and MapEntries.
-    // Solution: Use a direct collection `[for ...]` comprehension with an index counter.
-    // Impact: Reduces garbage collection pressure when building charts.
     final List<FlSpot> spots = [];
     for (var i = 0; i < data.length; i++) {
       final index = i.toDouble();

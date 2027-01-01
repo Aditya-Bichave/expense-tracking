@@ -1,5 +1,3 @@
-// lib/features/categories/domain/entities/categorization_status.dart
-
 /// Represents the categorization status of a transaction.
 enum CategorizationStatus {
   uncategorized, // Default, needs user action

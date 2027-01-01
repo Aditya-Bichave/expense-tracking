@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/services/downloader_service.dart';
@@ -11,7 +12,6 @@ import 'package:expense_tracker/features/settings/domain/usecases/backup_data_us
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'dart:io';
 
 class MockDataManagementRepository extends Mock
     implements DataManagementRepository {}
@@ -31,19 +31,21 @@ void main() {
     registerFallbackValue(Uint8List(0));
 
     // Mock PackageInfo channel
-    const MethodChannel(
-      'dev.fluttercommunity.plus/package_info',
-    ).setMockMethodCallHandler((MethodCall methodCall) async {
-      if (methodCall.method == 'getAll') {
-        return <String, dynamic>{
-          'appName': 'Expense Tracker',
-          'packageName': 'com.example.expense_tracker',
-          'version': '1.0.0',
-          'buildNumber': '1',
-        };
-      }
-      return null;
-    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          (MethodCall methodCall) async {
+            if (methodCall.method == 'getAll') {
+              return <String, dynamic>{
+                'appName': 'Expense Tracker',
+                'packageName': 'com.example.expense_tracker',
+                'version': '1.0.0',
+                'buildNumber': '1',
+              };
+            }
+            return null;
+          },
+        );
   });
 
   setUp(() {
@@ -82,17 +84,14 @@ void main() {
       () => mockDataManagementRepository.getAllDataForBackup(),
     ).thenAnswer((_) async => Right(allData));
 
-    // Mock saveFile to return a path
-    final tempDir = Directory.systemTemp.createTempSync();
-    final tempPath = '${tempDir.path}/backup.json';
-
     when(
       () => mockFilePickerService.saveFile(
         dialogTitle: any(named: 'dialogTitle'),
         fileName: any(named: 'fileName'),
-        allowedExtensions: any(named: 'allowedExtensions'),
+        bytes: any(named: 'bytes'),
+        mimeType: any(named: 'mimeType'),
       ),
-    ).thenAnswer((_) async => tempPath);
+    ).thenAnswer((_) async => '/chosen/backup.json');
 
     final result = await useCase(const BackupParams('password'));
 
@@ -102,17 +101,19 @@ void main() {
       (path) => expect(path, endsWith('.json')),
     );
 
-    // Verify file was written
-    final file = File(tempPath);
-    expect(file.existsSync(), isTrue);
-    final content = file.readAsStringSync();
-    // The content is encrypted, so we expect encryption fields
-    expect(content, contains('cipher'));
-    expect(content, contains('iv'));
-    expect(content, contains('salt'));
-
-    // Cleanup
-    if (file.existsSync()) file.deleteSync();
+    // The picker writes the file, so it must be handed the encrypted content.
+    final bytes =
+        verify(
+              () => mockFilePickerService.saveFile(
+                dialogTitle: any(named: 'dialogTitle'),
+                fileName: any(named: 'fileName'),
+                bytes: captureAny(named: 'bytes'),
+                mimeType: any(named: 'mimeType'),
+              ),
+            ).captured.single
+            as Uint8List;
+    final content = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    expect(content.keys, containsAll(['cipher', 'iv', 'salt']));
   });
 
   test('handles user cancellation in file picker', () async {
@@ -131,7 +132,8 @@ void main() {
       () => mockFilePickerService.saveFile(
         dialogTitle: any(named: 'dialogTitle'),
         fileName: any(named: 'fileName'),
-        allowedExtensions: any(named: 'allowedExtensions'),
+        bytes: any(named: 'bytes'),
+        mimeType: any(named: 'mimeType'),
       ),
     ).thenAnswer((_) async => null);
 
@@ -171,7 +173,8 @@ void main() {
         () => mockFilePickerService.saveFile(
           dialogTitle: any(named: 'dialogTitle'),
           fileName: any(named: 'fileName'),
-          allowedExtensions: any(named: 'allowedExtensions'),
+          bytes: any(named: 'bytes'),
+          mimeType: any(named: 'mimeType'),
         ),
       ).thenAnswer((_) async => throw UnimplementedError('Not supported'));
 

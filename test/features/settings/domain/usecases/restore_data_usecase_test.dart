@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/constants/app_constants.dart';
@@ -15,23 +14,38 @@ import 'package:mocktail/mocktail.dart';
 class MockDataManagementRepository extends Mock
     implements DataManagementRepository {}
 
-class FakeFilePickerPlatform extends FilePicker {
-  FilePickerResult? result;
-  Object? throwOnPick;
+base class _PickedFile extends PlatformFile {
+  _PickedFile(this.name, this._bytes);
+
   @override
-  Future<FilePickerResult?> pickFiles({
+  final String name;
+  final Uint8List? _bytes;
+
+  @override
+  Future<Uint8List> readAsBytes() async =>
+      _bytes ?? (throw StateError('unreadable'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeFilePickerPlatform extends FilePickerPlatform {
+  PlatformFile? result;
+  Object? throwOnPick;
+
+  @override
+  Future<PlatformFile?> pickFile({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     if (throwOnPick != null) throw throwOnPick!;
     return result;
@@ -52,7 +66,7 @@ void main() {
   setUp(() {
     mockRepository = MockDataManagementRepository();
     fakePicker = FakeFilePickerPlatform();
-    FilePicker.platform = fakePicker;
+    FilePickerPlatform.instance = fakePicker;
     usecase = RestoreDataUseCase(mockRepository);
   });
 
@@ -70,13 +84,10 @@ void main() {
     final encrypted = EncryptionHelper.encryptString(plainString, password);
     final payload = jsonEncode(encrypted);
 
-    fakePicker.result = FilePickerResult([
-      PlatformFile(
-        name: 'backup.json',
-        bytes: Uint8List.fromList(utf8.encode(payload)),
-        size: payload.length,
-      ),
-    ]);
+    fakePicker.result = _PickedFile(
+      'backup.json',
+      Uint8List.fromList(utf8.encode(payload)),
+    );
 
     final result = await usecase(RestoreParams(password));
 
@@ -99,9 +110,7 @@ void main() {
   }
 
   void pickBytes(Uint8List? bytes, {String name = 'backup.json'}) {
-    fakePicker.result = FilePickerResult([
-      PlatformFile(name: name, bytes: bytes, size: bytes?.length ?? 0),
-    ]);
+    fakePicker.result = _PickedFile(name, bytes);
   }
 
   String validBackup({Map<String, dynamic>? data}) => jsonEncode({
@@ -128,15 +137,6 @@ void main() {
 
       expect(messageOf(result), 'Restore cancelled by user.');
       verifyNever(() => mockRepository.restoreData(any()));
-    });
-
-    test('a picker returning no files is also a cancellation', () async {
-      fakePicker.result = const FilePickerResult([]);
-
-      expect(
-        messageOf(await usecase(const RestoreParams('pw'))),
-        'Restore cancelled by user.',
-      );
     });
 
     test('a file with no readable bytes is rejected', () async {

@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_local_data_source.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_predefined_data_source.dart';
 import 'package:expense_tracker/features/categories/data/models/category_model.dart';

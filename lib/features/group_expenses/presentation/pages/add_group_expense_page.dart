@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_members_bloc.dart';
-import 'package:expense_tracker/features/groups/domain/entities/group_member.dart';
 import 'package:expense_tracker/features/group_expenses/domain/entities/group_expense.dart';
 import 'package:expense_tracker/features/group_expenses/presentation/bloc/group_expenses_bloc.dart';
 import 'package:expense_tracker/features/group_expenses/presentation/bloc/group_expenses_event.dart';
@@ -269,36 +268,34 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
                     kit.spacing.gapXl,
                     Text('Split', style: kit.typography.title),
                     kit.spacing.gapMd,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: RadioListTile<bool>(
-                            title: Text('Equally', style: kit.typography.body),
-                            value: true,
-                            groupValue: _isSplitEqually,
-                            onChanged: isLoading
-                                ? null
-                                : (val) {
-                                    setState(() => _isSplitEqually = val!);
-                                  },
-                          ),
-                        ),
-                        Expanded(
-                          child: RadioListTile<bool>(
-                            title: Text(
-                              'Exact Amounts',
-                              style: kit.typography.body,
+                    RadioGroup<bool>(
+                      groupValue: _isSplitEqually,
+                      onChanged: (val) =>
+                          setState(() => _isSplitEqually = val!),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: RadioListTile<bool>(
+                              title: Text(
+                                'Equally',
+                                style: kit.typography.body,
+                              ),
+                              value: true,
+                              enabled: !isLoading,
                             ),
-                            value: false,
-                            groupValue: _isSplitEqually,
-                            onChanged: isLoading
-                                ? null
-                                : (val) {
-                                    setState(() => _isSplitEqually = val!);
-                                  },
                           ),
-                        ),
-                      ],
+                          Expanded(
+                            child: RadioListTile<bool>(
+                              title: Text(
+                                'Exact Amounts',
+                                style: kit.typography.body,
+                              ),
+                              value: false,
+                              enabled: !isLoading,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     if (!_isSplitEqually) _buildExactSplitsList(isLoading),
                     kit.spacing.gapXl,

@@ -1,8 +1,7 @@
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/features/expenses/data/datasources/expense_local_data_source.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 /// A proxy DataSource that either interacts with the real Hive source
 /// or the in-memory demo data source based on the DemoModeService.
@@ -64,10 +63,6 @@ class DemoAwareExpenseDataSource implements ExpenseLocalDataSource {
           ? DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59)
           : null;
 
-      // ⚡ Bolt Performance Optimization
-      // Problem: `where(...).toList()` iterates the entire list and creates an intermediate iterable.
-      // Solution: Use a direct Dart list comprehension to filter and convert to a list in a single pass.
-      // Impact: Reduces garbage collection pressure and memory allocations when fetching expenses.
       return [
         for (final expense in expenses)
           if (expense.deletedAt == null &&

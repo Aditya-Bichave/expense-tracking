@@ -1,4 +1,3 @@
-// lib/features/budgets/presentation/bloc/budget_list/budget_list_state.dart
 part of 'budget_list_bloc.dart';
 
 enum BudgetListStatus { initial, loading, success, error }

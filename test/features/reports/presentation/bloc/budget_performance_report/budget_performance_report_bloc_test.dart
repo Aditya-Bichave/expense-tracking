@@ -16,7 +16,6 @@ class MockReportFilterBloc
     implements ReportFilterBloc {}
 
 void main() {
-  late BudgetPerformanceReportBloc bloc;
   late MockGetBudgetPerformanceReportUseCase mockUseCase;
   late MockReportFilterBloc mockFilterBloc;
 

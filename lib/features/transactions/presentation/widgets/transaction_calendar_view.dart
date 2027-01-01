@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/widgets/transaction_calendar_view.dart
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
@@ -10,7 +9,6 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_bridge/bridge_decoration.dart';
-import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class TransactionCalendarView extends StatelessWidget {
@@ -81,7 +79,7 @@ class TransactionCalendarView extends StatelessWidget {
           eventLoader: (day) => getEventsForDay(day),
           calendarStyle: CalendarStyle(
             todayDecoration: BridgeDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.3),
+              color: theme.colorScheme.primary.withValues(alpha: 0.3),
               shape: BoxShape.circle,
             ),
             selectedDecoration: BridgeDecoration(
@@ -97,7 +95,7 @@ class TransactionCalendarView extends StatelessWidget {
             markerSize: 5.0,
             markerMargin: context.space.hXxs,
             weekendTextStyle: BridgeTextStyle(
-              color: theme.colorScheme.onSurface.withOpacity(0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             selectedTextStyle: BridgeTextStyle(
               color: theme.colorScheme.onPrimary,
@@ -114,7 +112,7 @@ class TransactionCalendarView extends StatelessWidget {
             ),
             formatButtonDecoration: BridgeDecoration(
               border: Border.all(
-                color: theme.colorScheme.primary.withOpacity(0.5),
+                color: theme.colorScheme.primary.withValues(alpha: 0.5),
               ),
               borderRadius: context.kit.radii.medium,
             ),

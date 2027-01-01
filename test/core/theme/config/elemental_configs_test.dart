@@ -40,6 +40,8 @@ void main() {
       final config =
           ElementalConfigs.getConfig(AppTheme.elementalPalette1)
               as ElementalConfig;
+      expect(config.paletteIdentifier, AppTheme.elementalPalette1);
+      expect(config.lightAssets.mainBackgroundLight, isNotEmpty);
     });
   });
 }

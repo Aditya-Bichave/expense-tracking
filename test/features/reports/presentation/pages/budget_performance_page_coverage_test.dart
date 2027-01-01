@@ -193,7 +193,7 @@ void main() {
   });
 
   group('comparison toggle', () {
-    testWidgets('is disabled when there is no previous period to compare', (
+    testWidgets('can be switched on before the previous period is loaded', (
       tester,
     ) async {
       when(() => reportBloc.state).thenReturn(
@@ -208,7 +208,7 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
-      expect(button.onPressed, isNull);
+      expect(button.onPressed, isNotNull);
     });
 
     testWidgets('is disabled in the initial state', (tester) async {

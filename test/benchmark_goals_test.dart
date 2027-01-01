@@ -195,10 +195,10 @@ void main() {
     final endConc = DateTime.now();
     final concTime = endConc.difference(startConc).inMilliseconds;
 
-    print('--- BENCHMARK RESULTS ---');
-    print('Sequential: $seqTime ms');
-    print('Concurrent: $concTime ms');
-    print(
+    printOnFailure('--- BENCHMARK RESULTS ---');
+    printOnFailure('Sequential: $seqTime ms');
+    printOnFailure('Concurrent: $concTime ms');
+    printOnFailure(
       'Improvement: ${((seqTime - concTime) / seqTime * 100).toStringAsFixed(2)}% faster',
     );
   });

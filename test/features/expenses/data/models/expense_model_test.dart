@@ -5,7 +5,6 @@ import 'package:expense_tracker/features/expenses/data/models/expense_model.dart
 import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense_payer.dart';
 import 'package:expense_tracker/features/expenses/domain/entities/expense_split.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

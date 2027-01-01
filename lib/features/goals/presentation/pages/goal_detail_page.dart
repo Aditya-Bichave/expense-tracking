@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/pages/goal_detail_page.dart
 import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
@@ -18,7 +17,7 @@ import 'package:expense_tracker/features/goals/presentation/widgets/contribution
 import 'package:expense_tracker/features/goals/presentation/widgets/log_contribution_sheet.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/goal_contribution_chart.dart'; // Import chart
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,9 +52,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
   String? _error;
   late ConfettiController _confettiController;
   StreamSubscription? _goalListSubscription;
-  // --- ADDED State for chart/list view ---
   bool _showContributionChart = true;
-  // --- END ADD ---
 
   @override
   void initState() {
@@ -284,7 +281,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
         ? Colors.green.shade600
         : theme.colorScheme.primary;
     final backgroundColor = theme.colorScheme.surfaceContainerHighest
-        .withOpacity(0.5);
+        .withValues(alpha: 0.5);
     final bool isQuantum = uiMode == UIMode.quantum;
 
     final double radius = isQuantum ? 60.0 : 70.0;
@@ -318,7 +315,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     AppModeTheme? modeTheme,
     UIMode uiMode,
   ) {
-    final theme = Theme.of(context);
     final settings = context.watch<SettingsBloc>().state;
 
     if (_isLoadingContributions) {
@@ -399,7 +395,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           goalId: widget.goalId,
         );
 
-        // --- ADDED: InkWell for Drill Down ---
         item = InkWell(
           onTap: () {
             log.info(
@@ -413,7 +408,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           },
           child: item,
         );
-        // --- END ADDED ---
 
         // Apply animation
         item = item
@@ -438,7 +432,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           child: item,
         );
       },
-      separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.5),
+      separatorBuilder: (_, _) => const Divider(height: 1, thickness: 0.5),
     );
   }
   // --- End Contribution Widget ---
@@ -534,7 +528,9 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   Icon(
                     Icons.flag_outlined,
                     size: 16,
-                    color: theme.colorScheme.onSurfaceVariant.withOpacity(0.7),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(

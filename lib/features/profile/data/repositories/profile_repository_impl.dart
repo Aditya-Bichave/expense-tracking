@@ -1,4 +1,3 @@
-import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/auth/domain/repositories/auth_repository.dart';
@@ -26,14 +25,17 @@ class ProfileRepositoryImpl implements ProfileRepository {
     bool forceRefresh = false,
   }) async {
     try {
+      final userResult = _authRepository.getCurrentUser();
       if (!forceRefresh) {
         final localProfile = await _localDataSource.getLastProfile();
-        if (localProfile != null) {
+        final userId = userResult.fold((_) => null, (user) => user?.id);
+        // The cache may still hold the previous account's profile.
+        if (localProfile != null &&
+            (userId == null || localProfile.id == userId)) {
           return Right(localProfile);
         }
       }
 
-      final userResult = _authRepository.getCurrentUser();
       return await userResult.fold((failure) => Left(failure), (user) async {
         if (user == null) {
           return const Left(ServerFailure("No user logged in"));

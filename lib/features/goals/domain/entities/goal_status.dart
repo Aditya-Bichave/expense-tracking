@@ -1,4 +1,3 @@
-// lib/features/goals/domain/entities/goal_status.dart
 enum GoalStatus { active, achieved, archived }
 
 extension GoalStatusExtension on GoalStatus {

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
@@ -9,8 +8,6 @@ import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expen
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_event.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_state.dart';
 import 'package:expense_tracker/features/add_expense/domain/models/add_expense_enums.dart';
-import 'package:expense_tracker/features/add_expense/domain/models/split_model.dart';
-import 'package:expense_tracker/features/add_expense/domain/models/payer_model.dart';
 import 'package:expense_tracker/features/groups/domain/repositories/groups_repository.dart';
 import 'package:expense_tracker/features/groups/domain/entities/group_entity.dart';
 import 'package:expense_tracker/features/groups/domain/entities/group_member.dart';
@@ -214,9 +211,6 @@ void main() {
             fileOptions: any(named: 'fileOptions'),
           ),
         ).thenAnswer((_) async => '');
-        when(
-          () => storageFileApi.getPublicUrl(any()),
-        ).thenReturn('https://cloud.url/image.jpg');
         return bloc;
       },
       act: (bloc) => bloc.add(const ReceiptSelected('/path/to/image.jpg')),
@@ -232,8 +226,9 @@ void main() {
             .having((s) => s.isUploadingReceipt, 'isUploading', false)
             .having(
               (s) => s.receiptCloudUrl,
+              // The bucket is private, so a path is kept instead of a URL.
               'cloudUrl',
-              'https://cloud.url/image.jpg',
+              allOf(endsWith('.jpg'), isNot(startsWith('http'))),
             ),
       ],
     );

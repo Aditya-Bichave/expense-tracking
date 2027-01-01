@@ -19,6 +19,6 @@ class ColorUtils {
 
   /// Converts a Color object to a hex string (e.g., "#FF00FF").
   static String toHex(Color color) {
-    return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+    return '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
   }
 }

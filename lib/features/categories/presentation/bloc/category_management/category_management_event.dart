@@ -17,18 +17,18 @@ class AddCategory extends CategoryManagementEvent {
   final String name;
   final String iconName;
   final String colorHex;
-  final CategoryType type; // ADDED: Required type for new category
+  final CategoryType type;
   final String? parentId;
 
   const AddCategory({
     required this.name,
     required this.iconName,
     required this.colorHex,
-    required this.type, // ADDED
+    required this.type,
     this.parentId,
   });
   @override
-  List<Object?> get props => [name, iconName, colorHex, type, parentId]; // ADDED type
+  List<Object?> get props => [name, iconName, colorHex, type, parentId];
 }
 
 class UpdateCategory extends CategoryManagementEvent {

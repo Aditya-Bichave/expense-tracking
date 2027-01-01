@@ -102,5 +102,41 @@ void main() {
       expect(SplitPreviewEngine.validateExact(splits, 30.0), true);
       expect(SplitPreviewEngine.validateExact(splits, 40.0), false);
     });
+
+    test('percent splits always add up to the total', () {
+      SplitModel share(String id, double percent) => SplitModel(
+        userId: id,
+        shareType: SplitType.PERCENT,
+        shareValue: percent,
+        computedAmount: 0,
+      );
+
+      for (final total in [100.0, 10.01, 0.05]) {
+        final splits = SplitPreviewEngine.calculatePercentSplits(total, [
+          share('a', 100 / 3),
+          share('b', 100 / 3),
+          share('c', 100 / 3),
+          share('none', 0),
+        ]);
+        final cents = splits.fold<int>(
+          0,
+          (sum, s) => sum + (s.computedAmount * 100).round(),
+        );
+        expect(cents, (total * 100).round(), reason: 'total $total');
+        expect(splits.last.computedAmount, 0);
+      }
+    });
+
+    test('incomplete percentages are left as entered', () {
+      final splits = SplitPreviewEngine.calculatePercentSplits(100, const [
+        SplitModel(
+          userId: 'a',
+          shareType: SplitType.PERCENT,
+          shareValue: 30,
+          computedAmount: 0,
+        ),
+      ]);
+      expect(splits.single.computedAmount, 30);
+    });
   });
 }

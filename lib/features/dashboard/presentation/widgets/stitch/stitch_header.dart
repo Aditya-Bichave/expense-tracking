@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_header.dart
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text.dart';
@@ -35,7 +34,7 @@ class StitchHeader extends StatelessWidget {
                 decoration: BridgeDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: kit.colors.primary.withOpacity(0.3),
+                    color: kit.colors.primary.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
@@ -80,7 +79,7 @@ class StitchHeader extends StatelessWidget {
                 height: 40,
                 decoration: BridgeDecoration(
                   shape: BoxShape.circle,
-                  color: kit.colors.surfaceContainer.withOpacity(0.5),
+                  color: kit.colors.surfaceContainer.withValues(alpha: 0.5),
                 ),
                 child: IconButton(
                   icon: Icon(

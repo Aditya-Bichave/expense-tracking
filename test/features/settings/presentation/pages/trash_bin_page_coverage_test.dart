@@ -1,5 +1,6 @@
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_event.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/trash_bin_state.dart';
@@ -10,6 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockTrashBinBloc extends Mock implements TrashBinBloc {}
+
+class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
+    implements SettingsBloc {}
+
+Widget _withSettings(Widget child) {
+  final settings = _MockSettingsBloc();
+  when(() => settings.state).thenReturn(const SettingsState());
+  return BlocProvider<SettingsBloc>.value(value: settings, child: child);
+}
 
 void main() {
   late MockTrashBinBloc mockBloc;
@@ -40,7 +50,9 @@ void main() {
     when(() => mockBloc.state).thenReturn(TrashBinInitial());
     sl.registerSingleton<TrashBinBloc>(mockBloc);
 
-    await tester.pumpWidget(const MaterialApp(home: TrashBinPage()));
+    await tester.pumpWidget(
+      MaterialApp(home: _withSettings(const TrashBinPage())),
+    );
 
     verify(() => mockBloc.add(any<LoadTrash>())).called(1);
   });
@@ -54,7 +66,7 @@ void main() {
       MaterialApp(
         home: BlocProvider<TrashBinBloc>.value(
           value: mockBloc,
-          child: const TrashBinView(),
+          child: _withSettings(const TrashBinView()),
         ),
       ),
     );
@@ -81,7 +93,7 @@ void main() {
       MaterialApp(
         home: BlocProvider<TrashBinBloc>.value(
           value: mockBloc,
-          child: const TrashBinView(),
+          child: _withSettings(const TrashBinView()),
         ),
       ),
     );

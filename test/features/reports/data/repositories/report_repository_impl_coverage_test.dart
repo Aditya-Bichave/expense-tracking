@@ -14,7 +14,6 @@ import 'package:expense_tracker/features/goals/domain/repositories/goal_reposito
 import 'package:expense_tracker/features/goals/domain/repositories/goal_contribution_repository.dart';
 import 'package:expense_tracker/features/expenses/data/models/expense_model.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 
 class MockExpenseRepository extends Mock implements ExpenseRepository {}
 
@@ -37,7 +36,6 @@ void main() {
   late MockExpenseRepository mockExpenseRepo;
   late MockIncomeRepository mockIncomeRepo;
   late MockCategoryRepository mockCategoryRepo;
-  late MockAssetAccountRepository mockAccountRepo;
   late MockBudgetRepository mockBudgetRepo;
   late MockGoalRepository mockGoalRepo;
   late MockGoalContributionRepository mockGoalContributionRepo;
@@ -46,7 +44,6 @@ void main() {
     mockExpenseRepo = MockExpenseRepository();
     mockIncomeRepo = MockIncomeRepository();
     mockCategoryRepo = MockCategoryRepository();
-    mockAccountRepo = MockAssetAccountRepository();
     mockBudgetRepo = MockBudgetRepository();
     mockGoalRepo = MockGoalRepository();
     mockGoalContributionRepo = MockGoalContributionRepository();
@@ -55,7 +52,6 @@ void main() {
       expenseRepository: mockExpenseRepo,
       incomeRepository: mockIncomeRepo,
       categoryRepository: mockCategoryRepo,
-      accountRepository: mockAccountRepo,
       budgetRepository: mockBudgetRepo,
       goalRepository: mockGoalRepo,
       goalContributionRepository: mockGoalContributionRepo,

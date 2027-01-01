@@ -1,9 +1,8 @@
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source_impl.dart';
 import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 
 /// A proxy DataSource that either interacts with the real Hive source
 /// or the in-memory demo data source based on the DemoModeService.

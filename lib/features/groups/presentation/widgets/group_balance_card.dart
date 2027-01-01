@@ -5,26 +5,34 @@ import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 class GroupBalanceCard extends StatelessWidget {
   final double netBalance;
 
-  const GroupBalanceCard({super.key, required this.netBalance});
+  /// The group's currency, which may differ from the user's own.
+  final String currency;
+
+  const GroupBalanceCard({
+    super.key,
+    required this.netBalance,
+    required this.currency,
+  });
 
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
+    // Adding up shares leaves tiny remainders, so compare in whole cents.
+    final isSettled = (netBalance * 100).round() == 0;
     final isOwed = netBalance > 0;
-    final isOwe = netBalance < 0;
-    final isSettled = netBalance == 0;
+    final amount = '${netBalance.abs().toStringAsFixed(2)} $currency';
 
     String text;
     Color color;
 
     if (isSettled) {
-      text = "You are settled up";
+      text = 'You are settled up';
       color = kit.colors.textSecondary;
     } else if (isOwed) {
-      text = "You are owed \$${netBalance.abs().toStringAsFixed(2)}";
+      text = 'You are owed $amount';
       color = kit.colors.success;
     } else {
-      text = "You owe \$${netBalance.abs().toStringAsFixed(2)}";
+      text = 'You owe $amount';
       color = kit.colors.danger;
     }
 

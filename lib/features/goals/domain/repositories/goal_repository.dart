@@ -1,4 +1,3 @@
-// lib/features/goals/domain/repositories/goal_repository.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
@@ -11,5 +10,5 @@ abstract class GoalRepository {
   Future<Either<Failure, void>> deleteGoal(
     String id,
   ); // Keep delete for now if needed
-  Future<Either<Failure, Goal>> archiveGoal(String id); // ADDED
+  Future<Either<Failure, Goal>> archiveGoal(String id);
 }

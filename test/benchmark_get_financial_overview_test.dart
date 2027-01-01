@@ -110,7 +110,7 @@ void main() {
     }
     stopwatch.stop();
 
-    print(
+    printOnFailure(
       'BASELINE_RESULT: Average execution time over $iterations iterations with ${goals.length} goals: ${stopwatch.elapsedMilliseconds / iterations} ms',
     );
   });

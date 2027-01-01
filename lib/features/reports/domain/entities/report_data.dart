@@ -1,4 +1,3 @@
-// lib/features/reports/domain/entities/report_data.dart
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_status.dart';
@@ -69,18 +68,24 @@ class SpendingCategoryReportData extends Equatable {
   final ComparisonValue<double> totalSpending; // Use ComparisonValue
   final List<CategorySpendingData> spendingByCategory;
 
+  /// Null unless a comparison was asked for and could be loaded.
+  final List<CategorySpendingData>? previousSpendingByCategory;
+
   // Getter for current value (convenience)
   double get currentTotalSpending => totalSpending.currentValue;
 
   const SpendingCategoryReportData({
     required this.totalSpending,
     required this.spendingByCategory,
+    this.previousSpendingByCategory,
   });
 
   @override
-  List<Object?> get props => [totalSpending, spendingByCategory];
-
-  get previousSpendingByCategory => null;
+  List<Object?> get props => [
+    totalSpending,
+    spendingByCategory,
+    previousSpendingByCategory,
+  ];
 }
 
 // --- Spending Over Time Report ---
@@ -213,9 +218,7 @@ class BudgetPerformanceData extends Equatable {
 
 class BudgetPerformanceReportData extends Equatable {
   final List<BudgetPerformanceData> performanceData;
-  // --- ADDED: Store previous data explicitly for comparison logic in UI/Export ---
   final List<BudgetPerformanceData>? previousPerformanceData;
-  // --- END ADD ---
 
   const BudgetPerformanceReportData({
     required this.performanceData,

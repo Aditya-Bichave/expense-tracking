@@ -4,6 +4,7 @@ import 'package:expense_tracker/features/auth/data/repositories/auth_repository_
 import 'package:expense_tracker/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/features/profile/domain/repositories/profile_repository.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/data_management_repository.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:dartz/dartz.dart';
@@ -16,6 +17,8 @@ class MockDataManagementRepository extends Mock
 
 class MockSecureStorageService extends Mock implements SecureStorageService {}
 
+class MockProfileRepository extends Mock implements ProfileRepository {}
+
 class MockAuthResponse extends Mock implements AuthResponse {}
 
 class MockUser extends Mock implements User {}
@@ -24,17 +27,23 @@ void main() {
   late MockAuthRemoteDataSource mockRemoteDataSource;
   late MockDataManagementRepository mockDataManagement;
   late MockSecureStorageService mockSecureStorage;
+  late MockProfileRepository mockProfiles;
   late AuthRepositoryImpl repository;
 
   setUp(() {
     mockRemoteDataSource = MockAuthRemoteDataSource();
     mockDataManagement = MockDataManagementRepository();
     mockSecureStorage = MockSecureStorageService();
+    mockProfiles = MockProfileRepository();
+    when(
+      () => mockProfiles.clearProfileCache(),
+    ).thenAnswer((_) async => const Right(null));
 
     // Setup service locator mocks for the ones used directly via sl
     sl.allowReassignment = true;
     sl.registerFactory<DataManagementRepository>(() => mockDataManagement);
     sl.registerFactory<SecureStorageService>(() => mockSecureStorage);
+    sl.registerFactory<ProfileRepository>(() => mockProfiles);
 
     repository = AuthRepositoryImpl(mockRemoteDataSource);
   });
@@ -197,7 +206,7 @@ void main() {
           () => mockDataManagement.clearAllData(),
         ).thenAnswer((_) async => const Right(null));
         when(
-          () => mockSecureStorage.clearAll(),
+          () => mockSecureStorage.clearUserCredentials(),
         ).thenAnswer((_) async => Future<void>.value());
 
         final result = await repository.signOut();
@@ -205,7 +214,7 @@ void main() {
         expect(result, const Right(null));
         verify(() => mockRemoteDataSource.signOut()).called(1);
         verify(() => mockDataManagement.clearAllData()).called(1);
-        verify(() => mockSecureStorage.clearAll()).called(1);
+        verify(() => mockSecureStorage.clearUserCredentials()).called(1);
       },
     );
 
@@ -219,7 +228,7 @@ void main() {
           () => mockDataManagement.clearAllData(),
         ).thenThrow(Exception('Data clearing failed'));
         when(
-          () => mockSecureStorage.clearAll(),
+          () => mockSecureStorage.clearUserCredentials(),
         ).thenThrow(Exception('Storage clearing failed'));
 
         final result = await repository.signOut();
@@ -227,22 +236,51 @@ void main() {
         expect(result, const Right(null));
         verify(() => mockRemoteDataSource.signOut()).called(1);
         verify(() => mockDataManagement.clearAllData()).called(1);
-        verify(() => mockSecureStorage.clearAll()).called(1);
+        verify(() => mockSecureStorage.clearUserCredentials()).called(1);
       },
     );
 
-    test(
-      'should return Left(ServerFailure) when remote signOut throws exception',
-      () async {
-        when(
-          () => mockRemoteDataSource.signOut(),
-        ).thenThrow(Exception('error'));
+    test('fails and keeps local data if the session is still there', () async {
+      when(() => mockRemoteDataSource.signOut()).thenThrow(Exception('error'));
+      when(() => mockRemoteDataSource.getCurrentUser()).thenReturn(MockUser());
 
-        final result = await repository.signOut();
+      final result = await repository.signOut();
 
-        expect(result, isA<Left<Failure, void>>());
-      },
-    );
+      expect(result, isA<Left<Failure, void>>());
+      verifyNever(() => mockDataManagement.clearAllData());
+    });
+
+    test('offline logout still clears the data on the device', () async {
+      when(() => mockRemoteDataSource.signOut()).thenThrow(Exception('error'));
+      when(() => mockRemoteDataSource.getCurrentUser()).thenReturn(null);
+      when(
+        () => mockDataManagement.clearAllData(),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => mockSecureStorage.clearUserCredentials(),
+      ).thenAnswer((_) async {});
+
+      final result = await repository.signOut();
+
+      expect(result, const Right<Failure, void>(null));
+      verify(() => mockDataManagement.clearAllData()).called(1);
+      verify(() => mockProfiles.clearProfileCache()).called(1);
+      verify(() => mockSecureStorage.clearUserCredentials()).called(1);
+    });
+
+    test('never deletes the database encryption key', () async {
+      when(() => mockRemoteDataSource.signOut()).thenAnswer((_) async {});
+      when(
+        () => mockDataManagement.clearAllData(),
+      ).thenAnswer((_) async => const Left(CacheFailure('locked')));
+      when(
+        () => mockSecureStorage.clearUserCredentials(),
+      ).thenAnswer((_) async {});
+
+      await repository.signOut();
+
+      verifyNever(() => mockSecureStorage.clearAll());
+    });
   });
 
   group('getCurrentUser', () {

@@ -35,7 +35,7 @@ void main() {
       );
 
       final color1 = c1.cachedDisplayColor;
-      expect(color1.value, 0xFFFF0000); // ARGB
+      expect(color1.toARGB32(), 0xFFFF0000); // ARGB
 
       // Second call should return same result
       final color2 = c1.cachedDisplayColor;

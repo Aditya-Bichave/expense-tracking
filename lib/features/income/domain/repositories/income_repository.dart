@@ -1,4 +1,3 @@
-// lib/features/income/domain/repositories/income_repository.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
@@ -7,7 +6,6 @@ import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/income/domain/entities/income.dart';
 
 abstract class IncomeRepository {
-  // --- MODIFIED Return Type ---
   Future<Either<Failure, List<IncomeModel>>> getIncomes({
     DateTime? startDate,
     DateTime? endDate,
@@ -16,7 +14,6 @@ abstract class IncomeRepository {
   });
 
   Future<Either<Failure, Income?>> getIncomeById(String id);
-  // --- END MODIFIED ---
 
   // Keep Add/Update returning Entity for now
   Future<Either<Failure, Income>> addIncome(Income income);

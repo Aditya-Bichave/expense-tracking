@@ -93,7 +93,7 @@ class IncomeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           AppAvatar(
-            backgroundColor: category.displayColor.withOpacity(0.15),
+            backgroundColor: category.displayColor.withValues(alpha: 0.15),
             child: _buildIcon(context, modeTheme),
           ),
           SizedBox(width: context.kit.spacing.md),
@@ -140,8 +140,8 @@ class IncomeCard extends StatelessWidget {
                         Icon(
                           Icons.notes_outlined,
                           size: 14,
-                          color: theme.textTheme.bodySmall?.color?.withOpacity(
-                            0.7,
+                          color: theme.textTheme.bodySmall?.color?.withValues(
+                            alpha: 0.7,
                           ),
                         ),
                         const SizedBox(width: 4),

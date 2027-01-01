@@ -1,9 +1,6 @@
 import 'package:expense_tracker/features/add_expense/domain/logic/split_preview_engine.dart';
-import 'package:expense_tracker/features/add_expense/domain/models/add_expense_enums.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
-import 'package:expense_tracker/features/add_expense/presentation/widgets/numpad_screen.dart';
-import 'package:expense_tracker/features/add_expense/presentation/widgets/details_screen.dart';
 import 'package:expense_tracker/features/add_expense/presentation/widgets/split_screen.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:expense_tracker/features/groups/domain/repositories/groups_repository.dart';
@@ -19,7 +16,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:dartz/dartz.dart';

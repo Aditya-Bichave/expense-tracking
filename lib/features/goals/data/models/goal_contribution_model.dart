@@ -1,9 +1,10 @@
-// lib/features/goals/data/models/goal_contribution_model.dart
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'goal_contribution_model.g.dart'; // Generate this
 
+@JsonSerializable()
 @HiveType(typeId: 7)
 class GoalContributionModel extends HiveObject {
   @HiveField(0)
@@ -32,6 +33,11 @@ class GoalContributionModel extends HiveObject {
     this.note,
     required this.createdAt,
   });
+
+  factory GoalContributionModel.fromJson(Map<String, dynamic> json) =>
+      _$GoalContributionModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$GoalContributionModelToJson(this);
 
   factory GoalContributionModel.fromEntity(GoalContribution entity) {
     return GoalContributionModel(

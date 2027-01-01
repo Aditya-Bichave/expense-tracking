@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/widgets/goal_card.dart
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
@@ -9,7 +8,6 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
@@ -68,7 +66,7 @@ class GoalCard extends StatelessWidget {
         ? Colors.green.shade600
         : theme.colorScheme.primary;
     final backgroundColor = theme.colorScheme.surfaceContainerHighest
-        .withOpacity(0.5);
+        .withValues(alpha: 0.5);
     final bool isQuantum = uiMode == UIMode.quantum;
     // final bool isAether = uiMode == UIMode.aether; // No Aether specific impl
 
@@ -130,7 +128,7 @@ class GoalCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
-                backgroundColor: progressColor.withOpacity(0.1),
+                backgroundColor: progressColor.withValues(alpha: 0.1),
                 child: Icon(
                   goal.displayIconData,
                   color: progressColor,
@@ -152,7 +150,7 @@ class GoalCard extends StatelessWidget {
                     ),
                   ),
                   backgroundColor: goal.isAchieved
-                      ? Colors.green.shade100.withOpacity(0.6)
+                      ? Colors.green.shade100.withValues(alpha: 0.6)
                       : theme.colorScheme.surfaceContainerHighest,
                   side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
@@ -208,13 +206,13 @@ class GoalCard extends StatelessWidget {
                   Icon(
                     Icons.run_circle_outlined,
                     size: 14,
-                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     pacingInfo,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.7),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
                 ],

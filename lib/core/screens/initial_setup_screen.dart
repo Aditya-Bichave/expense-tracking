@@ -1,7 +1,7 @@
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/data/countries.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -174,24 +174,28 @@ class CurrencyPickerSheet extends StatelessWidget {
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(context).size.height * 0.5,
               ),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: AppCountries.availableCountries.length,
-                itemBuilder: (context, index) {
-                  final country = AppCountries.availableCountries[index];
-                  return RadioListTile<String>(
-                    title: Text('${country.name} (${country.currencySymbol})'),
-                    value: country.code,
-                    groupValue: currentCode,
-                    activeColor: theme.colorScheme.primary,
-                    onChanged: (String? value) {
-                      if (value != null) {
-                        context.read<SettingsBloc>().add(UpdateCountry(value));
-                        Navigator.pop(context);
-                      }
-                    },
-                  );
+              child: RadioGroup<String>(
+                groupValue: currentCode,
+                onChanged: (value) {
+                  if (value != null) {
+                    context.read<SettingsBloc>().add(UpdateCountry(value));
+                    Navigator.pop(context);
+                  }
                 },
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: AppCountries.availableCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = AppCountries.availableCountries[index];
+                    return RadioListTile<String>(
+                      title: Text(
+                        '${country.name} (${country.currencySymbol})',
+                      ),
+                      value: country.code,
+                      activeColor: theme.colorScheme.primary,
+                    );
+                  },
+                ),
               ),
             ),
           ],

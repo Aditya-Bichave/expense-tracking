@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
-import '../../utils/weekday_names.dart';
 import 'package:expense_tracker/ui_bridge/bridge_elevated_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
@@ -152,12 +151,14 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
                     ],
                     activeBgColors: [
                       [
-                        theme.colorScheme.errorContainer.withOpacity(0.7),
+                        theme.colorScheme.errorContainer.withValues(alpha: 0.7),
                         theme.colorScheme.errorContainer,
                       ],
                       [
                         theme.colorScheme.primaryContainer,
-                        theme.colorScheme.primaryContainer.withOpacity(0.7),
+                        theme.colorScheme.primaryContainer.withValues(
+                          alpha: 0.7,
+                        ),
                       ],
                     ],
                     onToggle: (index) {

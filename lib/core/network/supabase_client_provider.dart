@@ -80,7 +80,7 @@ class SupabaseClientProvider {
           : SupabaseConfig.supabaseAnonKey;
 
       const secureStorage = FlutterSecureStorage(
-        aOptions: AndroidOptions(encryptedSharedPreferences: true),
+        aOptions: AndroidOptions(),
         iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
       );
 
@@ -93,7 +93,7 @@ class SupabaseClientProvider {
 
       await Supabase.initialize(
         url: url,
-        anonKey: anonKey,
+        publishableKey: anonKey,
         authOptions: FlutterAuthClientOptions(
           authFlowType: AuthFlowType.pkce,
           localStorage: localStorage,

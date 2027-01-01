@@ -14,7 +14,6 @@ class MockGetFinancialOverviewUseCase extends Mock
     implements GetFinancialOverviewUseCase {}
 
 void main() {
-  late DashboardBloc bloc;
   late MockGetFinancialOverviewUseCase mockUseCase;
   late StreamController<DataChangedEvent> dataChangeController;
 

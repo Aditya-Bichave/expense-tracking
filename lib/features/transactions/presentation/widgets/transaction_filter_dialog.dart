@@ -186,7 +186,6 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
                             onPressed: () =>
                                 setState(() => _selectedStartDate = null),
                             tooltip: "Clear Start Date",
-                            // --- REMOVED visualDensity ---
                           )
                         : null,
                     onTap: () => _selectDate(context, true),
@@ -216,7 +215,6 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
                             onPressed: () =>
                                 setState(() => _selectedEndDate = null),
                             tooltip: "Clear End Date",
-                            // --- REMOVED visualDensity ---
                           )
                         : null,
                     onTap: () => _selectDate(context, false),
@@ -229,7 +227,7 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
 
             // --- Transaction Type ---
             DropdownButtonFormField<TransactionType?>(
-              value: _selectedTransactionType,
+              initialValue: _selectedTransactionType,
               decoration: InputDecoration(
                 labelText: 'Type',
                 prefixIcon: Icon(
@@ -298,7 +296,7 @@ class _TransactionFilterDialogState extends State<TransactionFilterDialog> {
 
             // --- Category Selector ---
             DropdownButtonFormField<String?>(
-              value: _selectedCategoryId,
+              initialValue: _selectedCategoryId,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 prefixIcon: Icon(Icons.category_outlined, size: 20),

@@ -5,7 +5,7 @@ import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/user_history_rule.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/user_history_repository.dart';
-import 'package:expense_tracker/main.dart'; // logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:uuid/uuid.dart'; // For generating ID
 
 // Define input data structure needed - Transaction details relevant for matching

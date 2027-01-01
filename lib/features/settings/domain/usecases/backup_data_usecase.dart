@@ -10,7 +10,7 @@ import 'package:expense_tracker/core/services/file_picker_service.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/services.dart';
 import 'package:expense_tracker/core/constants/app_constants.dart';
 
@@ -68,10 +68,11 @@ class BackupDataUseCase implements UseCase<String?, BackupParams> {
 
       log.info("[BackupUseCase] Encoding data to JSON...");
       final jsonString = jsonEncode(backupData);
-      final encryptedPayload = EncryptionHelper.encryptString(
-        jsonString,
-        params.password,
-      );
+      // In a background isolate: deriving the key is slow by design.
+      final encryptedPayload = await compute(_encrypt, (
+        text: jsonString,
+        password: params.password,
+      ));
       final payloadString = jsonEncode(encryptedPayload);
       final backupFilename =
           '${AppConstants.appName.toLowerCase().replaceAll(' ', '_')}_backup_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.json';
@@ -107,29 +108,18 @@ class BackupDataUseCase implements UseCase<String?, BackupParams> {
           "[BackupUseCase] Platform is Non-Web. Prompting user for save file location...",
         );
         try {
-          final String? outputFile = await _filePickerService.saveFile(
+          final savedTo = await _filePickerService.saveFile(
             dialogTitle: 'Save Backup File',
             fileName: backupFilename,
-            allowedExtensions: ['json'],
+            bytes: utf8.encode(payloadString),
+            mimeType: 'application/json',
           );
-
-          if (outputFile == null) {
+          if (savedTo == null) {
             log.info("[BackupUseCase] User cancelled file picker.");
             return const Left(BackupFailure("Backup cancelled by user."));
           }
-          log.info("[BackupUseCase] User selected path: $outputFile");
-
-          String finalPath = outputFile;
-          if (!finalPath.toLowerCase().endsWith('.json')) {
-            finalPath += '.json';
-            log.info("[BackupUseCase] Appended .json extension: $finalPath");
-          }
-
-          log.info("[BackupUseCase] Writing JSON to file: $finalPath...");
-          final file = File(finalPath);
-          await file.writeAsString(payloadString, flush: true);
-          log.info("[BackupUseCase] File written successfully.");
-          return Right(finalPath);
+          log.info("[BackupUseCase] Backup file written.");
+          return Right(savedTo);
         } on PlatformException catch (e, s) {
           log.severe(
             "[BackupUseCase] PlatformException during saveFile: $e\n$s",
@@ -166,3 +156,6 @@ class BackupParams {
   final String password;
   const BackupParams(this.password);
 }
+
+Map<String, dynamic> _encrypt(({String text, String password}) input) =>
+    EncryptionHelper.encryptString(input.text, input.password);

@@ -144,23 +144,4 @@ void main() {
       expect(result.isRight(), true);
     });
   });
-
-  group('AppLock', () {
-    test('getAppLockEnabled returns Right(bool) on success', () async {
-      when(
-        () => mockDataSource.getAppLockEnabled(),
-      ).thenAnswer((_) async => true);
-      final result = await repository.getAppLockEnabled();
-      expect(result, const Right(true));
-    });
-
-    test('saveAppLockEnabled returns Right(null) on success', () async {
-      when(
-        () => mockDataSource.saveAppLockEnabled(any()),
-      ).thenAnswer((_) async => {});
-      final result = await repository.saveAppLockEnabled(false);
-      expect(result, const Right(null));
-      verify(() => mockDataSource.saveAppLockEnabled(false)).called(1);
-    });
-  });
 }

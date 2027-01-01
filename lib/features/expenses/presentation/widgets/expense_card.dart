@@ -1,6 +1,5 @@
 import 'package:expense_tracker/core/utils/logger.dart';
 // lib/features/expenses/presentation/widgets/expense_card.dart
-// MODIFIED FILE (UI Kit Migration)
 
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +33,6 @@ class ExpenseCard extends StatelessWidget {
   });
 
   Widget _buildIcon(BuildContext context, AppModeTheme? modeTheme) {
-    final kit = context.kit;
     final category = expense.category ?? Category.uncategorized;
     IconData fallbackIcon = Icons.label_outline;
     try {
@@ -119,7 +117,9 @@ class ExpenseCard extends StatelessWidget {
 
           // Let's modify AppAvatar to accept `child` as an alternative to initials/image.
           AppAvatar(
-            backgroundColor: category.cachedDisplayColor.withOpacity(0.15),
+            backgroundColor: category.cachedDisplayColor.withValues(
+              alpha: 0.15,
+            ),
             child: _buildIcon(context, modeTheme),
           ),
           kit.spacing.wMd,

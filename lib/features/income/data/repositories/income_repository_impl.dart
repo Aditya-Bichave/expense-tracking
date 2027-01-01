@@ -1,30 +1,23 @@
-// lib/features/income/data/repositories/income_repository_impl.dart
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/income/data/datasources/income_local_data_source.dart';
 import 'package:expense_tracker/features/income/data/models/income_model.dart';
 import 'package:expense_tracker/features/income/domain/entities/income.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category.dart'; // For Uncategorized
-import 'package:expense_tracker/core/sync/outbox_repository.dart';
-import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
-import 'package:uuid/uuid.dart';
+
+// For Uncategorized
 
 class IncomeRepositoryImpl implements IncomeRepository {
   final IncomeLocalDataSource localDataSource;
   final CategoryRepository categoryRepository;
-  final OutboxRepository? outboxRepository;
-  final Uuid _uuid;
 
   IncomeRepositoryImpl({
     required this.localDataSource,
     required this.categoryRepository,
-    this.outboxRepository,
-    Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid();
+  });
 
   // Helper specifically for hydrating a single model after add/update
   Future<Either<Failure, Income>> _hydrateSingleModel(IncomeModel model) async {
@@ -155,33 +148,8 @@ class IncomeRepositoryImpl implements IncomeRepository {
         return const Left(CacheFailure("Income not found."));
       }
       final now = DateTime.now();
-      final updatedModel = IncomeModel(
-        id: existingModel.id,
-        title: existingModel.title,
-        amount: existingModel.amount,
-        date: existingModel.date,
-        accountId: existingModel.accountId,
-        notes: existingModel.notes,
-        categoryId: existingModel.categoryId,
-        categorizationStatusValue: existingModel.categorizationStatusValue,
-        confidenceScoreValue: existingModel.confidenceScoreValue,
-        isRecurring: existingModel.isRecurring,
-        merchantId: existingModel.merchantId,
-        deletedAt: now,
-      );
+      final updatedModel = existingModel.withDeletedAt(now);
       await localDataSource.updateIncome(updatedModel);
-
-      if (outboxRepository != null) {
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'incomes',
-            operation: OpType.update,
-            payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
-            createdAt: now,
-          ),
-        );
-      }
       log.info("[IncomeRepo] Soft delete successful for ID: $id.");
       return const Right(null);
     } on CacheFailure catch (e, s) {
@@ -208,34 +176,8 @@ class IncomeRepositoryImpl implements IncomeRepository {
       if (existingModel == null) {
         return const Left(CacheFailure("Income not found."));
       }
-      final updatedModel = IncomeModel(
-        id: existingModel.id,
-        title: existingModel.title,
-        amount: existingModel.amount,
-        date: existingModel.date,
-        accountId: existingModel.accountId,
-        notes: existingModel.notes,
-        categoryId: existingModel.categoryId,
-        categorizationStatusValue: existingModel.categorizationStatusValue,
-        confidenceScoreValue: existingModel.confidenceScoreValue,
-        isRecurring: existingModel.isRecurring,
-        merchantId: existingModel.merchantId,
-        deletedAt: null,
-      );
+      final updatedModel = existingModel.withDeletedAt(null);
       await localDataSource.updateIncome(updatedModel);
-
-      if (outboxRepository != null) {
-        final now = DateTime.now();
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'incomes',
-            operation: OpType.update,
-            payload: {'id': id, 'deleted_at': null},
-            createdAt: now,
-          ),
-        );
-      }
       return const Right(null);
     } on CacheFailure catch (e) {
       return Left(e);
@@ -249,19 +191,6 @@ class IncomeRepositoryImpl implements IncomeRepository {
     log.info("[IncomeRepo] Purging income (ID: $id).");
     try {
       await localDataSource.deleteIncome(id);
-
-      if (outboxRepository != null) {
-        final now = DateTime.now();
-        await outboxRepository!.add(
-          SyncMutationModel(
-            id: _uuid.v4(),
-            table: 'incomes',
-            operation: OpType.delete,
-            payload: {'id': id},
-            createdAt: now,
-          ),
-        );
-      }
       return const Right(null);
     } on CacheFailure catch (e) {
       return Left(e);
@@ -358,16 +287,10 @@ class IncomeRepositoryImpl implements IncomeRepository {
         );
         return const Left(CacheFailure("Income not found."));
       }
-      final updatedModel = IncomeModel(
-        id: existingModel.id,
-        title: existingModel.title,
-        amount: existingModel.amount,
-        date: existingModel.date,
-        accountId: existingModel.accountId,
-        notes: existingModel.notes,
-        categoryId: categoryId,
-        categorizationStatusValue: status.value,
-        confidenceScoreValue: confidenceScore,
+      final updatedModel = existingModel.withCategory(
+        categoryId,
+        status,
+        confidenceScore,
       );
       await localDataSource.updateIncome(updatedModel);
       log.info(
@@ -417,17 +340,9 @@ class IncomeRepositoryImpl implements IncomeRepository {
 
       List<Future<void>> updateFutures = [];
       for (final model in modelsToUpdate) {
-        final updatedModel = IncomeModel(
-          id: model.id,
-          title: model.title,
-          amount: model.amount,
-          date: model.date,
-          accountId: model.accountId,
-          notes: model.notes,
-          categoryId: newCategoryId, // Assign new category ID
-          categorizationStatusValue:
-              CategorizationStatus.categorized.value, // Mark as categorized
-          confidenceScoreValue: null, // Clear confidence
+        final updatedModel = model.withCategory(
+          newCategoryId,
+          CategorizationStatus.categorized,
         );
         updateFutures.add(localDataSource.updateIncome(updatedModel));
         updateCount++;

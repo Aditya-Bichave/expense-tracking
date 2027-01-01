@@ -10,6 +10,7 @@ import 'package:expense_tracker/core/utils/e2e_bootstrap.dart';
 import 'package:expense_tracker/core/utils/e2e_mode.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,9 +66,11 @@ class AppInitializer {
     }
   }
 
-  /// Firebase is used for optional telemetry only, so a failure here is logged
-  /// and swallowed rather than blocking startup.
+  /// Firebase only delivers push notifications, so a failure here is logged and
+  /// swallowed rather than blocking startup. The web app has no Firebase
+  /// configuration, and trying anyway would just download its scripts first.
   static Future<void> _initFirebase() async {
+    if (kIsWeb) return;
     try {
       await Firebase.initializeApp();
     } catch (e, s) {

@@ -1,5 +1,3 @@
-// lib/core/constants/app_constants.dart
-
 abstract class AppConstants {
   static const Duration networkTimeout = Duration(seconds: 15);
   static const String appName = "Financial OS"; // Centralized app name
@@ -9,7 +7,6 @@ abstract class AppConstants {
   // static const defaultPaletteIdentifier = AppTheme.elementalPalette1; // Managed by theme config/AppTheme
   // static const defaultUIMode = UIMode.elemental; // Managed by theme config/AppTheme
   // static const defaultCountryCode = 'US'; // Managed by AppCountries
-  static const bool defaultAppLockEnabled = false;
 
   // Backup/Restore related keys
   static const String backupMetaKey = 'metadata';

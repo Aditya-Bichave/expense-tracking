@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/chart_utils.dart
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
@@ -9,7 +8,7 @@ class ChartUtils {
     final theme = Theme.of(context);
     return theme.textTheme.bodySmall?.copyWith(
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onSurface.withOpacity(0.8),
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
         ) ??
         const BridgeTextStyle(fontWeight: FontWeight.bold);
   }
@@ -36,7 +35,7 @@ class ChartUtils {
 
     if (value == 0) {
       return SideTitleWidget(
-        axisSide: meta.axisSide,
+        meta: meta,
         child: Text('0', style: style),
       );
     }
@@ -53,16 +52,8 @@ class ChartUtils {
       text = value.toStringAsFixed(0);
     }
 
-    // Decide how many labels to show based on maxY
-    final interval =
-        meta.appliedInterval; // Use interval determined by fl_chart
-    if (value % interval != 0 && value != meta.max) {
-      // Only show labels at calculated intervals (and potentially 0)
-      // return Container();
-    }
-
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style),
     );
@@ -90,13 +81,12 @@ class ChartUtils {
         : title;
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(displayText, style: style),
     );
   }
 
-  // --- ADDED: Helper for simple sparkline data ---
   static LineChartData sparklineChartData(List<FlSpot> spots, Color color) {
     return LineChartData(
       gridData: const FlGridData(show: false),
@@ -109,7 +99,7 @@ class ChartUtils {
         LineChartBarData(
           spots: spots,
           isCurved: true,
-          color: color.withOpacity(0.8),
+          color: color.withValues(alpha: 0.8),
           barWidth: 1.5,
           isStrokeCapRound: true,
           dotData: const FlDotData(show: false),
@@ -118,6 +108,4 @@ class ChartUtils {
       ],
     );
   }
-
-  // --- END ADDED ---
 }

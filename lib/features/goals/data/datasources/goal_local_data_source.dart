@@ -1,4 +1,3 @@
-// lib/features/goals/data/datasources/goal_local_data_source.dart
 import 'package:expense_tracker/features/goals/data/models/goal_model.dart';
 
 abstract class GoalLocalDataSource {

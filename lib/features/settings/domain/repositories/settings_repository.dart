@@ -24,6 +24,4 @@ abstract class SettingsRepository {
   Future<Either<Failure, String>> getCurrencySymbol();
 
   // App Lock
-  Future<Either<Failure, void>> saveAppLockEnabled(bool enabled);
-  Future<Either<Failure, bool>> getAppLockEnabled();
 }

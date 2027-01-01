@@ -39,7 +39,6 @@ void main() {
       expenseRepository: MockExpenseRepository(),
       incomeRepository: MockIncomeRepository(),
       categoryRepository: MockCategoryRepository(),
-      accountRepository: MockAccountRepository(),
       budgetRepository: MockBudgetRepository(),
       goalRepository: goalRepository = MockGoalRepository(),
       goalContributionRepository: contributionRepository =

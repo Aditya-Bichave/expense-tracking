@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/goal_contribution_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/chart_utils.dart';
@@ -29,10 +28,6 @@ class GoalContributionChart extends StatelessWidget {
       ..sort((a, b) => a.date.compareTo(b.date));
 
     double cumulativeAmount = 0;
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.map().toList()` chaining creates an intermediate iterable.
-    // Solution: Iterate using a standard loop to append to the list.
-    // Impact: Reduces garbage collection pressure when building chart data points.
     final List<FlSpot> spots = [];
     for (var c in sortedContributions) {
       cumulativeAmount += c.amount;
@@ -67,11 +62,11 @@ class GoalContributionChart extends StatelessWidget {
             sortedContributions.length,
           ), // Calculate interval dynamically
           getDrawingHorizontalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
           getDrawingVerticalLine: (value) => FlLine(
-            color: theme.dividerColor.withOpacity(0.1),
+            color: theme.dividerColor.withValues(alpha: 0.1),
             strokeWidth: 1,
           ),
         ),
@@ -120,7 +115,7 @@ class GoalContributionChart extends StatelessWidget {
             isCurved: true, // Smoother curve
             gradient: LinearGradient(
               // Add gradient
-              colors: [primaryColor.withOpacity(0.8), primaryColor],
+              colors: [primaryColor.withValues(alpha: 0.8), primaryColor],
             ),
             barWidth: 3, // Slightly thicker line
             isStrokeCapRound: true,
@@ -132,8 +127,8 @@ class GoalContributionChart extends StatelessWidget {
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  primaryColor.withOpacity(0.3),
-                  primaryColor.withOpacity(0.0),
+                  primaryColor.withValues(alpha: 0.3),
+                  primaryColor.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -164,7 +159,7 @@ class GoalContributionChart extends StatelessWidget {
                           'Contrib: ${CurrencyFormatter.format(originalContribution.amount, currencySymbol)}',
                       style: ChartUtils.tooltipContentStyle(
                         context,
-                        color: primaryColor.withOpacity(0.8),
+                        color: primaryColor.withValues(alpha: 0.8),
                       ),
                     ),
                     const TextSpan(text: '\n'), // New line
@@ -183,7 +178,6 @@ class GoalContributionChart extends StatelessWidget {
             },
           ),
           handleBuiltInTouches: true,
-          // --- ADDED: Touch callback ---
           touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
             // Example: Log tap - Add actual drill-down logic if needed
             if (event is FlTapUpEvent &&
@@ -198,7 +192,6 @@ class GoalContributionChart extends StatelessWidget {
               }
             }
           },
-          // --- END ADDED ---
         ),
       ),
     );
@@ -244,7 +237,7 @@ class GoalContributionChart extends StatelessWidget {
 
     // Avoid label overlap by checking distance to min/max (simplistic check)
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 4,
       child: Text(text, style: style),
     );

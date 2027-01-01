@@ -1,19 +1,17 @@
-// lib/features/budgets/presentation/bloc/budget_list/budget_list_bloc.dart
+import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/error/failure_extensions.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_status.dart';
-import 'package:expense_tracker/features/budgets/domain/repositories/budget_repository.dart';
 import 'package:expense_tracker/features/budgets/domain/usecases/get_budgets.dart';
 import 'package:expense_tracker/features/budgets/domain/usecases/delete_budget.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 
 part 'budget_list_event.dart';
@@ -40,7 +38,6 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
     on<ResetState>(_onResetState); // Add handler
 
     _dataChangeSubscription = dataChangeStream.listen((event) {
-      // --- MODIFIED Listener ---
       if (event.type == DataChangeType.system &&
           event.reason == DataChangeReason.reset) {
         log.info(
@@ -54,18 +51,15 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
         );
         add(const _BudgetsDataChanged());
       }
-      // --- END MODIFIED ---
     });
     log.info("[BudgetListBloc] Initialized.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<BudgetListState> emit) {
     log.info("[BudgetListBloc] Resetting state to initial.");
     emit(const BudgetListState());
     add(const LoadBudgets()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(
@@ -168,7 +162,7 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
                   if (expense.date.isBefore(periodStart) ||
                       expense.date.isAfter(
                         periodEnd
-                            .add(const Duration(days: 1))
+                            .addDays(1)
                             .subtract(const Duration(microseconds: 1)),
                       )) {
                     continue;

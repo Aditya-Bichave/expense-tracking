@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/pages/dashboard_page.dart
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/features/aether_themes/presentation/widgets/financial_garden_widget.dart';
 import 'package:expense_tracker/features/aether_themes/presentation/widgets/personal_constellation_widget.dart';
@@ -13,7 +12,7 @@ import 'package:expense_tracker/features/dashboard/presentation/widgets/stitch/s
 // Removed Expense/Income entity imports as they are handled by TransactionEntity
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
-import 'package:expense_tracker/main.dart'; // Import logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -276,43 +275,14 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     log.info("[DashboardPage] Build method called.");
-    final theme = Theme.of(context);
     final settingsState = context.watch<SettingsBloc>().state;
     final uiMode = settingsState.uiMode;
     final isAether = uiMode == UIMode.aether;
     final kit = context.kit;
 
-    // Determine AppBar using Tokens/Theme where possible, or Bridge later
-    PreferredSizeWidget? appBar;
-    if (isAether) {
-      appBar = AppBar(backgroundColor: Colors.transparent, elevation: 0);
-    } else {
-      appBar = AppBar(title: const Text("Dashboard"));
-    }
-
     return AppScaffold(
-      // extendBodyBehindAppBar: isAether, // AppScaffold doesn't support this yet, might need to wrap body manually or update AppScaffold.
-      // Checking AppScaffold... it doesn't expose extendBodyBehindAppBar.
-      // For now, if isAether, we might need a standard Scaffold or enhance AppScaffold.
-      // Given constraints "Replace Scaffold with UiScaffold or Bridge equivalent", and if AppScaffold is strictly defined in ui_kit (cannot touch),
-      // we must rely on AppScaffold features.
-      // If AppScaffold doesn't support extending body, visual might break for Aether.
-      // However, Aether mode seems to rely on Stack/Positioned background.
-      // Let's use standard Scaffold for Aether if AppScaffold is insufficient, OR check if we can live without extendBodyBehindAppBar.
-      // But wait, the instruction says "Replace Scaffold with UiScaffold (if available) OR preserve existing but replace internal widgets".
-      // Since Aether requires specific Scaffold properties not in AppScaffold, I will conditionally use AppScaffold for non-Aether or standard Scaffold for Aether to preserve behavior.
-      // actually, let's try to use AppScaffold and see if we can achieve the effect.
-      // AppScaffold wraps body in SafeArea. Aether typically wants to go behind bars.
-      // If I use AppScaffold, I lose extendBodyBehindAppBar.
-      // Decision: For Aether mode (which seems highly custom/legacy styled), I will keep Scaffold to maintain "100% behavioral integrity".
-      // For other modes, I will use AppScaffold.
-      // Actually, looking at AppScaffold, it enforces SafeArea. Aether mode with background image usually wants to ignore SafeArea top.
-
-      // Let's use Scaffold for Aether to be safe on behavioral integrity, and AppScaffold for others.
-      // But the goal is "Migrate the UI layer".
-      // If I can't touch AppScaffold, and it forces SafeArea, Aether might look clipped.
-      // Let's stick to the plan: "Replace Scaffold with UiScaffold (if available) OR preserve existing but replace internal widgets".
-      // I'll use AppScaffold for Quantum/Elemental/Stitch. Aether is "heavily customized", so "Replace only the styling parts. Preserve structure." applies.
+      // Aether draws its background behind the app bar, which AppScaffold does
+      // not support.
       body: isAether
           ? BridgeScaffold(
               extendBodyBehindAppBar: true,

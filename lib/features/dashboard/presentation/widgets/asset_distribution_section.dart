@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/asset_distribution_section.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/asset_distribution_pie_chart.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart'; // For UIMode & theme

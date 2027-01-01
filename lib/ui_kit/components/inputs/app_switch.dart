@@ -14,8 +14,8 @@ class AppSwitch extends StatelessWidget {
     return CupertinoSwitch(
       value: value,
       onChanged: onChanged,
-      activeColor: kit.colors.primary,
-      trackColor: kit.colors.borderSubtle,
+      activeTrackColor: kit.colors.primary,
+      inactiveTrackColor: kit.colors.borderSubtle,
     );
   }
 }

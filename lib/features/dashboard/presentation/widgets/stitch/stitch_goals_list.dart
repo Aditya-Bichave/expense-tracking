@@ -1,6 +1,4 @@
-// lib/features/dashboard/presentation/widgets/stitch/stitch_goals_list.dart
 import 'package:flutter/material.dart';
-import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
@@ -8,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 
 class StitchGoalsList extends StatelessWidget {
   final List<Goal> goals;
@@ -54,7 +51,7 @@ class StitchGoalsList extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: kit.spacing.lg),
             scrollDirection: Axis.horizontal,
             itemCount: goals.length,
-            separatorBuilder: (_, __) => kit.spacing.gapMd,
+            separatorBuilder: (_, _) => kit.spacing.gapMd,
             itemBuilder: (context, index) =>
                 _buildGoalCard(context, goals[index]),
           ),

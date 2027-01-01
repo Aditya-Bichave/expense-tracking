@@ -1,4 +1,3 @@
-// lib/features/transactions/presentation/bloc/transaction_list_bloc.dart
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
@@ -6,7 +5,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/events/data_change_event.dart';
-import 'package:expense_tracker/core/di/service_locator.dart';
 // CategorizationStatus
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
@@ -18,12 +16,10 @@ import 'package:expense_tracker/features/income/domain/usecases/delete_income.da
 // Import the primary TransactionType enum and related entity/usecase
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/transactions/domain/usecases/get_transactions_usecase.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 // Import repositories for direct updates
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
-import 'package:flutter/material.dart';
-import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'package:collection/collection.dart';
 
 part 'transaction_list_event.dart';
@@ -83,7 +79,6 @@ class TransactionListBloc
     // Subscribe to Data Change Stream
     _dataChangeSubscription = dataChangeStream.listen(
       (event) {
-        // --- MODIFIED Listener ---
         if (event.type == DataChangeType.system &&
             event.reason == DataChangeReason.reset) {
           log.info(
@@ -100,7 +95,6 @@ class TransactionListBloc
           );
           add(const _DataChanged());
         }
-        // --- END MODIFIED ---
       },
       onError: (error, stackTrace) {
         log.severe(
@@ -303,15 +297,7 @@ class TransactionListBloc
           "[TransactionListBloc] Load successful with ${transactions.length} transactions.",
         );
 
-        // ⚡ Bolt Performance Optimization
-        // Problem: .any() inside .where() creates an O(N*M) time complexity trap
-        // Solution: Precompute a Set of transaction IDs for O(1) lookups
-        // Impact: Reduces complexity to O(N+M), preventing UI freezes on large datasets
         final transactionIds = transactions.map((t) => t.id).toSet();
-        // ⚡ Bolt Performance Optimization
-        // Problem: `where(...).toSet()` iterates the collection to create a new Set.
-        // Solution: Use `.intersection(transactionIds)` directly on the Set.
-        // Impact: O(min(N, M)) set intersection is significantly faster and allocates less memory.
         final validSelection = state.isInBatchEditMode
             ? state.selectedTransactionIds.intersection(transactionIds)
             : <String>{};

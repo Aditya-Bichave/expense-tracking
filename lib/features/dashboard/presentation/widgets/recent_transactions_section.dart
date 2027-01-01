@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/recent_transactions_section.dart
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/widgets/section_header.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';

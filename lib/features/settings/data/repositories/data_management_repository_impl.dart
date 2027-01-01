@@ -82,6 +82,11 @@ class DataManagementRepositoryImpl implements DataManagementRepository {
           expenses: expenses,
           incomes: incomes,
           categories: categories,
+          budgets: _budgetBox.values.toList(),
+          goals: _goalBox.values.toList(),
+          goalContributions: _contributionBox.values.toList(),
+          recurringRules: _recurringRuleBox.values.toList(),
+          userHistoryRules: _userHistoryBox.values.toList(),
         ),
       );
     } catch (e, s) {
@@ -127,53 +132,64 @@ class DataManagementRepositoryImpl implements DataManagementRepository {
   @override
   Future<Either<Failure, void>> restoreData(AllData data) async {
     log.info("[DataMgmtRepo] restoreData called.");
+    // Group data and the outbox are not in a backup. They are left alone: the
+    // outbox may hold changes the server has not seen yet.
+    final replacements = [
+      _BoxReplacement(_accountBox, {for (final v in data.accounts) v.id: v}),
+      _BoxReplacement(_expenseBox, {for (final v in data.expenses) v.id: v}),
+      _BoxReplacement(_incomeBox, {for (final v in data.incomes) v.id: v}),
+      _BoxReplacement(_categoryBox, {for (final v in data.categories) v.id: v}),
+      if (data.budgets case final budgets?)
+        _BoxReplacement(_budgetBox, {for (final v in budgets) v.id: v}),
+      if (data.goals case final goals?)
+        _BoxReplacement(_goalBox, {for (final v in goals) v.id: v}),
+      if (data.goalContributions case final contributions?)
+        _BoxReplacement(_contributionBox, {
+          for (final v in contributions) v.id: v,
+        }),
+      if (data.recurringRules case final rules?)
+        _BoxReplacement(_recurringRuleBox, {for (final v in rules) v.id: v}),
+      if (data.userHistoryRules case final rules?)
+        _BoxReplacement(_userHistoryBox, {for (final v in rules) v.ruleId: v}),
+    ];
+
+    final started = <_BoxReplacement<dynamic>>[];
     try {
-      // 1. Clear existing data first
-      log.info("[DataMgmtRepo] Clearing existing data before restore...");
-      final clearResult = await clearAllData();
-      if (clearResult.isLeft()) {
-        log.severe(
-          "[DataMgmtRepo] Failed to clear data before restore. Aborting.",
-        );
-        // Propagate the clearing failure
-        return await clearResult.fold(
-          (failure) => Left(failure),
-          (_) => const Left(CacheFailure("Unknown error during clear.")),
-        );
+      for (final replacement in replacements) {
+        started.add(replacement);
+        await replacement.apply();
       }
-      log.info("[DataMgmtRepo] Data cleared. Proceeding with restore...");
-
-      // 2. Restore data using putAll for efficiency
-      log.info("[DataMgmtRepo] Preparing data maps for restore...");
-      final Map<String, AssetAccountModel> accountMap = {
-        for (var v in data.accounts) v.id: v,
-      };
-      final Map<String, ExpenseModel> expenseMap = {
-        for (var v in data.expenses) v.id: v,
-      };
-      final Map<String, IncomeModel> incomeMap = {
-        for (var v in data.incomes) v.id: v,
-      };
-      final Map<String, CategoryModel> categoryMap = {
-        for (var v in data.categories) v.id: v,
-      };
-
-      log.info(
-        "[DataMgmtRepo] Restoring ${accountMap.length} accounts, ${expenseMap.length} expenses, ${incomeMap.length} incomes, ${categoryMap.length} categories...",
-      );
-
-      await Future.wait([
-        _accountBox.putAll(accountMap),
-        _expenseBox.putAll(expenseMap),
-        _incomeBox.putAll(incomeMap),
-        _categoryBox.putAll(categoryMap),
-      ]);
-
-      log.info("[DataMgmtRepo] Restore completed successfully.");
+      log.info("[DataMgmtRepo] Restored ${replacements.length} boxes.");
       return const Right(null);
     } catch (e, s) {
-      log.severe("[DataMgmtRepo] Error during restoreData population: $e\n$s");
-      return Left(RestoreFailure("Failed to restore data: ${e.toString()}"));
+      log.severe("[DataMgmtRepo] Restore failed, rolling back: $e\n$s");
+      for (final replacement in started) {
+        try {
+          await replacement.undo();
+        } catch (e, s) {
+          log.severe("[DataMgmtRepo] Rollback failed: $e\n$s");
+        }
+      }
+      return Left(RestoreFailure("Failed to restore data: $e"));
     }
+  }
+}
+
+/// Swaps a box's contents and remembers the old ones so the swap can be undone.
+class _BoxReplacement<T> {
+  final Box<T> _box;
+  final Map<String, T> _newContents;
+  final Map<dynamic, T> _oldContents;
+
+  _BoxReplacement(this._box, this._newContents)
+    : _oldContents = Map<dynamic, T>.from(_box.toMap());
+
+  Future<void> apply() => _replaceWith(_newContents);
+
+  Future<void> undo() => _replaceWith(_oldContents);
+
+  Future<void> _replaceWith(Map<dynamic, T> contents) async {
+    await _box.clear();
+    await _box.putAll(contents);
   }
 }

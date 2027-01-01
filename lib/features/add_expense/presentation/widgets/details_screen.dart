@@ -22,7 +22,6 @@ import 'package:expense_tracker/ui_kit/foundation/ui_enums.dart'; // Added impor
 import 'package:expense_tracker/ui_kit/components/foundations/app_divider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
 
@@ -173,7 +172,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         return ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: topCategories.length,
-                          separatorBuilder: (_, __) => kit.spacing.wSm,
+                          separatorBuilder: (_, _) => kit.spacing.wSm,
                           itemBuilder: (context, index) {
                             final cat = topCategories[index];
                             final isSelected = state.categoryId == cat.id;

@@ -1,6 +1,5 @@
 // ignore_for_file: directives_ordering
 
-import 'dart:convert';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

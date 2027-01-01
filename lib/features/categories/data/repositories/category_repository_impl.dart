@@ -8,7 +8,7 @@ import 'package:expense_tracker/features/categories/data/models/category_model.d
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart'; // Import enum
 import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/core/di/service_locator.dart'; // Keep for potential future use
 import 'package:collection/collection.dart'; // Import for firstWhereOrNull
 
@@ -36,16 +36,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
   // --- End ---
 
   List<Category> _processAndSort(List<CategoryModel> models) {
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.map().toList()` creates an intermediate iterable.
-    // Solution: Use a list comprehension to map items directly.
-    // Impact: Reduces GC pressure by avoiding intermediate object allocation.
     final entities = [for (final model in models) model.toEntity()];
 
-    // ⚡ Bolt Performance Optimization
-    // Problem: a.name.toLowerCase() inside .sort() allocates O(N log N) strings during list loading
-    // Solution: Cache lowercased names outside the sort function
-    // Impact: Improves loading speed by reducing CPU cycles and garbage collection overhead
     final lowerCaseNames = {for (var e in entities) e.id: e.name.toLowerCase()};
     entities.sort(
       (a, b) => lowerCaseNames[a.id]!.compareTo(lowerCaseNames[b.id]!),

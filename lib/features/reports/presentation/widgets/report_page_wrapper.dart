@@ -4,7 +4,7 @@ import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/reports/domain/helpers/csv_export_helper.dart'; // Import helper
 import 'package:expense_tracker/features/reports/presentation/widgets/report_filter_controls.dart';
 import 'package:flutter/material.dart';
-import 'package:expense_tracker/main.dart'; // Logger
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -118,7 +118,7 @@ class ReportPageWrapper extends StatelessWidget {
             onPressed: () => ReportFilterControls.showFilterSheet(context),
           ),
           // Report Specific Actions
-          if (actions != null) ...actions!,
+          ...?actions,
           // Export Menu
           PopupMenuButton<String>(
             icon: Icon(Icons.download_outlined, color: kit.colors.textPrimary),
@@ -159,12 +159,12 @@ class ReportPageWrapper extends StatelessWidget {
                   // Use textSecondary or textPrimary with opacity since textDisabled doesn't exist
                   leading: Icon(
                     Icons.picture_as_pdf_outlined,
-                    color: kit.colors.textSecondary.withOpacity(0.5),
+                    color: kit.colors.textSecondary.withValues(alpha: 0.5),
                   ),
                   title: Text(
                     'Export as PDF (Soon)',
                     style: kit.typography.body.copyWith(
-                      color: kit.colors.textSecondary.withOpacity(0.5),
+                      color: kit.colors.textSecondary.withValues(alpha: 0.5),
                     ),
                   ),
                   contentPadding: const EdgeInsets.only(),

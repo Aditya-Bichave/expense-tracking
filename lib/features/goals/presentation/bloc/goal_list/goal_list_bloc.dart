@@ -1,4 +1,3 @@
-// lib/features/goals/presentation/bloc/goal_list/goal_list_bloc.dart
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -10,7 +9,7 @@ import 'package:expense_tracker/features/goals/domain/usecases/get_goals.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/archive_goal.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/delete_goal.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 
 part 'goal_list_event.dart';
 part 'goal_list_state.dart';
@@ -38,7 +37,6 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
     on<ResetState>(_onResetState); // Add handler
 
     _dataChangeSubscription = dataChangeStream.listen((event) {
-      // --- MODIFIED Listener ---
       if (event.type == DataChangeType.system &&
           event.reason == DataChangeReason.reset) {
         log.info(
@@ -52,18 +50,15 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
         );
         add(const _GoalsDataChanged());
       }
-      // --- END MODIFIED ---
     });
     log.info("[GoalListBloc] Initialized.");
   }
 
-  // --- ADDED: Reset State Handler ---
   void _onResetState(ResetState event, Emitter<GoalListState> emit) {
     log.info("[GoalListBloc] Resetting state to initial.");
     emit(const GoalListState());
     add(const LoadGoals()); // Trigger initial load after reset
   }
-  // --- END ADDED ---
 
   // ... (rest of handlers remain the same) ...
   Future<void> _onDataChanged(

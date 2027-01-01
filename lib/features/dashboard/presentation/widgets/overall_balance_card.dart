@@ -1,4 +1,3 @@
-// lib/features/dashboard/presentation/widgets/overall_balance_card.dart
 import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +6,6 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 
 class OverallBalanceCard extends StatelessWidget {
   final FinancialOverview overview;

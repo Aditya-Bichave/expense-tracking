@@ -20,11 +20,9 @@ class AppTextFormField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final bool isRequired;
 
-  // --- ADDED: Accessibility & Action Props ---
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
-  // --- END ADDED ---
 
   const AppTextFormField({
     super.key,
@@ -43,11 +41,9 @@ class AppTextFormField extends StatefulWidget {
     this.maxLines = 1,
     this.onChanged,
     this.isRequired = false,
-    // --- ADDED ---
     this.textInputAction,
     this.onFieldSubmitted,
     this.autofillHints,
-    // --- END ADDED ---
   });
 
   @override

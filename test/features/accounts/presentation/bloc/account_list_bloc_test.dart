@@ -28,17 +28,6 @@ void main() {
     registerFallbackValue(const DeleteAssetAccountParams('1'));
   });
 
-  final tAccount = AssetAccount(
-    id: '1',
-    name: 'Bank',
-    initialBalance: 1000,
-    currentBalance: 1000,
-    type: AssetType.bank,
-  );
-  // AssetAccount(id: 1, name: Bank, type: AssetType.bank, initialBalance: 1000.0, currentBalance: 1000.0)
-  // Constructor: const AssetAccount({required this.id, required this.name, required this.type, this.initialBalance = 0.0, required this.currentBalance});
-  // It does NOT have createdAt. So remove it.
-
   final tAccountCorrect = AssetAccount(
     id: '1',
     name: 'Bank',

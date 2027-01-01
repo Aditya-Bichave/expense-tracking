@@ -115,13 +115,19 @@ jobs:
       - uses: ./.github/actions/setup-flutter
 
       - name: Run Tests (including Goldens)
+        # Each shard gets its own files -- see ci/scripts/list_shard_tests.sh for
+        # why --total-shards is not used. An empty list must fail: `flutter test`
+        # without files would run the whole suite.
         run: |
+          list=$(bash ci/scripts/list_shard_tests.sh ${{ matrix.shard }} ${{ env.TEST_SHARDS }})
+          [ -n "$list" ] || { echo "No test files for this shard" >&2; exit 1; }
+          mapfile -t files <<< "$list"
+          echo "Running ${#files[@]} test files"
           flutter test --coverage \
             --coverage-path "coverage/lcov-${{ matrix.shard }}.info" \
-            --total-shards ${{ env.TEST_SHARDS }} \
-            --shard-index ${{ matrix.shard }} \
             --test-randomize-ordering-seed=random \
-            --concurrency 4
+            --concurrency 4 \
+            "${files[@]}"
 
       - name: Upload Shard Coverage
         if: always()

@@ -66,3 +66,37 @@ class GoalModelAdapter extends TypeAdapter<GoalModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+GoalModel _$GoalModelFromJson(Map<String, dynamic> json) => GoalModel(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  targetAmount: (json['targetAmount'] as num).toDouble(),
+  targetDate: json['targetDate'] == null
+      ? null
+      : DateTime.parse(json['targetDate'] as String),
+  iconName: json['iconName'] as String?,
+  description: json['description'] as String?,
+  statusIndex: (json['statusIndex'] as num).toInt(),
+  totalSavedCache: (json['totalSavedCache'] as num).toDouble(),
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  achievedAt: json['achievedAt'] == null
+      ? null
+      : DateTime.parse(json['achievedAt'] as String),
+);
+
+Map<String, dynamic> _$GoalModelToJson(GoalModel instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'targetAmount': instance.targetAmount,
+  'targetDate': instance.targetDate?.toIso8601String(),
+  'iconName': instance.iconName,
+  'description': instance.description,
+  'statusIndex': instance.statusIndex,
+  'totalSavedCache': instance.totalSavedCache,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'achievedAt': instance.achievedAt?.toIso8601String(),
+};

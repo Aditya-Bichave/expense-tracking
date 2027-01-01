@@ -1,4 +1,3 @@
-import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/utils/currency_parser.dart';
 import 'package:expense_tracker/core/widgets/common_form_fields.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
@@ -248,17 +247,15 @@ class TransactionFormState extends State<TransactionForm> {
   Widget build(BuildContext context) {
     final settingsState = context.watch<SettingsBloc>().state;
     final currencySymbol = settingsState.currencySymbol;
-    final theme = Theme.of(context);
-    final modeTheme = context.modeTheme;
     final isExpense = _transactionType == TransactionType.expense;
 
     final List<Color> expenseColors = [
-      context.kit.colors.errorContainer.withOpacity(0.7),
+      context.kit.colors.errorContainer.withValues(alpha: 0.7),
       context.kit.colors.errorContainer,
     ];
     final List<Color> incomeColors = [
       context.kit.colors.primaryContainer,
-      context.kit.colors.primaryContainer.withOpacity(0.7),
+      context.kit.colors.primaryContainer.withValues(alpha: 0.7),
     ];
 
     return Form(

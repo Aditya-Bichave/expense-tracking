@@ -1,9 +1,6 @@
-import 'dart:io';
-import 'dart:ui';
 import 'package:expense_tracker/core/services/image_compression_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,14 +16,16 @@ void main() {
     // We will focus on testing the logic we CAN reach or mocking the method channel if needed.
 
     // Mock getTemporaryDirectory via PathProviderPlatform (implicitly done by setMockMethodCallHandler usually or manually)
-    const MethodChannel(
-      'plugins.flutter.io/path_provider',
-    ).setMockMethodCallHandler((MethodCall methodCall) async {
-      if (methodCall.method == 'getTemporaryDirectory') {
-        return '/tmp'; // Mock temp path
-      }
-      return null;
-    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (MethodCall methodCall) async {
+            if (methodCall.method == 'getTemporaryDirectory') {
+              return '/tmp'; // Mock temp path
+            }
+            return null;
+          },
+        );
   });
 
   group('ImageCompressionService', () {

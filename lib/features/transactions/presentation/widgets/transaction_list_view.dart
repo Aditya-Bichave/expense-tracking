@@ -1,8 +1,5 @@
-// lib/features/transactions/presentation/widgets/transaction_list_view.dart
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/save_user_categorization_history.dart';
-import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
-import 'package:expense_tracker/features/income/domain/entities/income.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
@@ -15,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:expense_tracker/ui_bridge/bridge_card.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -106,7 +102,7 @@ class _TransactionListViewState extends State<TransactionListView> {
               Icon(
                 Icons.receipt_long_outlined,
                 size: 60,
-                color: theme.colorScheme.secondary.withOpacity(0.7),
+                color: theme.colorScheme.secondary.withValues(alpha: 0.7),
               ),
               const SizedBox(height: 16),
               Text(
@@ -147,11 +143,6 @@ class _TransactionListViewState extends State<TransactionListView> {
         ),
       );
     }
-
-    // ⚡ Bolt Performance Optimization
-    // Problem: ListView.builder creates a standard scroll view which can be janky with many items
-    // Solution: Add findChildIndexCallback for O(1) tracking using a precomputed map
-    // Impact: Improves scrolling performance and reduces widget rebuilds for long transaction lists
 
     return ListView.builder(
       padding: const EdgeInsets.only(
@@ -280,7 +271,9 @@ class _TransactionListViewState extends State<TransactionListView> {
           },
           child: isSelected
               ? ColoredBox(
-                  color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.3,
+                  ),
                   child: animatedCard,
                 )
               : animatedCard,

@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/widgets/charts/spending_bar_chart.dart
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/features/reports/presentation/widgets/charts/chart_utils.dart';
@@ -155,8 +154,8 @@ class SpendingBarChart extends StatelessWidget {
           if (showComparison)
             BarChartRodData(
               toY: prevItem?.currentTotalAmount ?? 0,
-              color: currentItem.categoryColor.withOpacity(
-                0.4,
+              color: currentItem.categoryColor.withValues(
+                alpha: 0.4,
               ), // Lighter color
               width: barWidth,
               borderRadius: const BridgeBorderRadius.only(

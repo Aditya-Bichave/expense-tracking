@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:expense_tracker/features/categories/data/datasources/category_predefined_data_source.dart';
-import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

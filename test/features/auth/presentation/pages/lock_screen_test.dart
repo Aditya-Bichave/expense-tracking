@@ -11,8 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:bloc_test/bloc_test.dart';
 
-import '../../../../helpers/pump_app.dart';
-
 class MockSecureStorageService extends Mock implements SecureStorageService {}
 
 class MockSessionCubit extends Mock implements SessionCubit {}

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
-import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class FinancialGardenWidget extends StatelessWidget {
   const FinancialGardenWidget({super.key});

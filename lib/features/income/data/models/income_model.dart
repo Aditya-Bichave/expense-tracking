@@ -1,11 +1,7 @@
-// lib/features/income/data/models/income_model.dart
-// MODIFIED FILE
 import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:expense_tracker/features/income/domain/entities/income.dart';
-// REMOVED: import 'package:expense_tracker/features/income/domain/entities/income_category.dart';
 import 'package:json_annotation/json_annotation.dart';
-// Import CategorizationStatus
 
 part 'income_model.g.dart';
 
@@ -23,10 +19,6 @@ class IncomeModel extends HiveObject {
 
   @HiveField(3)
   final DateTime date;
-
-  // REMOVED old category field
-  // @HiveField(4)
-  // final String categoryName;
 
   @HiveField(4) // Reuse index 4
   @JsonKey(includeIfNull: false)
@@ -72,7 +64,6 @@ class IncomeModel extends HiveObject {
     required this.title,
     required this.amount,
     required this.date,
-    // categoryName REMOVED from constructor
     this.categoryId, // Added
     this.categorizationStatusValue = 'uncategorized', // Added with default
     required this.accountId,
@@ -102,6 +93,46 @@ class IncomeModel extends HiveObject {
   }
 
   // toEntity now requires Category to be looked up elsewhere based on categoryId
+  /// A copy in another category. Everything else is kept.
+  IncomeModel withCategory(
+    String? categoryId,
+    CategorizationStatus status, [
+    double? confidenceScore,
+  ]) => _copy(
+    categoryId: categoryId,
+    categorizationStatusValue: status.value,
+    confidenceScoreValue: confidenceScore,
+    deletedAt: deletedAt,
+  );
+
+  /// A copy that is in the trash since [deletedAt], or back out of it if null.
+  IncomeModel withDeletedAt(DateTime? deletedAt) => _copy(
+    categoryId: categoryId,
+    categorizationStatusValue: categorizationStatusValue,
+    confidenceScoreValue: confidenceScoreValue,
+    deletedAt: deletedAt,
+  );
+
+  IncomeModel _copy({
+    required String? categoryId,
+    required String categorizationStatusValue,
+    required double? confidenceScoreValue,
+    required DateTime? deletedAt,
+  }) => IncomeModel(
+    id: id,
+    title: title,
+    amount: amount,
+    date: date,
+    accountId: accountId,
+    notes: notes,
+    isRecurring: isRecurring,
+    merchantId: merchantId,
+    categoryId: categoryId,
+    categorizationStatusValue: categorizationStatusValue,
+    confidenceScoreValue: confidenceScoreValue,
+    deletedAt: deletedAt,
+  );
+
   Income toEntity() {
     return Income(
       id: id,

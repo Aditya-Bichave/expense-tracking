@@ -1,4 +1,3 @@
-// lib/features/reports/presentation/bloc/report_filter/report_filter_event.dart
 part of 'report_filter_bloc.dart';
 
 abstract class ReportFilterEvent extends Equatable {
@@ -19,11 +18,9 @@ class UpdateReportFilters extends ReportFilterEvent {
   final DateTime? endDate;
   final List<String>? categoryIds;
   final List<String>? accountIds;
-  // --- ADDED ---
   final List<String>? budgetIds;
   final List<String>? goalIds;
   final TransactionType? transactionType;
-  // --- END ADDED ---
 
   const UpdateReportFilters({
     this.startDate,

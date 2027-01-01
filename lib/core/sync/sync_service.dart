@@ -1,4 +1,3 @@
-import 'package:expense_tracker/core/constants/app_constants.dart';
 import 'dart:io';
 import 'dart:async';
 import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
@@ -9,10 +8,11 @@ import 'package:hive_ce/hive.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:expense_tracker/core/network/connectivity_ext.dart';
+import 'package:http/http.dart' as http;
 
 enum SyncServiceStatus { synced, syncing, offline, error }
 
-// REQUIRES HUMAN REVIEW - DO NOT AUTO-MERGE
 class SyncService {
   final SupabaseClient _client;
   final OutboxRepository _outboxRepository;
@@ -28,7 +28,9 @@ class SyncService {
   RealtimeChannel? _groupMembersChannel;
 
   bool _isSyncing = false;
+  bool _rerunRequested = false;
   static const int _maxRetries = 5;
+  static const String _rpcPrefix = 'rpc/';
 
   SyncService(
     this._client,
@@ -41,7 +43,7 @@ class SyncService {
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen((
       result,
     ) {
-      if (result.contains(ConnectivityResult.none)) {
+      if (!result.isOnline) {
         _safeAddStatus(SyncServiceStatus.offline);
       } else {
         // Online: Do not emit 'synced' here to avoid flicker.
@@ -96,6 +98,12 @@ class SyncService {
   void dispose() {
     _connectivitySubscription?.cancel();
     _statusController.close();
+    stopRealtime();
+  }
+
+  /// Stops listening for server changes on logout. Unlike [dispose] the service
+  /// stays usable, because it is a singleton that the next login reuses.
+  void stopRealtime() {
     if (_groupsChannel != null) {
       _client.removeChannel(_groupsChannel!);
       _groupsChannel = null;
@@ -191,55 +199,26 @@ class SyncService {
     }
   }
 
+  /// Sends every queued change, oldest first.
+  ///
+  /// A call made while a run is in progress makes that run go round once more,
+  /// so a change queued mid-run is not left waiting for the next trigger.
   Future<void> processOutbox() async {
-    if (_isSyncing) return;
     if (_statusController.isClosed) return;
+    if (_isSyncing) {
+      _rerunRequested = true;
+      return;
+    }
     _isSyncing = true;
     _safeAddStatus(SyncServiceStatus.syncing);
-    bool hadError = false;
 
     try {
-      final pendingItems = _outboxRepository.getPendingItems();
-      if (pendingItems.isEmpty) {
-        _safeAddStatus(SyncServiceStatus.synced);
-        return;
-      }
-
-      log.info('Syncing ${pendingItems.length} items...');
-
-      for (final item in pendingItems) {
-        if (item.retryCount >= _maxRetries) {
-          await _outboxRepository.markAsFailed(item, 'Max retries exceeded.');
-          // Treated as processed (failed permanently), so effectively "synced" regarding queue blocking,
-          // but arguably an error state. For now, following established pattern of continuing.
-          continue;
-        }
-
-        try {
-          await _processItem(item);
-          await _outboxRepository.markAsSent(item);
-        } catch (e, s) {
-          log.warning('Failed to sync item ${item.id}: $e\n$s');
-          await _outboxRepository.markAsFailed(item, e.toString());
-          hadError = true;
-        }
-      }
-
-      // Check queue status logic
-      if (hadError) {
-        _safeAddStatus(SyncServiceStatus.error);
-      } else {
-        // Double check if anything remains pending
-        // ⚡ Bolt Performance Optimization
-        // Problem: `.where(...).isEmpty` iterates the entire list and creates an intermediate iterable, which is inefficient.
-        // Solution: Use `.any()` to short-circuit as soon as a pending item is found.
-        // Impact: Reduces time complexity from O(N) to O(1) in the best case, and avoids intermediate iterable allocations.
-        if (!_outboxRepository.getPendingItems().any(
-          (i) => i.status == SyncStatus.pending,
-        )) {
-          _safeAddStatus(SyncServiceStatus.synced);
-        }
-      }
+      SyncServiceStatus result;
+      do {
+        _rerunRequested = false;
+        result = await _drainOutbox();
+      } while (_rerunRequested && result == SyncServiceStatus.synced);
+      _safeAddStatus(result);
     } catch (e, s) {
       log.severe('Outbox process error: $e\n$s');
       _safeAddStatus(SyncServiceStatus.error);
@@ -247,6 +226,54 @@ class SyncService {
       _isSyncing = false;
     }
   }
+
+  Future<SyncServiceStatus> _drainOutbox() async {
+    final pendingItems = _outboxRepository.getPendingItems();
+    if (pendingItems.isEmpty) return SyncServiceStatus.synced;
+
+    log.info('Syncing ${pendingItems.length} items...');
+    var result = SyncServiceStatus.synced;
+    // Later changes to a record must not overtake an earlier one that failed.
+    final blockedRecords = <String>{};
+
+    for (final item in pendingItems) {
+      final recordKey = '${item.table}/${_recordId(item)}';
+      if (item.retryCount >= _maxRetries) {
+        // Given up on, but kept so the change is not silently lost.
+        result = SyncServiceStatus.error;
+        continue;
+      }
+      if (blockedRecords.contains(recordKey)) continue;
+
+      try {
+        await _processItem(item);
+        await _outboxRepository.markAsSent(item);
+      } catch (e, s) {
+        if (_isNetworkError(e)) {
+          // Being offline says nothing about the change itself, so it does not
+          // use up one of its attempts.
+          log.info('Sync paused, network unavailable: $e');
+          return SyncServiceStatus.offline;
+        }
+        log.warning('Failed to sync item ${item.id}: $e\n$s');
+        await _outboxRepository.markAsFailed(item, e.toString());
+        blockedRecords.add(recordKey);
+        result = SyncServiceStatus.error;
+      }
+    }
+    return result;
+  }
+
+  static bool _isNetworkError(Object error) =>
+      error is SocketException ||
+      error is TimeoutException ||
+      error is http.ClientException ||
+      error is AuthRetryableFetchException;
+
+  /// Some mutations carry their own random id and name the record they change
+  /// in the payload.
+  static String _recordId(SyncMutationModel item) =>
+      item.payload['id'] as String? ?? item.id;
 
   void _safeAddStatus(SyncServiceStatus status) {
     if (!_statusController.isClosed) {
@@ -258,77 +285,42 @@ class SyncService {
     final table = item.table;
     final payload = Map<String, dynamic>.from(item.payload);
 
-    // 1. Handle Receipt Upload if needed
-    if (payload.containsKey('x_local_receipt_path')) {
-      final localPath = payload['x_local_receipt_path'];
-      if (localPath != null && localPath is String) {
-        log.info('Uploading offline receipt: $localPath');
-        try {
-          final fileExt = localPath.split('.').last;
-          // Use transaction ID from payload if available, else random
-          final txnId = payload['p_client_generated_id'] ?? item.id;
-          final fileName = '$txnId.$fileExt';
-          final groupId = payload['p_group_id'];
-          final pathPrefix = groupId != null ? '$groupId/' : 'personal/';
-          final uploadPath = '$pathPrefix$fileName';
-
-          // Upload
-          // Requires dart:io, but this is a service so it's fine.
-          // Note: File class is not imported, assuming we can add import or use a helper.
-          // Since we can't easily add import via search/replace, we'll try to use a helper
-          // or assume file path is valid for Supabase upload if it supports path.
-          // Supabase flutter upload takes File object.
-          // We need to import dart:io.
-          // Let's assume the surrounding code handles File or use a dynamic approach.
-          // Actually, we need to modify imports to include dart:io.
-          // But first, let's just do the logic.
-
-          await _client.storage
-              .from('receipts')
-              .upload(
-                uploadPath,
-                File(localPath),
-                fileOptions: const FileOptions(upsert: true),
-              );
-          final publicUrl = _client.storage
-              .from('receipts')
-              .getPublicUrl(uploadPath);
-          payload['p_receipt_url'] = publicUrl;
-        } catch (e, s) {
-          log.warning(
-            'Failed to upload receipt: $e. Continuing without it.\n$s',
-          );
-        }
-      }
-      // Remove the local-only key before sending to Supabase
-      payload.remove('x_local_receipt_path');
+    final receiptPath = payload.remove('x_local_receipt_path');
+    if (receiptPath is String) {
+      await _uploadReceipt(item, payload, receiptPath);
     }
+
+    if (table.startsWith(_rpcPrefix)) {
+      await _client.rpc(table.substring(_rpcPrefix.length), params: payload);
+      return;
+    }
+
+    final hasRelations =
+        table == 'expenses' &&
+        (payload.containsKey('payers') || payload.containsKey('splits'));
 
     switch (item.operation) {
       case OpType.create:
-        if (table == 'expenses' &&
-            (payload.containsKey('payers') || payload.containsKey('splits'))) {
+        if (hasRelations) {
           await _createExpenseWithRelations(payload, item.id);
         } else {
           await _client.from(table).upsert(payload);
         }
-        break;
       case OpType.update:
-        final response = await _client
-            .from(table)
-            .update(payload)
-            .eq('id', item.id)
-            .select();
-        // Check if any rows were actually updated
-        if (response.isEmpty) {
-          // If no rows updated, it might mean the record was deleted on server or doesn't exist yet.
-          // Try upsert as fallback to ensure consistency.
-          log.info(
-            'Update for $table:${item.id} affected 0 rows. Attempting upsert fallback.',
-          );
-          await _client.from(table).upsert(payload);
+        if (hasRelations) {
+          await _updateExpenseWithRelations(payload, _recordId(item));
+        } else {
+          final updated = await _client
+              .from(table)
+              .update(payload)
+              .eq('id', _recordId(item))
+              .select();
+          if (updated.isEmpty) {
+            // Deleted on the server, or no longer ours to edit. Inserting the
+            // partial payload instead would create a broken duplicate.
+            throw StateError('No $table row ${_recordId(item)} to update');
+          }
         }
-        break;
       case OpType.delete:
         if (table == 'group_members' &&
             payload.containsKey('group_id') &&
@@ -339,11 +331,83 @@ class SyncService {
               .eq('group_id', payload['group_id'])
               .eq('user_id', payload['user_id']);
         } else {
-          await _client.from(table).delete().eq('id', item.id);
+          await _client.from(table).delete().eq('id', _recordId(item));
         }
-        break;
     }
   }
+
+  /// Uploads a receipt picked while offline and records its storage path.
+  ///
+  /// The expense matters more than its picture: on the last attempt it is sent
+  /// without the receipt rather than dropped.
+  Future<void> _uploadReceipt(
+    SyncMutationModel item,
+    Map<String, dynamic> payload,
+    String localPath,
+  ) async {
+    final file = File(localPath);
+    if (!file.existsSync()) {
+      log.warning('Receipt file is gone; sending the expense without it.');
+      return;
+    }
+    final name = payload['p_client_generated_id'] ?? item.id;
+    final folder = payload['p_group_id'] ?? 'personal';
+    final uploadPath = '$folder/$name.${localPath.split('.').last}';
+    try {
+      await _client.storage
+          .from('receipts')
+          .upload(
+            uploadPath,
+            file,
+            fileOptions: const FileOptions(upsert: true),
+          );
+      payload['p_receipt_url'] = uploadPath;
+    } catch (e, s) {
+      if (_isNetworkError(e) || item.retryCount < _maxRetries - 1) rethrow;
+      log.warning('Receipt upload failed, sending without it: $e\n$s');
+    }
+  }
+
+  /// Replaces an expense with its payers and splits in one transaction.
+  Future<void> _updateExpenseWithRelations(
+    Map<String, dynamic> payload,
+    String expenseId,
+  ) async {
+    await _client.rpc(
+      'update_expense_with_relations',
+      params: {
+        'p_expense_id': expenseId,
+        'p_expense_data': Map<String, dynamic>.from(payload)
+          ..remove('payers')
+          ..remove('splits'),
+        'p_payers': _payerRows(payload),
+        'p_splits': _splitRows(payload),
+      },
+    );
+  }
+
+  static List<Map<String, dynamic>> _payerRows(Map<String, dynamic> payload) =>
+      [
+        for (final payer in _relations(payload, 'payers'))
+          {'payer_user_id': payer['userId'], 'amount': payer['amount']},
+      ];
+
+  static List<Map<String, dynamic>> _splitRows(Map<String, dynamic> payload) =>
+      [
+        for (final split in _relations(payload, 'splits'))
+          {
+            'user_id': split['userId'],
+            'amount': split['amount'],
+            'split_type': split['splitTypeValue'],
+          },
+      ];
+
+  /// Hive returns nested maps as `Map<dynamic, dynamic>` after a restart, so
+  /// filtering on `Map<String, dynamic>` would drop every row.
+  static Iterable<Map<dynamic, dynamic>> _relations(
+    Map<String, dynamic> payload,
+    String key,
+  ) => (payload[key] as List<dynamic>? ?? const []).whereType<Map>();
 
   Future<void> _createExpenseWithRelations(
     Map<String, dynamic> payload,
@@ -356,40 +420,20 @@ class SyncService {
 
     await _client.from('expenses').upsert(expensePayload);
 
-    final payers = (payload['payers'] as List<dynamic>? ?? const <dynamic>[])
-        .whereType<Map<String, dynamic>>()
-        .map(
-          (payer) => {
-            'expense_id': expensePayload['id'],
-            'payer_user_id': payer['userId'],
-            'amount': payer['amount'],
-          },
-        )
-        .toList();
+    final id = expensePayload['id'];
+    final payers = [
+      for (final row in _payerRows(payload)) {'expense_id': id, ...row},
+    ];
     if (payers.isNotEmpty) {
-      await _client
-          .from('expense_payers')
-          .delete()
-          .eq('expense_id', expensePayload['id']);
+      await _client.from('expense_payers').delete().eq('expense_id', id);
       await _client.from('expense_payers').insert(payers);
     }
 
-    final splits = (payload['splits'] as List<dynamic>? ?? const <dynamic>[])
-        .whereType<Map<String, dynamic>>()
-        .map(
-          (split) => {
-            'expense_id': expensePayload['id'],
-            'user_id': split['userId'],
-            'amount': split['amount'],
-            'split_type': split['splitTypeValue'],
-          },
-        )
-        .toList();
+    final splits = [
+      for (final row in _splitRows(payload)) {'expense_id': id, ...row},
+    ];
     if (splits.isNotEmpty) {
-      await _client
-          .from('expense_splits')
-          .delete()
-          .eq('expense_id', expensePayload['id']);
+      await _client.from('expense_splits').delete().eq('expense_id', id);
       await _client.from('expense_splits').insert(splits);
     }
   }

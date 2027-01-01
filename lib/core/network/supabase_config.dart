@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class SupabaseConfig {
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 

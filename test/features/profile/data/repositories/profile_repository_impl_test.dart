@@ -19,6 +19,17 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class MockUser extends Mock implements User {}
 
 void main() {
+  setUpAll(
+    () => registerFallbackValue(
+      const ProfileModel(
+        id: 'fallback',
+        fullName: '',
+        currency: 'USD',
+        timezone: 'UTC',
+      ),
+    ),
+  );
+
   late ProfileRepositoryImpl repository;
   late MockProfileLocalDataSource mockLocalDataSource;
   late MockProfileRemoteDataSource mockRemoteDataSource;
@@ -50,6 +61,9 @@ void main() {
         when(
           () => mockLocalDataSource.getLastProfile(),
         ).thenAnswer((_) async => tProfileModel);
+        when(
+          () => mockAuthRepository.getCurrentUser(),
+        ).thenReturn(const Right(null));
         // act
         final result = await repository.getProfile(forceRefresh: false);
         // assert
@@ -58,6 +72,31 @@ void main() {
         expect(result, equals(const Right(tProfileModel)));
       },
     );
+
+    test("does not return another account's cached profile", () async {
+      when(
+        () => mockLocalDataSource.getLastProfile(),
+      ).thenAnswer((_) async => tProfileModel);
+      when(
+        () => mockLocalDataSource.cacheProfile(any()),
+      ).thenAnswer((_) async {});
+      final other = MockUser();
+      when(() => other.id).thenReturn('456');
+      when(() => mockAuthRepository.getCurrentUser()).thenReturn(Right(other));
+      const theirs = ProfileModel(
+        id: '456',
+        fullName: 'Someone Else',
+        currency: 'USD',
+        timezone: 'UTC',
+      );
+      when(
+        () => mockRemoteDataSource.getProfile('456'),
+      ).thenAnswer((_) async => theirs);
+
+      final result = await repository.getProfile(forceRefresh: false);
+
+      expect(result, equals(const Right(theirs)));
+    });
 
     test('should fetch from remote if cache is empty', () async {
       // arrange

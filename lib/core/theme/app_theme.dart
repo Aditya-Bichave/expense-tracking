@@ -1,4 +1,3 @@
-// lib/core/theme/app_theme.dart
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
@@ -262,7 +261,7 @@ class AppTheme {
           ),
         ),
         color: modePrefix == 'aether'
-            ? colorScheme.surfaceVariant.withOpacity(0.85)
+            ? colorScheme.surfaceVariant.withValues(alpha: 0.85)
             : (modePrefix == 'quantum'
                   ? colorScheme.surface
                   : (modePrefix == 'stitch'
@@ -325,7 +324,9 @@ class AppTheme {
               ),
         filled: modePrefix == 'aether' || modePrefix == 'stitch',
         fillColor: (modePrefix == 'aether' || modePrefix == 'stitch')
-            ? colorScheme.surface.withOpacity(0.05) // Generic low opacity fill
+            ? colorScheme.surface.withValues(
+                alpha: 0.05,
+              ) // Generic low opacity fill
             : null,
         contentPadding: modeTheme.layoutDensity == LayoutDensity.compact
             ? EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0)
@@ -383,11 +384,11 @@ class AppTheme {
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         type: BottomNavigationBarType.fixed,
         backgroundColor: (modePrefix == 'aether' || modePrefix == 'stitch')
-            ? colorScheme.background.withOpacity(0.8) // Glass effect base
+            ? colorScheme.background.withValues(alpha: 0.8) // Glass effect base
             : colorScheme.surfaceContainerHighest, // Adjusted BG
         selectedItemColor: colorScheme.primary,
-        unselectedItemColor: colorScheme.onSurfaceVariant.withOpacity(
-          modePrefix == 'quantum' ? 0.6 : 0.7,
+        unselectedItemColor: colorScheme.onSurfaceVariant.withValues(
+          alpha: modePrefix == 'quantum' ? 0.6 : 0.7,
         ),
         elevation:
             (modeTheme.cardStyle == CardStyle.flat ||
@@ -408,7 +409,7 @@ class AppTheme {
 
       dividerTheme: DividerThemeData(
         color: modePrefix == 'aether'
-            ? colorScheme.primary.withOpacity(0.3)
+            ? colorScheme.primary.withValues(alpha: 0.3)
             : colorScheme.outlineVariant,
         thickness: modePrefix == 'aether' ? 1 : 0.8,
         space: modePrefix == 'aether' ? 24 : 1,
@@ -434,7 +435,7 @@ class AppTheme {
                 Set<MaterialState> states,
               ) {
                 if (states.contains(MaterialState.selected)) {
-                  return colorScheme.primaryContainer.withOpacity(0.2);
+                  return colorScheme.primaryContainer.withValues(alpha: 0.2);
                 }
                 return null;
               }),

@@ -34,7 +34,7 @@ class AppGroupCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (action != null) action!,
+                ?action,
               ],
             ),
           ),

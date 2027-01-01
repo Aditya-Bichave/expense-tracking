@@ -1,4 +1,3 @@
-// lib/features/budgets/presentation/widgets/budget_form.dart
 import 'package:collection/collection.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/widgets/app_dropdown_form_field.dart';
@@ -9,7 +8,7 @@ import 'package:expense_tracker/features/budgets/domain/entities/budget_enums.da
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:expense_tracker/main.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
@@ -72,17 +71,9 @@ class _BudgetFormState extends State<BudgetForm> {
     _selectedStartDate = initial?.startDate;
     _selectedEndDate = initial?.endDate;
 
-    // ⚡ Bolt Performance Optimization
-    // Problem: .any() inside .where() creates an O(N*M) time complexity loop
-    // Solution: Precompute a Set of available category IDs for O(1) lookups
-    // Impact: Faster form initialization, eliminating a potential UI bottleneck
     final availableCategoryIds = widget.availableCategories
         .map((c) => c.id)
         .toSet();
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` iterates the collection to create a new list when intersection is faster.
-    // Solution: Cast to set, intersect, and convert back to list.
-    // Impact: Avoids unnecessary iterations.
     _selectedCategoryIds =
         initial?.categoryIds
             ?.toSet()
@@ -142,25 +133,13 @@ class _BudgetFormState extends State<BudgetForm> {
 
   void _showCategoryMultiSelect(BuildContext context) {
     final theme = Theme.of(context);
-    // ⚡ Bolt Performance Optimization
-    // Problem: `.where().toList()` and `.map().toList()` chains create intermediate iterables.
-    // Solution: Use a single collection `[for ... if ...]` comprehension.
-    // Impact: Reduces garbage collection pressure when opening category multi-select.
     final items = [
       for (var cat in widget.availableCategories)
         if (cat.type == CategoryType.expense &&
             cat.id != Category.uncategorized.id)
           MultiSelectItem<String>(cat.id, cat.name),
     ];
-    // ⚡ Bolt Performance Optimization
-    // Problem: .any() inside .where() creates an O(N*M) time complexity loop during dialog opening
-    // Solution: Precompute a Set of valid item values for O(1) lookups
-    // Impact: Prevents UI jank when opening the MultiSelect dialog with many categories
     final validItemValues = items.map((i) => i.value).toSet();
-    // ⚡ Bolt Performance Optimization
-    // Problem: `where(...).toList()` on sets is slower than direct intersection.
-    // Solution: Convert to Set, intersect, and cast to List.
-    // Impact: Direct intersection is implemented natively and is faster for larger sets.
     final validInitialValue = _selectedCategoryIds
         .toSet()
         .intersection(validItemValues)

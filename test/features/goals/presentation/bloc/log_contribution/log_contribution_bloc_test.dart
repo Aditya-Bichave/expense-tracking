@@ -2,7 +2,6 @@
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/add_contribution.dart';
 import 'package:expense_tracker/features/goals/domain/usecases/check_goal_achievement.dart';

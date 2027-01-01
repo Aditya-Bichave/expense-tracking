@@ -13,13 +13,15 @@ class UpiService {
   }) async {
     // 1. Construct the NPCI compliant UPI string
     final String amountStr = amount.toStringAsFixed(2);
-    // Encode parameters to handle spaces in names/notes
-    final String encodedName = Uri.encodeComponent(payeeName);
-    final String encodedNote = Uri.encodeComponent(transactionNote);
-
-    final String upiUrl =
-        'upi://pay?pa=$upiId&pn=$encodedName&am=$amountStr&cu=INR&tn=$encodedNote';
-    final Uri uri = Uri.parse(upiUrl);
+    // The UPI id comes from another user's profile. Every value is encoded, so
+    // an id containing "&am=..." cannot change the amount or the payee. The @
+    // stays readable, as not every payment app decodes it.
+    final uri = Uri.parse(
+      'upi://pay?pa=${Uri.encodeComponent(upiId).replaceAll('%40', '@')}'
+      '&pn=${Uri.encodeComponent(payeeName)}'
+      '&am=$amountStr&cu=INR'
+      '&tn=${Uri.encodeComponent(transactionNote)}',
+    );
 
     // 2. Launch the URL (Yields control to OS)
     try {

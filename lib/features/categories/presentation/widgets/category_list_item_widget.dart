@@ -1,4 +1,3 @@
-// lib/features/categories/presentation/widgets/category_list_item_widget.dart
 import 'package:expense_tracker/core/widgets/app_card.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/icon_picker_dialog.dart';
@@ -34,7 +33,7 @@ class CategoryListItemWidget extends StatelessWidget {
       padding: const EdgeInsets.only(), // Let ListTile handle padding
       child: BridgeListTile(
         leading: CircleAvatar(
-          backgroundColor: category.displayColor.withOpacity(0.15),
+          backgroundColor: category.displayColor.withValues(alpha: 0.15),
           foregroundColor: category.displayColor.computeLuminance() > 0.5
               ? Colors.black54
               : null, // Contrast foreground

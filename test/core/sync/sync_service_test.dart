@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:expense_tracker/core/sync/models/sync_mutation_model.dart';
 import 'package:expense_tracker/core/sync/outbox_repository.dart';
@@ -8,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:io';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}
 
@@ -65,102 +67,138 @@ void main() {
     ).thenAnswer((_) => mockQueryBuilder);
   });
 
-  test(
-    'SyncService processes pending items with receipt upload (verifies upload call)',
-    () async {
-      when(
-        () => mockConnectivity.checkConnectivity(),
-      ).thenAnswer((_) async => [ConnectivityResult.wifi]);
-      when(
-        () => mockConnectivity.onConnectivityChanged,
-      ).thenAnswer((_) => const Stream.empty());
+  late Directory dir;
+  late File receipt;
 
-      final item = SyncMutationModel(
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('sync-receipt-test');
+    receipt = File('${dir.path}/photo.jpg')..writeAsBytesSync([1, 2, 3]);
+    when(
+      () => mockConnectivity.onConnectivityChanged,
+    ).thenAnswer((_) => const Stream.empty());
+    when(() => mockOutboxRepository.markAsSent(any())).thenAnswer((_) async {});
+    when(
+      () => mockOutboxRepository.markAsFailed(any(), any()),
+    ).thenAnswer((_) async {});
+    when(
+      () =>
+          mockSupabaseClient.rpc<dynamic>(any(), params: any(named: 'params')),
+    ).thenAnswer((_) => _FakeRpc());
+  });
+
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  SyncMutationModel expense({required String path, int retryCount = 0}) =>
+      SyncMutationModel(
         id: 'tx1',
         table: 'rpc/create_expense_transaction',
         operation: OpType.create,
         payload: {
-          'p_amount_total': 100,
-          'x_local_receipt_path': '/path/to/receipt.jpg',
+          'p_group_id': 'g1',
+          'p_client_generated_id': 'c1',
+          'x_local_receipt_path': path,
         },
-        createdAt: DateTime.now(),
+        createdAt: DateTime(2026),
+        retryCount: retryCount,
       );
 
-      when(() => mockOutboxRepository.getPendingItems()).thenReturn([item]);
-      when(
-        () => mockOutboxRepository.markAsSent(any()),
-      ).thenAnswer((_) async {});
+  Future<void> sync(SyncMutationModel item) async {
+    when(() => mockOutboxRepository.getPendingItems()).thenReturn([item]);
+    final service = SyncService(
+      mockSupabaseClient,
+      mockOutboxRepository,
+      mockConnectivity,
+      mockGroupBox,
+      mockGroupMemberBox,
+    );
+    await service.processOutbox();
+    service.dispose();
+  }
 
-      when(
-        () => mockStorageFileApi.upload(
-          any(),
-          any(),
-          fileOptions: any(named: 'fileOptions'),
-        ),
-      ).thenAnswer((_) async => '');
-      when(
-        () => mockStorageFileApi.getPublicUrl(any()),
-      ).thenReturn('https://supabase.co/receipt.jpg');
+  Map<String, dynamic> sentParams() =>
+      verify(
+            () => mockSupabaseClient.rpc<dynamic>(
+              'create_expense_transaction',
+              params: captureAny(named: 'params'),
+            ),
+          ).captured.single
+          as Map<String, dynamic>;
 
-      final service = SyncService(
-        mockSupabaseClient,
-        mockOutboxRepository,
-        mockConnectivity,
-        mockGroupBox,
-        mockGroupMemberBox,
-      );
+  void stubUpload(Future<String> Function() answer) => when(
+    () => mockStorageFileApi.upload(
+      any(),
+      any(),
+      fileOptions: any(named: 'fileOptions'),
+    ),
+  ).thenAnswer((_) => answer());
 
-      try {
-        await service.processOutbox();
-      } catch (_) {}
+  test(
+    'a wizard expense is sent through its RPC with the receipt path',
+    () async {
+      stubUpload(() async => '');
+
+      final item = expense(path: receipt.path);
+      await sync(item);
 
       verify(
         () => mockStorageFileApi.upload(
-          any(that: contains('tx1.jpg')),
+          'g1/c1.jpg',
           any(),
           fileOptions: any(named: 'fileOptions'),
         ),
       ).called(1);
+      final params = sentParams();
+      // A path, not a public URL: the bucket is private.
+      expect(params['p_receipt_url'], 'g1/c1.jpg');
+      expect(params.containsKey('x_local_receipt_path'), isFalse);
+      verify(() => mockOutboxRepository.markAsSent(item)).called(1);
+      verifyNever(() => mockSupabaseClient.from(any()));
     },
   );
 
   test(
-    'SyncService handles permanent failure by marking dead-letter state',
+    'a receipt that no longer exists does not hold up the expense',
     () async {
-      when(
-        () => mockConnectivity.checkConnectivity(),
-      ).thenAnswer((_) async => [ConnectivityResult.wifi]);
-      when(
-        () => mockConnectivity.onConnectivityChanged,
-      ).thenAnswer((_) => const Stream.empty());
+      await sync(expense(path: '${dir.path}/gone.jpg'));
 
-      final item = SyncMutationModel(
-        id: 'tx_failed',
-        table: 'expenses',
-        operation: OpType.create,
-        payload: {'amount': 100},
-        createdAt: DateTime.now(),
-        retryCount: 5,
+      expect(sentParams().containsKey('p_receipt_url'), isFalse);
+      verifyNever(
+        () => mockStorageFileApi.upload(
+          any(),
+          any(),
+          fileOptions: any(named: 'fileOptions'),
+        ),
       );
-
-      when(() => mockOutboxRepository.getPendingItems()).thenReturn([item]);
-      when(
-        () => mockOutboxRepository.markAsFailed(any(), any()),
-      ).thenAnswer((_) async {});
-
-      final service = SyncService(
-        mockSupabaseClient,
-        mockOutboxRepository,
-        mockConnectivity,
-        mockGroupBox,
-        mockGroupMemberBox,
-      );
-
-      await service.processOutbox();
-
-      verify(
-        () => mockOutboxRepository.markAsFailed(item, 'Max retries exceeded.'),
-      ).called(1);
     },
   );
+
+  test(
+    'a failed upload is retried, then given up without losing the expense',
+    () async {
+      stubUpload(() async => throw const StorageException('denied'));
+
+      final first = expense(path: receipt.path);
+      await sync(first);
+      verify(() => mockOutboxRepository.markAsFailed(first, any())).called(1);
+      verifyNever(
+        () => mockSupabaseClient.rpc<dynamic>(
+          any(),
+          params: any(named: 'params'),
+        ),
+      );
+
+      final last = expense(path: receipt.path, retryCount: 4);
+      await sync(last);
+      expect(sentParams().containsKey('p_receipt_url'), isFalse);
+      verify(() => mockOutboxRepository.markAsSent(last)).called(1);
+    },
+  );
+}
+
+class _FakeRpc extends Fake implements PostgrestFilterBuilder<dynamic> {
+  @override
+  Future<U> then<U>(
+    FutureOr<U> Function(dynamic value) onValue, {
+    Function? onError,
+  }) async => onValue(null);
 }

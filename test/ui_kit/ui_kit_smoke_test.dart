@@ -1,3 +1,7 @@
+import 'package:expense_tracker/ui_bridge/bridge_button.dart';
+import 'package:expense_tracker/ui_bridge/bridge_card.dart';
+import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
+import 'package:expense_tracker/ui_bridge/bridge_text.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/tokens/app_colors.dart';
 import 'package:expense_tracker/ui_kit/tokens/app_typography.dart';
@@ -18,7 +22,6 @@ import 'package:expense_tracker/ui_kit/components/feedback/app_bottom_sheet.dart
 import 'package:expense_tracker/ui_kit/foundation/ui_enums.dart';
 
 // Bridge
-import 'package:expense_tracker/ui_bridge/ui_bridge.dart';
 
 void main() {
   group('UI Kit Smoke Test', () {
@@ -131,12 +134,8 @@ void main() {
                   onPressed: () {},
                 ),
                 const BridgeCard(child: Text('Bridge Card')),
-                const BridgeTextField(label: 'Bridge Input'),
                 const BridgeListTile(title: Text('Bridge Tile')),
                 const BridgeText('Bridge Text'),
-                const BridgeLoadingIndicator(),
-                const BridgeSkeleton(),
-                const BridgeEmptyState(title: 'Empty'),
               ],
             ),
           ),
@@ -149,10 +148,8 @@ void main() {
       expect(find.text('Bridge Ghost'), findsOneWidget);
       expect(find.text('Bridge Destructive'), findsOneWidget);
       expect(find.text('Bridge Card'), findsOneWidget);
-      expect(find.text('Bridge Input'), findsOneWidget);
       expect(find.text('Bridge Tile'), findsOneWidget);
       expect(find.text('Bridge Text'), findsOneWidget);
-      expect(find.text('Empty'), findsOneWidget);
     });
 
     testWidgets('AppButton renders all variants correctly', (tester) async {
@@ -263,33 +260,6 @@ void main() {
 
       final theme4 = theme1.lerp(null, 0.5);
       expect(theme4, theme1);
-    });
-
-    testWidgets('BridgeDialog shows dialog', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () {
-                  BridgeDialog.showAlert(
-                    context: context,
-                    title: 'Alert',
-                    content: 'Content',
-                  );
-                },
-                child: const Text('Show Dialog'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Show Dialog'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Alert'), findsOneWidget);
-      expect(find.text('Content'), findsOneWidget);
     });
 
     testWidgets('BridgeBottomSheet shows sheet', (tester) async {
