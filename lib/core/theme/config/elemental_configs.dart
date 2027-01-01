@@ -118,26 +118,6 @@ abstract class ElementalConfigs {
       // Ensure all keys from AssetKeys.cat* are mapped or have fallbacks
       AssetKeys.catRent: AppAssets.elCatIconFood, // Example fallback
     },
-    illustrations: {
-      AssetKeys.illuEmptyTransactions: AppAssets.elIlluEmptyAddTransaction,
-      AssetKeys.illuEmptyWallet: AppAssets.elIlluEmptyWallet,
-      AssetKeys.illuEmptyCalendar: AppAssets.elIlluEmptyCalendar,
-      AssetKeys.illuEmptyFilter: AppAssets.elIlluEmptyCalendar,
-      // Map other illustration keys if needed
-      AssetKeys.illuEmptyAddFirst: AppAssets.elIlluEmptyAddTransaction,
-    },
-    charts: {
-      AssetKeys.chartBarSpending: AppAssets.elChartBarSpending,
-      AssetKeys.chartChipExpense: AppAssets.elChartChipExpense,
-      AssetKeys.chartChipIncome: AppAssets.elChartChipIncome,
-      AssetKeys.chartCircleBudget: AppAssets.elChartCircleBudget,
-      AssetKeys.chartHorizontalBar: AppAssets.elChartHorizontalBar,
-      AssetKeys.chartStatCardFrame: AppAssets.elChartStatCardFrame,
-      // Map other generic chart keys if needed
-      AssetKeys.chartBalanceIndicator:
-          AppAssets.elChartBarSpending, // Example mapping
-    },
-    nodeAssets: {}, // No node assets for Elemental
   );
   static final _p1Assets = _baseAssets.copyWith(fabGlow: AppAssets.elP1FabGlow);
   static final _p2Assets = _baseAssets.copyWith(fabGlow: AppAssets.elP2FabGlow);

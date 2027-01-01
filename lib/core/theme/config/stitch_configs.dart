@@ -99,23 +99,6 @@ abstract class StitchConfigs {
       AssetKeys.catInvestment: AppAssets.elComIconChart,
       AssetKeys.catRent: AppAssets.elCatIconFood,
     },
-    illustrations: {
-      AssetKeys.illuEmptyTransactions: AppAssets.elIlluEmptyAddTransaction,
-      AssetKeys.illuEmptyWallet: AppAssets.elIlluEmptyWallet,
-      AssetKeys.illuEmptyCalendar: AppAssets.elIlluEmptyCalendar,
-      AssetKeys.illuEmptyFilter: AppAssets.elIlluEmptyCalendar,
-      AssetKeys.illuEmptyAddFirst: AppAssets.elIlluEmptyAddTransaction,
-    },
-    charts: {
-      AssetKeys.chartBarSpending: AppAssets.elChartBarSpending,
-      AssetKeys.chartChipExpense: AppAssets.elChartChipExpense,
-      AssetKeys.chartChipIncome: AppAssets.elChartChipIncome,
-      AssetKeys.chartCircleBudget: AppAssets.elChartCircleBudget,
-      AssetKeys.chartHorizontalBar: AppAssets.elChartHorizontalBar,
-      AssetKeys.chartStatCardFrame: AppAssets.elChartStatCardFrame,
-      AssetKeys.chartBalanceIndicator: AppAssets.elChartBarSpending,
-    },
-    nodeAssets: {},
   );
 
   static final Map<String, StitchConfig> palettes = {
