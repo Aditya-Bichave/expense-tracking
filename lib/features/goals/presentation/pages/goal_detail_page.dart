@@ -19,6 +19,7 @@ import 'package:expense_tracker/features/reports/presentation/widgets/charts/goa
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -165,7 +166,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           "[GoalDetail] Failed to load contributions: ${failure.message}",
         );
         setState(() {
-          _error = "${_error ?? ""}\nFailed to load contribution history.";
+          _error =
+              "${plainMessage(_error, "")}\nFailed to load contribution history.";
           _isLoadingContributions = false;
         });
       },
@@ -264,7 +266,10 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              result.errorMessage ?? 'The contribution could not be deleted.',
+              plainMessage(
+                result.errorMessage,
+                'The contribution could not be deleted.',
+              ),
             ),
           ),
         );
@@ -465,7 +470,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           child: Padding(
             padding: context.space.allLg,
             child: Text(
-              _error ?? "Goal could not be loaded.",
+              plainMessage(_error, "Goal could not be loaded."),
               style: BridgeTextStyle(color: theme.colorScheme.error),
             ),
           ),

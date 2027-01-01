@@ -6,6 +6,7 @@ import 'package:expense_tracker/features/categories/presentation/pages/add_edit_
 // Import decomposed widget
 import 'package:expense_tracker/features/categories/presentation/widgets/category_list_section_widget.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
@@ -91,7 +92,9 @@ class CategoryManagementScreen extends StatelessWidget {
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
                     SnackBar(
-                      content: Text("Error: ${state.errorMessage!}"),
+                      content: Text(
+                        "Error: ${plainMessage(state.errorMessage)}",
+                      ),
                       backgroundColor: context.kit.colors.error,
                     ),
                   );
@@ -111,7 +114,7 @@ class CategoryManagementScreen extends StatelessWidget {
                   child: Padding(
                     padding: context.space.allXl,
                     child: Text(
-                      "Error loading categories: ${state.errorMessage ?? 'Unknown error'}",
+                      "Error loading categories: ${plainMessage(state.errorMessage, 'Unknown error')}",
                       style: BridgeTextStyle(color: context.kit.colors.error),
                     ),
                   ),

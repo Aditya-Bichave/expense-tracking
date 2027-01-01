@@ -9,6 +9,7 @@ import 'package:expense_tracker/features/accounts/presentation/bloc/account_list
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -93,7 +94,7 @@ class AccountsTabPage extends StatelessWidget {
                 padding: context.space.allLg,
                 child: Center(
                   child: Text(
-                    'Error loading accounts: ${state.message}',
+                    'Error loading accounts: ${plainMessage(state.message)}',
                     style: BridgeTextStyle(color: theme.colorScheme.error),
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'package:expense_tracker/core/utils/app_dialogs.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/bloc/recurring_list/recurring_list_bloc.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/widgets/recurring_rule_list_item.dart';
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +27,9 @@ class RecurringRuleListPage extends StatelessWidget {
               return const Center(child: BridgeCircularProgressIndicator());
             }
             if (state is RecurringListError) {
-              return Center(child: Text('Error: ${state.message}'));
+              return Center(
+                child: Text('Error: ${plainMessage(state.message)}'),
+              );
             }
             if (state is RecurringListLoaded) {
               if (state.rules.isEmpty) {
@@ -89,6 +92,7 @@ class RecurringRuleListPage extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'add_recurring_fab',
         tooltip: 'Add Recurring Transaction',
         onPressed: () {
           context.push('${RouteNames.recurring}/${RouteNames.addRecurring}');

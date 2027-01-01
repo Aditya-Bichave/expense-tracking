@@ -21,6 +21,8 @@ class AppFAB extends StatelessWidget {
 
     if (extended && label != null) {
       return FloatingActionButton.extended(
+        // Tabs stay alive side by side, and two buttons may not share a tag.
+        heroTag: null,
         onPressed: onPressed,
         label: Text(label!, style: kit.typography.labelLarge),
         icon: icon,
@@ -30,6 +32,7 @@ class AppFAB extends StatelessWidget {
     }
 
     return FloatingActionButton(
+      heroTag: null,
       onPressed: onPressed,
       backgroundColor: kit.colors.primaryContainer,
       foregroundColor: kit.colors.onPrimaryContainer,

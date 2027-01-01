@@ -18,6 +18,7 @@ import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -134,9 +135,9 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
           if (state is CreateGroupSuccess) {
             context.pop(state.group);
           } else if (state is CreateGroupFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(plainMessage(state.message))),
+            );
           }
         },
         child: AppScaffold(

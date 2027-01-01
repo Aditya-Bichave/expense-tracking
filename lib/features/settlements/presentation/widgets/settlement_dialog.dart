@@ -8,6 +8,7 @@ import 'package:expense_tracker/features/settlements/presentation/bloc/record_se
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_dialog.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -96,7 +97,10 @@ class SettlementDialog extends StatelessWidget {
                 kit.spacing.gapLg,
               ],
               Text(
-                state.errorMessage ?? 'Paid in cash or another way?',
+                plainMessage(
+                  state.errorMessage,
+                  'Paid in cash or another way?',
+                ),
                 style: kit.typography.body.copyWith(
                   color: state.errorMessage == null ? null : kit.colors.error,
                 ),

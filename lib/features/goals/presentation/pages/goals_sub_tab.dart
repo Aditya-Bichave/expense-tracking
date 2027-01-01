@@ -5,6 +5,7 @@ import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/features/goals/presentation/bloc/goal_list/goal_list_bloc.dart';
 import 'package:expense_tracker/features/goals/presentation/widgets/goal_card.dart';
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -34,7 +35,7 @@ class GoalsSubTab extends StatelessWidget {
               child: Padding(
                 padding: context.space.allXl,
                 child: Text(
-                  "Error loading goals: ${state.errorMessage ?? 'Unknown error'}",
+                  "Error loading goals: ${plainMessage(state.errorMessage, 'Unknown error')}",
                   style: BridgeTextStyle(color: theme.colorScheme.error),
                   textAlign: TextAlign.center,
                 ),

@@ -1,5 +1,6 @@
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'dart:io';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -137,7 +138,11 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
             }
           }
           if (state is ProfileError) {
-            AppToast.show(context, state.message, type: AppToastType.error);
+            AppToast.show(
+              context,
+              plainMessage(state.message),
+              type: AppToastType.error,
+            );
           }
         },
         builder: (context, state) {

@@ -36,6 +36,7 @@ import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -189,7 +190,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Error: ${state.message}',
+                    'Error: ${plainMessage(state.message)}',
                     textAlign: TextAlign.center,
                     style: kit.typography.body.copyWith(
                       color: kit.colors.error,
@@ -368,7 +369,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         break;
       case GroupMembersAction.failed:
         if (state.message != null) {
-          AppDialogs.showErrorDialog(context, state.message!);
+          AppDialogs.showErrorDialog(context, plainMessage(state.message));
         }
         break;
       case GroupMembersAction.none:

@@ -1,4 +1,5 @@
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -45,7 +46,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
     return BlocConsumer<GroupBalancesBloc, GroupBalancesState>(
       listener: (context, state) {
         if (state is GroupBalancesError) {
-          AppDialogs.showErrorDialog(context, state.message);
+          AppDialogs.showErrorDialog(context, plainMessage(state.message));
         }
       },
       builder: (context, state) {
@@ -165,7 +166,7 @@ class _GroupBalancesTabState extends State<GroupBalancesTab> {
           if (state is NudgeSuccess && state.userId == debt.fromUserId) {
             AppDialogs.showSuccessSnackbar(context, 'Nudge sent successfully!');
           } else if (state is NudgeFailure && state.userId == debt.fromUserId) {
-            AppDialogs.showErrorDialog(context, state.message);
+            AppDialogs.showErrorDialog(context, plainMessage(state.message));
           }
         },
         builder: (context, state) {

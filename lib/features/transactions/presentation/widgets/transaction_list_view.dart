@@ -9,6 +9,7 @@ import 'package:expense_tracker/features/expenses/presentation/widgets/expense_c
 import 'package:expense_tracker/features/income/presentation/widgets/income_card.dart';
 // --- End Import ---
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -84,7 +85,7 @@ class _TransactionListViewState extends State<TransactionListView> {
         child: Padding(
           padding: context.space.allXl,
           child: Text(
-            "Error: ${state.errorMessage ?? 'Failed to load transactions'}",
+            "Error: ${plainMessage(state.errorMessage, 'Failed to load transactions')}",
             style: BridgeTextStyle(color: theme.colorScheme.error),
             textAlign: TextAlign.center,
           ),

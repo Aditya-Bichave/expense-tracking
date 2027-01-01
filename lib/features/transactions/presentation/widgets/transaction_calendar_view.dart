@@ -4,6 +4,7 @@ import 'package:expense_tracker/features/transactions/domain/entities/transactio
 import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_list_item.dart'; // Updated path
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -56,7 +57,7 @@ class TransactionCalendarView extends StatelessWidget {
         child: Padding(
           padding: context.space.allXl,
           child: Text(
-            "Error loading data for calendar: ${state.errorMessage}",
+            "Error loading data for calendar: ${plainMessage(state.errorMessage)}",
             style: BridgeTextStyle(color: theme.colorScheme.error),
             textAlign: TextAlign.center,
           ),

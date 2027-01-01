@@ -12,6 +12,7 @@ import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart'
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:expense_tracker/ui_kit/components/typography/app_text.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -99,7 +100,11 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
           if (state is AuthAuthenticated) {
             context.go(RouteNames.dashboard);
           } else if (state is AuthError) {
-            AppToast.show(context, state.message, type: AppToastType.error);
+            AppToast.show(
+              context,
+              plainMessage(state.message),
+              type: AppToastType.error,
+            );
           }
         },
         child: Center(

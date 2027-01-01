@@ -89,8 +89,12 @@ class AddExpenseWizardBloc
     Emitter<AddExpenseWizardState> emit,
   ) {
     String currency = 'INR';
-    final profile = profileBox.get(currentUserId);
-    if (profile != null) currency = profile.currency;
+    try {
+      currency = profileBox.get(currentUserId)?.currency ?? currency;
+    } catch (e, s) {
+      // Not worth stopping for: it can still be added.
+      log.warning('Failed to read the profile: $e\n$s');
+    }
 
     emit(
       state.copyWith(

@@ -1,5 +1,6 @@
 import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
@@ -49,7 +50,8 @@ class AccountSelectorDropdown extends StatelessWidget {
           log.severe(
             "[AccountSelector] Error state detected: ${state.message}",
           );
-          errorMessage = "Error loading accounts: ${state.message}";
+          errorMessage =
+              "Error loading accounts: ${plainMessage(state.message)}";
         } else if (state is AccountListInitial) {
           isLoading = true;
         }

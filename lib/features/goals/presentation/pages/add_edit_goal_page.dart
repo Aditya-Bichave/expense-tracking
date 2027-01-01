@@ -3,6 +3,7 @@ import 'package:expense_tracker/features/goals/domain/entities/goal.dart';
 import 'package:expense_tracker/features/goals/presentation/bloc/add_edit_goal/add_edit_goal_bloc.dart';
 import 'package:expense_tracker/features/goals/presentation/widgets/goal_form.dart'; // Create this next
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +47,7 @@ class AddEditGoalPage extends StatelessWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: Text('Error: ${state.errorMessage}'),
+                  content: Text('Error: ${plainMessage(state.errorMessage)}'),
                   backgroundColor: context.kit.colors.error,
                 ),
               );

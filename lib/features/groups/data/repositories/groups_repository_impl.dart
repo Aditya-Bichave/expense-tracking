@@ -143,8 +143,8 @@ class GroupsRepositoryImpl implements GroupsRepository {
 
   @override
   Stream<Either<Failure, List<GroupEntity>>> watchGroups() {
-    return _localDataSource
-        .watchGroups()
+    // Deferred, so that failing to open the list arrives as an error, too.
+    return Rx.defer(_localDataSource.watchGroups)
         .map<Either<Failure, List<GroupEntity>>>(
           (models) => Right(_mapAndSortGroups(models)),
         )

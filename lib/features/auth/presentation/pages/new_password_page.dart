@@ -7,6 +7,7 @@ import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -59,7 +60,11 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
           );
           _close();
         } else if (state is AuthError) {
-          AppToast.show(context, state.message, type: AppToastType.error);
+          AppToast.show(
+            context,
+            plainMessage(state.message),
+            type: AppToastType.error,
+          );
         }
       },
       builder: (context, state) {

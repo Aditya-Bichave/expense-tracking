@@ -1,6 +1,7 @@
 import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
 import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_section.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
@@ -78,7 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
             if (state.status == SettingsStatus.error && errorMsg != null) {
               AppToast.show(
                 context,
-                "Settings Error: $errorMsg",
+                "Settings Error: ${plainMessage(errorMsg)}",
                 type: AppToastType.error,
               );
               context.read<SettingsBloc>().add(const ClearSettingsMessage());
@@ -99,7 +100,11 @@ class _SettingsPageState extends State<SettingsPage> {
             // Other pages above this one report their own sign-in errors.
             if (state is AuthError &&
                 (ModalRoute.of(context)?.isCurrent ?? true)) {
-              AppToast.show(context, state.message, type: AppToastType.error);
+              AppToast.show(
+                context,
+                plainMessage(state.message),
+                type: AppToastType.error,
+              );
             }
           },
         ),
@@ -112,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
               final isError = state.status == DataManagementStatus.error;
               AppToast.show(
                 context,
-                dataMsg,
+                plainMessage(dataMsg),
                 type: isError ? AppToastType.error : AppToastType.success,
               );
               context.read<DataManagementBloc>().add(

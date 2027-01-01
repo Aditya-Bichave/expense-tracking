@@ -143,7 +143,7 @@ void main() {
       expect(find.text('50'), findsOneWidget);
 
       // Tap 'Next'
-      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // 2. Details Screen

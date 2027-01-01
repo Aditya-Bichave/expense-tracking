@@ -1,5 +1,6 @@
 import 'package:expense_tracker/features/groups/presentation/member_names.dart';
 import 'package:expense_tracker/features/group_expenses/domain/split_equally.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -228,7 +229,7 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
         if (state is GroupExpenseOperationSucceeded) {
           Navigator.of(context).pop();
         } else if (state is GroupExpensesOperationFailed) {
-          AppDialogs.showErrorDialog(context, state.message);
+          AppDialogs.showErrorDialog(context, plainMessage(state.message));
         }
       },
       child: AppScaffold(

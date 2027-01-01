@@ -3,6 +3,7 @@ import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/reports/domain/helpers/csv_export_helper.dart'; // Import helper
 import 'package:expense_tracker/features/reports/presentation/widgets/report_filter_controls.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
@@ -53,7 +54,7 @@ class ReportPageWrapper extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: AppText(
-              "CSV Export Failed: ${failure.message}",
+              "CSV Export Failed: ${plainMessage(failure.message)}",
               color: kit.colors.onError,
             ),
             backgroundColor: kit.colors.error,

@@ -13,6 +13,7 @@ import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/features/groups/presentation/member_names.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -39,7 +40,7 @@ class GroupMembersTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Error: ${state.message ?? 'Failed to load members'}',
+                    'Error: ${plainMessage(state.message, 'Failed to load members')}',
                     textAlign: TextAlign.center,
                     style: kit.typography.body.copyWith(
                       color: kit.colors.error,

@@ -2,6 +2,7 @@ import 'package:expense_tracker/ui_kit/components/inputs/app_dropdown.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:go_router/go_router.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
@@ -76,7 +77,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
         } else if (state.status == FormStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? 'Error adding expense'),
+              content: Text(
+                plainMessage(state.errorMessage, 'Error adding expense'),
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );

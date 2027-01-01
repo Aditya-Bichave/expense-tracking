@@ -54,7 +54,7 @@ Future<void> startRealApp({
   await later.loadLibrary();
   // The demo entries are shared, and each may be in one open box only.
   for (final box in _boxes) {
-    await box.clear();
+    if (box.isOpen) await box.clear();
   }
   _boxes.clear();
   DemoModeService().exitDemoMode();
@@ -226,6 +226,18 @@ Future<void> openApp(
   await settle(tester);
   AppRouter.router.go(location, extra: extra);
   await settle(tester);
+}
+
+/// From here on, everything that reads or writes stored data fails, as on a
+/// phone with a full or broken disk.
+Future<void> breakStorage() async {
+  for (final box in _boxes) {
+    // The example entries are shared, and go into the next test's box.
+    for (final entry in box.values.whereType<HiveObject>().toList()) {
+      if (entry.isInBox) await entry.delete();
+    }
+    await box.close();
+  }
 }
 
 /// Some screens have animations that never end, so this does not wait for all

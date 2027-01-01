@@ -13,6 +13,7 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -309,7 +310,9 @@ class _DashboardPageState extends State<DashboardPage> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text("Dashboard Error: ${state.message}"),
+                content: Text(
+                  "Dashboard Error: ${plainMessage(state.message)}",
+                ),
                 backgroundColor: theme.colorScheme.error,
               ),
             );
@@ -377,7 +380,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Error loading dashboard: ${state.message}',
+                    'Error loading dashboard: ${plainMessage(state.message)}',
                     style: BridgeTextStyle(color: theme.colorScheme.error),
                     textAlign: TextAlign.center,
                   ),

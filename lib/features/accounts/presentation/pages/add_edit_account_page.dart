@@ -1,6 +1,7 @@
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 import 'package:expense_tracker/core/utils/app_dialogs.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,9 @@ class AddEditAccountPage extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            result is AccountListError ? result.message : 'Account deleted',
+            result is AccountListError
+                ? plainMessage(result.message)
+                : 'Account deleted',
           ),
         ),
       );
@@ -96,7 +99,7 @@ class AddEditAccountPage extends StatelessWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: Text('Error: ${state.errorMessage}'),
+                  content: Text('Error: ${plainMessage(state.errorMessage)}'),
                   backgroundColor: context.kit.colors.error,
                 ),
               );

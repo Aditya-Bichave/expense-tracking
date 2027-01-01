@@ -178,7 +178,7 @@ void main() {
         find.descendant(of: find.byType(Column), matching: find.text('0')).last,
       );
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // 2. Details: Select Group

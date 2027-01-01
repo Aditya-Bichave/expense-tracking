@@ -21,24 +21,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePeriodAggregation => 'Change Period Aggregation';
 
   @override
-  String get security => 'Security';
-
-  @override
-  String get appLock => 'App Lock';
-
-  @override
-  String get appLockSubtitle => 'Require authentication on launch/resume';
-
-  @override
-  String get changePassword => 'Change Password';
-
-  @override
-  String get disabledInDemoMode => 'Disabled in Demo Mode';
-
-  @override
-  String get featureComingSoon => 'Feature coming soon';
-
-  @override
   String get expense => 'Expense';
 
   @override
@@ -115,37 +97,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contributionDate => 'Contribution Date';
-
-  @override
-  String get accounts => 'Accounts';
-
-  @override
-  String get noAccountsYet => 'No accounts yet!';
-
-  @override
-  String get addAccountEmptyDescription =>
-      'Tap the \"+\" button below to add your first bank account, cash wallet, or other assets.';
-
-  @override
-  String get addFirstAccount => 'Add First Account';
-
-  @override
-  String get confirmDeletion => 'Confirm Deletion';
-
-  @override
-  String deleteAccountConfirmation(Object accountName) {
-    return 'Are you sure you want to delete the account \"$accountName\"?\\n\\nThis action might fail if there are existing transactions linked to this account.';
-  }
-
-  @override
-  String get delete => 'Delete';
-
-  @override
-  String get errorLoadingAccounts => 'Error loading accounts';
-
-  @override
-  String get retry => 'Retry';
-
-  @override
-  String get addAccount => 'Add Account';
 }

@@ -213,49 +213,43 @@ class TransactionListBloc
       "[TransactionListBloc] LoadTransactions triggered. ForceReload: ${event.forceReload}, Incoming Filters: ${event.incomingFilters}",
     );
 
-    // Determine current filters from state, potentially overridden by incoming filters
-    DateTime? startDate = event.incomingFilters?['startDate'] != null
-        ? (event.incomingFilters!['startDate'] is DateTime
-              ? event.incomingFilters!['startDate'] as DateTime
-              : DateTime.tryParse(
-                  event.incomingFilters!['startDate'] as String,
-                ))
-        : state.startDate;
-    DateTime? endDate = event.incomingFilters?['endDate'] != null
-        ? (event.incomingFilters!['endDate'] is DateTime
-              ? event.incomingFilters!['endDate'] as DateTime
-              : DateTime.tryParse(event.incomingFilters!['endDate'] as String))
-        : state.endDate;
-    String? categoryId =
-        event.incomingFilters?['categoryId'] as String? ?? state.categoryId;
-    String? accountId =
-        event.incomingFilters?['accountId'] as String? ?? state.accountId;
-    TransactionType? transactionType;
-    if (event.incomingFilters?['type'] != null) {
-      try {
-        transactionType = TransactionType.values.byName(
-          event.incomingFilters!['type'] as String,
-        );
-      } catch (_) {
-        transactionType =
-            state.transactionType; // Fallback to current state if parse fails
-      }
-    } else {
-      transactionType = state.transactionType;
-    }
+    // Filters that come along replace the present ones. Mixed with an older
+    // choice, a chart would lead to other entries than the ones it shows.
+    final incoming = event.incomingFilters;
+    DateTime? date(Object? value) =>
+        value is DateTime ? value : DateTime.tryParse('$value');
+    final startDate = incoming == null
+        ? state.startDate
+        : date(incoming['startDate']);
+    final endDate = incoming == null
+        ? state.endDate
+        : date(incoming['endDate']);
+    final categoryId = incoming == null
+        ? state.categoryId
+        : incoming['categoryId'] as String?;
+    final accountId = incoming == null
+        ? state.accountId
+        : incoming['accountId'] as String?;
+    final transactionType = incoming == null
+        ? state.transactionType
+        : TransactionType.values.asNameMap()[incoming['type']];
 
-    final bool filtersChanged = event.incomingFilters != null;
     emit(
       state.copyWith(
-        status: (state.status == ListStatus.success && !filtersChanged)
+        status: (state.status == ListStatus.success && incoming == null)
             ? ListStatus.reloading
             : ListStatus.loading,
-        // Apply incoming filters directly to state if they exist
         startDate: startDate,
+        clearStartDate: startDate == null,
         endDate: endDate,
+        clearEndDate: endDate == null,
         categoryId: categoryId,
+        clearCategoryId: categoryId == null,
         accountId: accountId,
+        clearAccountId: accountId == null,
         transactionType: transactionType,
+        clearTransactionType: transactionType == null,
+        clearSearchTerm: incoming != null,
         clearErrorMessage: true,
         clearDeleteError: true,
       ),
@@ -299,12 +293,6 @@ class TransactionListBloc
             status: ListStatus.success,
             transactions: transactions,
             selectedTransactionIds: validSelection,
-            // Update filter state explicitly if filters were applied in this load
-            startDate: startDate,
-            endDate: endDate,
-            categoryId: categoryId,
-            accountId: accountId,
-            transactionType: transactionType,
             clearErrorMessage: true,
             clearDeleteError: true,
           ),
