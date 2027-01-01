@@ -125,19 +125,7 @@ class ReportPageWrapper extends StatelessWidget {
             tooltip: "Export Report",
             color: kit.colors.surfaceContainer,
             onSelected: (String result) {
-              if (result == 'csv') {
-                _handleExportCSV(context);
-              } else if (result == 'pdf') {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: AppText(
-                      "PDF Export (Coming Soon)",
-                      color: kit.colors.onPrimary,
-                    ),
-                    backgroundColor: kit.colors.primary,
-                  ),
-                );
-              }
+              if (result == 'csv') _handleExportCSV(context);
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               if (onExportCSV != null)
@@ -152,24 +140,6 @@ class ReportPageWrapper extends StatelessWidget {
                     contentPadding: const EdgeInsets.only(),
                   ),
                 ),
-              PopupMenuItem<String>(
-                value: 'pdf',
-                enabled: false,
-                child: BridgeListTile(
-                  // Use textSecondary or textPrimary with opacity since textDisabled doesn't exist
-                  leading: Icon(
-                    Icons.picture_as_pdf_outlined,
-                    color: kit.colors.textSecondary.withValues(alpha: 0.5),
-                  ),
-                  title: Text(
-                    'Export as PDF (Soon)',
-                    style: kit.typography.body.copyWith(
-                      color: kit.colors.textSecondary.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.only(),
-                ),
-              ),
             ],
           ),
         ],

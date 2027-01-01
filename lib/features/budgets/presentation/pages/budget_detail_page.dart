@@ -42,6 +42,9 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
   BudgetWithStatus? _budgetWithStatus;
   List<TransactionEntity> _relevantTransactions = [];
   bool _isLoading = true;
+
+  /// Opened by a link, the page can be there before the budgets are.
+  bool _waitsForBudgets = false;
   String? _error;
   StreamSubscription? _budgetSubscription;
   DateTime _selectedMonth = DateTime(
@@ -66,7 +69,11 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
   }
 
   void _handleBudgetStateChange(BudgetListState state) {
-    if (!mounted || _isLoading) return;
+    if (!mounted || _isLoading && !_waitsForBudgets) return;
+    if (_waitsForBudgets) {
+      _loadData();
+      return;
+    }
 
     final shouldReload = state.budgetsWithStatus.any(
       (bws) => bws.budget.id == widget.budgetId,
@@ -98,6 +105,11 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
           .firstWhereOrNull((bws) => bws.budget.id == widget.budgetId)
           ?.budget;
     }
+    _waitsForBudgets =
+        budgetEntity == null &&
+        budgetListState.status != BudgetListStatus.success &&
+        budgetListState.status != BudgetListStatus.error;
+    if (_waitsForBudgets) return;
     if (budgetEntity == null) {
       log.severe(
         "[BudgetDetail] Cannot load details: Budget ID ${widget.budgetId} not found in loaded state.",

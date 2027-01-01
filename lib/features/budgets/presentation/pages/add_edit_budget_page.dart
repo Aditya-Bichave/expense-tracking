@@ -72,9 +72,11 @@ class AddEditBudgetPage extends StatelessWidget {
           ),
           body: BlocBuilder<AddEditBudgetBloc, AddEditBudgetState>(
             builder: (context, state) {
-              if (state.status == AddEditBudgetStatus.loading &&
+              if ((state.status == AddEditBudgetStatus.initial ||
+                      state.status == AddEditBudgetStatus.loading) &&
                   state.availableCategories.isEmpty) {
-                // Show loading only if categories aren't loaded yet for the form
+                // The form takes over the budget's categories once, so it has
+                // to wait until they are known.
                 return const Center(child: BridgeCircularProgressIndicator());
               }
               if (state.status == AddEditBudgetStatus.error &&

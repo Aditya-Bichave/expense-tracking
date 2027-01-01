@@ -91,6 +91,55 @@ void main() {
     await tester.tapOn(const ValueKey('button_show_sort'));
     await tester.tapOn('Amount');
     await tester.tapOn(const ValueKey('button_show_filter'));
+    await tester.tapOn('All Types');
+    await tester.tapOn('Expenses Only');
+    await tester.tapOn('All Categories');
+    await tester.tapOn('Groceries');
+    await tester.tapOn(const ValueKey('button_filterDialog_apply'));
+    expect(find.text('Coffee'), findsNothing);
+    expect(find.text('Weekly Groceries'), findsOneWidget);
+    await tester.tapOn(const ValueKey('button_show_filter'));
+    await tester.tapOn(const ValueKey('button_filterDialog_clear'));
+    await tester.tapOn(const ValueKey('button_toggle_view'));
+    expect(find.textContaining('No transactions on'), findsOneWidget);
+    await tester.tapOn(const ValueKey('button_toggle_view'));
+    await closeApp(tester);
+  });
+
+  testWidgets('a category for several at once', (tester) async {
+    await openApp(tester, '/transactions');
+    await tester.tapOn(const ValueKey('button_toggle_batchEdit'));
+    await tester.tapOn('Coffee');
+    await tester.tapOn('Bus Fare');
+    await tester.tapOn(const ValueKey('batch_fab'));
+    await tester.tapOn('Shopping');
+    expect(
+      expenses().singleWhere((e) => e.title == 'Coffee').categoryId,
+      'shopping',
+    );
+    expect(
+      expenses().singleWhere((e) => e.title == 'Bus Fare').categoryId,
+      'shopping',
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('swiping deletes, and a suggestion can be confirmed', (
+    tester,
+  ) async {
+    await openApp(tester, '/transactions');
+    await tester.tapOn(const ValueKey('button_categorization_confirm'));
+    expect(
+      expenses().singleWhere((e) => e.title == 'Coffee').categoryId,
+      'food',
+    );
+    await tester.drag(find.text('Bus Fare'), const Offset(-500, 0));
+    await settle(tester);
+    await tester.tapOn('Delete');
+    expect(
+      expenses().singleWhere((e) => e.title == 'Bus Fare').deletedAt,
+      isNotNull,
+    );
     await closeApp(tester);
   });
 }

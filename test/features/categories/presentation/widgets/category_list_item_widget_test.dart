@@ -10,7 +10,6 @@ import '../../../../helpers/pump_app.dart';
 class MockCallbacks extends Mock {
   void onEdit();
   void onDelete();
-  void onPersonalize();
 }
 
 void main() {
@@ -62,16 +61,14 @@ void main() {
       expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     });
 
-    testWidgets('shows Personalize button for predefined categories', (
-      tester,
-    ) async {
+    testWidgets('has no buttons for predefined categories', (tester) async {
       await pumpWidgetWithProviders(
         tester: tester,
         widget: Material(
           child: CategoryListItemWidget(category: predefinedCategory),
         ),
       );
-      expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
+      expect(find.byType(IconButton), findsNothing);
     });
 
     testWidgets('calls onEdit and onDelete callbacks for custom categories', (

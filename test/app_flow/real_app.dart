@@ -23,6 +23,8 @@ import 'package:expense_tracker/features/profile/data/models/profile_model.dart'
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_audit_log_model.dart';
 import 'package:expense_tracker/features/recurring_transactions/data/models/recurring_rule_model.dart';
 import 'package:expense_tracker/core/widgets/app_text_form_field.dart';
+import 'package:expense_tracker/features/settings/presentation/pages/about_page.dart'
+    deferred as later;
 import 'package:expense_tracker/router.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +47,8 @@ Future<void> startRealApp({
 }) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await _loadRoboto();
+  // The first page that loads later sets the clock for all others.
+  await later.loadLibrary();
   // The demo entries are shared, and each may be in one open box only.
   for (final box in _boxes) {
     await box.clear();
@@ -211,8 +215,8 @@ Future<void> openApp(
 Future<void> settle(WidgetTester tester, {int frames = 12}) async {
   for (var i = 0; i < frames; i++) {
     await tester.pump(const Duration(milliseconds: 120));
-    // Cancelling a stream finishes outside the clock of the test.
-    if (i % 3 == 0) await tester.runAsync(() => Future.delayed(Duration.zero));
+    // Files and cancelled streams finish outside the clock of the test.
+    await tester.runAsync(() => Future.delayed(Duration.zero));
   }
 }
 

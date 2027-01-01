@@ -89,6 +89,7 @@ class RecurringRuleListPage extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add Recurring Transaction',
         onPressed: () {
           context.push('${RouteNames.recurring}/${RouteNames.addRecurring}');
         },

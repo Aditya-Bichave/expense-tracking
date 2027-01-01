@@ -1,6 +1,4 @@
 import 'package:expense_tracker/core/constants/route_names.dart';
-import 'package:expense_tracker/features/aether_themes/presentation/widgets/financial_garden_widget.dart';
-import 'package:expense_tracker/features/aether_themes/presentation/widgets/personal_constellation_widget.dart';
 import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:expense_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/dashboard_header.dart';
@@ -126,10 +124,6 @@ class _DashboardPageState extends State<DashboardPage> {
   ) {
     final modeTheme = context.modeTheme;
     final kit = context.kit;
-    final paletteId = settings.paletteIdentifier;
-    Widget aetherContent = (paletteId == AppTheme.aetherPalette2)
-        ? const FinancialGardenWidget()
-        : const PersonalConstellationWidget();
 
     final String? bgPath = Theme.of(context).brightness == Brightness.dark
         ? modeTheme?.assets.mainBackgroundDark
@@ -154,12 +148,6 @@ class _DashboardPageState extends State<DashboardPage> {
                   bottom: 80.0,
                 ),
             children: [
-              Container(
-                height: 300,
-                alignment: Alignment.center,
-                child: aetherContent,
-              ),
-              SizedBox(height: kit.spacing.lg),
               DashboardHeader(overview: overview),
               SizedBox(height: kit.spacing.lg),
               BudgetSummaryWidget(

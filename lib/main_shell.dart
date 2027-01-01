@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/utils/e2e_ready.dart';
 import 'package:expense_tracker/core/widgets/demo_indicator_widget.dart'; // Import Demo Indicator
@@ -154,7 +155,21 @@ class MainShell extends StatelessWidget {
     final inBar = _barTabs.indexOf(current);
     return Scaffold(
       extendBody: true,
-      body: content,
+      // Pages reach behind the bar. Floating buttons go by the view padding,
+      // and without this they would be behind the bar, too.
+      body: Builder(
+        builder: (context) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(
+              viewPadding: media.viewPadding.copyWith(
+                bottom: media.padding.bottom,
+              ),
+            ),
+            child: content,
+          );
+        },
+      ),
       bottomNavigationBar: GlassNavBar(
         destinations: [
           for (final index in _barTabs) _destination(index),
@@ -234,11 +249,14 @@ class MainShell extends StatelessWidget {
 
     if (context.isGlassMode) return _buildGlassShell(context, currentTabIndex);
 
+    // Accounts and recurring entries have a button of their own in the same
+    // place, and so do transactions while several are being selected.
     final bool showFab =
-        (currentTabIndex == 0 || // Dashboard
-        currentTabIndex == 1 || // Transactions
-        currentTabIndex == 4 || // Accounts
-        currentTabIndex == 5); // Recurring
+        currentTabIndex == 0 ||
+        currentTabIndex == 1 &&
+            !context.select<TransactionListBloc, bool>(
+              (bloc) => bloc.state.isInBatchEditMode,
+            );
 
     return AppScaffold(
       // --- Wrap body with DemoIndicatorWidget ---

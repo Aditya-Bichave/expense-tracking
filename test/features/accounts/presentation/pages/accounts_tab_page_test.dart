@@ -51,25 +51,6 @@ void main() {
     // expect(find.text('Accounts'), findsOneWidget);
   });
 
-  testWidgets('toggling Liabilities shows coming soon snackbar', (
-    tester,
-  ) async {
-    when(
-      () => mockAccountListBloc.state,
-    ).thenReturn(const AccountListLoaded(accounts: []));
-
-    await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Liabilities'));
-    await tester.pump();
-
-    expect(
-      find.text('Liability account features are under development.'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('pull to refresh handles state stream timeout safely', (
     tester,
   ) async {

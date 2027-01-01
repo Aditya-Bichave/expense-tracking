@@ -51,7 +51,6 @@ class AddEditRecurringRuleView extends StatefulWidget {
 class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
   late final TextEditingController _descriptionController;
   late final TextEditingController _amountController;
-  late final TextEditingController _intervalController;
   late final TextEditingController _occurrencesController;
 
   List<String> _weekdayNamesMonFirst([String? locale]) {
@@ -64,16 +63,11 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
   @override
   void initState() {
     super.initState();
-    final state = context.read<AddEditRecurringRuleBloc>().state;
-    _descriptionController = TextEditingController(text: state.description);
-    _amountController = TextEditingController(
-      text: state.amount == 0 ? '' : state.amount.toString(),
-    );
-    _intervalController = TextEditingController(
-      text: state.interval.toString(),
-    );
+    final rule = widget.initialRule;
+    _descriptionController = TextEditingController(text: rule?.description);
+    _amountController = TextEditingController(text: rule?.amount.toString());
     _occurrencesController = TextEditingController(
-      text: state.totalOccurrences?.toString() ?? '',
+      text: rule?.totalOccurrences?.toString(),
     );
   }
 
@@ -81,7 +75,6 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
   void dispose() {
     _descriptionController.dispose();
     _amountController.dispose();
-    _intervalController.dispose();
     _occurrencesController.dispose();
     super.dispose();
   }
@@ -98,6 +91,7 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
         ),
       ),
       body: BlocConsumer<AddEditRecurringRuleBloc, AddEditRecurringRuleState>(
+        listenWhen: (before, now) => before.status != now.status,
         listener: (context, state) {
           if (state.status == FormStatus.success) {
             Navigator.of(context).pop();
@@ -112,24 +106,6 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
                   ),
                 ),
               );
-          }
-
-          if (_descriptionController.text != state.description) {
-            _descriptionController.text = state.description;
-          }
-          if (_amountController.text !=
-              (state.amount == 0 ? '' : state.amount.toString())) {
-            _amountController.text = state.amount == 0
-                ? ''
-                : state.amount.toString();
-          }
-          if (_intervalController.text != state.interval.toString()) {
-            _intervalController.text = state.interval.toString();
-          }
-          if (_occurrencesController.text !=
-              (state.totalOccurrences?.toString() ?? '')) {
-            _occurrencesController.text =
-                state.totalOccurrences?.toString() ?? '';
           }
         },
         builder: (context, state) {
@@ -238,8 +214,15 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
                     value: state.frequency,
                     items: Frequency.values
                         .map(
-                          (f) =>
-                              DropdownMenuItem(value: f, child: Text(f.name)),
+                          (f) => DropdownMenuItem(
+                            value: f,
+                            child: Text(switch (f) {
+                              Frequency.daily => 'Daily',
+                              Frequency.weekly => 'Weekly',
+                              Frequency.monthly => 'Monthly',
+                              Frequency.yearly => 'Yearly',
+                            }),
+                          ),
                         )
                         .toList(),
                     onChanged: (value) {
@@ -319,8 +302,15 @@ class _AddEditRecurringRuleViewState extends State<AddEditRecurringRuleView> {
                     value: state.endConditionType,
                     items: EndConditionType.values
                         .map(
-                          (ec) =>
-                              DropdownMenuItem(value: ec, child: Text(ec.name)),
+                          (ec) => DropdownMenuItem(
+                            value: ec,
+                            child: Text(switch (ec) {
+                              EndConditionType.never => 'Never',
+                              EndConditionType.onDate => 'On a date',
+                              EndConditionType.afterOccurrences =>
+                                'After a number of times',
+                            }),
+                          ),
                         )
                         .toList(),
                     onChanged: (value) {

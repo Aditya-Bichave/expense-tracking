@@ -29,7 +29,6 @@ abstract class RouteNames {
   static const String goalDetail = 'goal_detail';
   static const String addAccount = 'add_account';
   static const String editAccount = 'edit_account';
-  static const String settingsExport = 'settings_export';
   static const String trashBin = 'trash_bin';
   static const String about = 'about';
   static const String reportSpendingCategory = 'spending_category';

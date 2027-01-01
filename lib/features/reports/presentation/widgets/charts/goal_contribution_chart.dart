@@ -178,20 +178,6 @@ class GoalContributionChart extends StatelessWidget {
             },
           ),
           handleBuiltInTouches: true,
-          touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
-            // Example: Log tap - Add actual drill-down logic if needed
-            if (event is FlTapUpEvent &&
-                touchResponse != null &&
-                touchResponse.lineBarSpots != null &&
-                touchResponse.lineBarSpots!.isNotEmpty) {
-              final spotIndex = touchResponse.lineBarSpots![0].spotIndex;
-              if (spotIndex < sortedContributions.length) {
-                // Potential drill-down:
-                // final tappedContribution = sortedContributions[spotIndex];
-                // showLogContributionSheet(context, tappedContribution.goalId, initialContribution: tappedContribution);
-              }
-            }
-          },
         ),
       ),
     );

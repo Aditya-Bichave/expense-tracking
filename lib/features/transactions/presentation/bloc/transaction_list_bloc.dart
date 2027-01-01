@@ -60,6 +60,7 @@ class TransactionListBloc
        _incomeRepository = incomeRepository,
        super(const TransactionListState()) {
     // Register Event Handlers
+    // A newer request cancels the one under way, so none may be skipped.
     on<LoadTransactions>(_onLoadTransactions, transformer: restartable());
     on<FilterChanged>(_onFilterChanged);
     on<SortChanged>(_onSortChanged);
@@ -244,16 +245,6 @@ class TransactionListBloc
     }
 
     final bool filtersChanged = event.incomingFilters != null;
-    final bool isLoading =
-        state.status == ListStatus.loading ||
-        state.status == ListStatus.reloading;
-    if (isLoading && !event.forceReload && !filtersChanged) {
-      log.info(
-        "[TransactionListBloc] Load requested while already loading. Ignoring.",
-      );
-      return;
-    }
-
     emit(
       state.copyWith(
         status: (state.status == ListStatus.success && !filtersChanged)

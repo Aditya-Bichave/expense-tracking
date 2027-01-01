@@ -11,7 +11,6 @@ import '../../../../helpers/pump_app.dart';
 class MockCallbacks extends Mock {
   void onEdit(Category c);
   void onDelete(Category c);
-  void onPersonalize(Category c);
 }
 
 void main() {
@@ -51,7 +50,6 @@ void main() {
             emptyMessage: 'No categories here',
             onEditCategory: mockCallbacks.onEdit,
             onDeleteCategory: mockCallbacks.onDelete,
-            onPersonalizeCategory: mockCallbacks.onPersonalize,
           ),
         ),
       );
@@ -70,7 +68,6 @@ void main() {
             emptyMessage: '',
             onEditCategory: mockCallbacks.onEdit,
             onDeleteCategory: mockCallbacks.onDelete,
-            onPersonalizeCategory: mockCallbacks.onPersonalize,
           ),
         ),
       );

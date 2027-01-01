@@ -61,13 +61,6 @@ class CategoryManagementScreen extends StatelessWidget {
     }
   }
 
-  void _handlePersonalize(BuildContext context, Category category) {
-    log.warning("Personalization for predefined categories not implemented.");
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Personalization coming soon!")),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CategoryManagementBloc>(
@@ -138,8 +131,6 @@ class CategoryManagementScreen extends StatelessWidget {
                         _navigateToAddEdit(context, category: category),
                     onDeleteCategory: (category) =>
                         _handleDelete(context, category),
-                    onPersonalizeCategory: (category) =>
-                        _handlePersonalize(context, category),
                   ),
                   CategoryListSectionWidget(
                     categories: [
@@ -151,8 +142,6 @@ class CategoryManagementScreen extends StatelessWidget {
                         _navigateToAddEdit(context, category: category),
                     onDeleteCategory: (category) =>
                         _handleDelete(context, category),
-                    onPersonalizeCategory: (category) =>
-                        _handlePersonalize(context, category),
                   ),
                 ],
               );

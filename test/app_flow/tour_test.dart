@@ -79,6 +79,21 @@ void main() {
           tester.screenText.isEmpty) {
         problems.add('$route: still loading');
       }
+      // A button behind a bar can be seen through glass, but not pressed.
+      final buttons = find.byWidgetPredicate(
+        (w) =>
+            w is FloatingActionButton &&
+            w.onPressed != null &&
+            w.key != const ValueKey('batch_fab'),
+      );
+      if (buttons.evaluate().length !=
+          buttons.hitTestable().evaluate().length) {
+        final at = tester.getCenter(buttons.last);
+        problems.add(
+          '$route: a floating button is covered at $at by '
+          '${tester.hitTestOnBinding(at).path.take(6).join(' < ')}',
+        );
+      }
       final problem = tester.takeException();
       if (problem != null) {
         problems.add('$route: ${'$problem'.split('\n').take(3).join(' ')}');

@@ -31,6 +31,7 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
        _archiveGoalUseCase = archiveGoalUseCase,
        _deleteGoalUseCase = deleteGoalUseCase,
        super(const GoalListState()) {
+    // A newer request cancels the one under way, so none may be skipped.
     on<LoadGoals>(_onLoadGoals, transformer: restartable());
     on<_GoalsDataChanged>(_onDataChanged);
     on<ArchiveGoal>(_onArchiveGoal);
@@ -74,10 +75,6 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
     LoadGoals event,
     Emitter<GoalListState> emit,
   ) async {
-    if (state.status == GoalListStatus.loading && !event.forceReload) {
-      log.fine("[GoalListBloc] LoadGoals ignored, already loading.");
-      return;
-    }
     log.info(
       "[GoalListBloc] LoadGoals triggered. ForceReload: ${event.forceReload}",
     );

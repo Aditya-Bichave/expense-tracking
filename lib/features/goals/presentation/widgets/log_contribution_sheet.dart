@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
@@ -285,7 +286,15 @@ Future<bool?> showLogContributionSheet(
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    builder: (context) =>
-        LogContributionSheet(initialContribution: initialContribution),
+    builder: (context) => BlocProvider(
+      create: (_) => sl<LogContributionBloc>()
+        ..add(
+          InitializeContribution(
+            goalId: goalId,
+            initialContribution: initialContribution,
+          ),
+        ),
+      child: LogContributionSheet(initialContribution: initialContribution),
+    ),
   );
 }

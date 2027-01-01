@@ -270,10 +270,9 @@ class _TransactionListViewState extends State<TransactionListView> {
           ),
           confirmDismiss: (_) async =>
               await widget.confirmDeletion(context, transaction),
-          onDismissed: (direction) {
-            // BLoC event is dispatched by confirmDismiss callback now
-            // context.read<TransactionListBloc>().add(DeleteTransaction(transaction));
-          },
+          onDismissed: (_) => context.read<TransactionListBloc>().add(
+            DeleteTransaction(transaction),
+          ),
           child: isSelected
               ? ColoredBox(
                   color: theme.colorScheme.primaryContainer.withValues(

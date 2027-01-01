@@ -9,14 +9,12 @@ class CategoryListItemWidget extends StatelessWidget {
   final Category category;
   final VoidCallback? onEdit; // Callback for edit action
   final VoidCallback? onDelete; // Callback for delete action
-  final VoidCallback? onPersonalize; // Callback for personalize action
 
   const CategoryListItemWidget({
     super.key,
     required this.category,
     this.onEdit,
     this.onDelete,
-    this.onPersonalize,
   });
 
   @override
@@ -72,19 +70,7 @@ class CategoryListItemWidget extends StatelessWidget {
                   ),
                 ],
               )
-            : SizedBox(
-                width: 48,
-                height: 48,
-                child: IconButton(
-                  // Action for predefined (personalize icon)
-                  icon: const Icon(Icons.palette_outlined),
-                  iconSize: 20,
-                  color: theme.colorScheme.secondary,
-                  padding: const EdgeInsets.only(),
-                  tooltip: 'Personalize Icon/Color (Coming Soon)',
-                  onPressed: onPersonalize, // Use callback
-                ),
-              ),
+            : null,
       ),
     );
   }

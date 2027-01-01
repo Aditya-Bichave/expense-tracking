@@ -32,6 +32,7 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
        _deleteBudgetUseCase = deleteBudgetUseCase,
        _expenseRepository = expenseRepository,
        super(const BudgetListState()) {
+    // A newer request cancels the one under way, so none may be skipped.
     on<LoadBudgets>(_onLoadBudgets, transformer: restartable());
     on<_BudgetsDataChanged>(_onDataChanged);
     on<DeleteBudget>(_onDeleteBudget);
@@ -75,12 +76,6 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
     LoadBudgets event,
     Emitter<BudgetListState> emit,
   ) async {
-    // Prevent duplicate loading unless forced
-    if (state.status == BudgetListStatus.loading && !event.forceReload) {
-      log.fine("[BudgetListBloc] LoadBudgets ignored, already loading.");
-      return;
-    }
-
     log.info(
       "[BudgetListBloc] LoadBudgets triggered. ForceReload: ${event.forceReload}",
     );
