@@ -124,7 +124,9 @@ class MainShell extends StatelessWidget {
     final content = Column(
       children: [
         const SafeArea(bottom: false, child: DemoIndicatorWidget()),
-        Expanded(child: navigationShell),
+        // A page hides what was painted before it from screen readers. This
+        // keeps that inside the page, so that the demo can still be left.
+        Expanded(child: Semantics(container: true, child: navigationShell)),
       ],
     );
 

@@ -2,7 +2,6 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/error/failure.dart';
-import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/features/settings/domain/usecases/backup_data_usecase.dart';
 import 'package:expense_tracker/features/settings/domain/usecases/restore_data_usecase.dart';
@@ -139,22 +138,7 @@ class DataManagementBloc
             message: 'All data cleared successfully!',
           ),
         );
-        publishDataChangedEvent(
-          type: DataChangeType.system,
-          reason: DataChangeReason.reset,
-        );
-        publishDataChangedEvent(
-          type: DataChangeType.account,
-          reason: DataChangeReason.deleted,
-        );
-        publishDataChangedEvent(
-          type: DataChangeType.expense,
-          reason: DataChangeReason.deleted,
-        );
-        publishDataChangedEvent(
-          type: DataChangeType.income,
-          reason: DataChangeReason.deleted,
-        );
+        publishAllDataCleared();
       },
     );
   }

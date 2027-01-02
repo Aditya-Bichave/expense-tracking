@@ -238,6 +238,22 @@ void publishAllDataReplaced() {
   }
 }
 
+/// Tells every screen that the data on this device is gone. Without this they
+/// keep showing what they loaded before, also to whoever uses the app next.
+void publishAllDataCleared() {
+  publishDataChangedEvent(
+    type: DataChangeType.system,
+    reason: DataChangeReason.reset,
+  );
+  for (final type in [
+    DataChangeType.account,
+    DataChangeType.expense,
+    DataChangeType.income,
+  ]) {
+    publishDataChangedEvent(type: type, reason: DataChangeReason.deleted);
+  }
+}
+
 void publishDataChangedEvent({
   required DataChangeType type,
   required DataChangeReason reason,

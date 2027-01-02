@@ -89,6 +89,7 @@ class _GroupListPageState extends State<GroupListPage> {
         ],
       ),
       floatingActionButton: AppFAB(
+        label: 'Create Group',
         onPressed: () => _navigateToCreateGroup(context),
         icon: const Icon(Icons.add),
       ),

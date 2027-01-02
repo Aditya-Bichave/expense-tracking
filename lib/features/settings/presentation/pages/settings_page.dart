@@ -194,7 +194,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               "Restoring from backup will overwrite all current data. Are you sure you want to proceed?",
                           confirmLabel: "Restore",
                           onConfirm: () async {
-                            Navigator.of(context).pop(); // Close confirm dialog
+                            // The dialog lies above the tabs. Without the root
+                            // this would close the settings, leaving nothing.
+                            Navigator.of(context, rootNavigator: true).pop();
                             final password = await _promptForPassword(
                               context,
                               'Backup Password',
@@ -219,7 +221,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               "This action will permanently delete ALL accounts, expenses, and income data. This cannot be undone.",
                           confirmLabel: "Clear Data",
                           onConfirm: () {
-                            Navigator.of(context).pop();
+                            Navigator.of(context, rootNavigator: true).pop();
                             context.read<DataManagementBloc>().add(
                               const ClearDataRequested(),
                             );

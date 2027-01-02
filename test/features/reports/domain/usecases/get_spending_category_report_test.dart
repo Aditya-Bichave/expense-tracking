@@ -45,6 +45,7 @@ void main() {
         startDate: any(named: 'startDate'),
         endDate: any(named: 'endDate'),
         accountIds: any(named: 'accountIds'),
+        transactionType: any(named: 'transactionType'),
       ),
     ).thenAnswer((_) async => Right(tReportData));
 
@@ -66,9 +67,52 @@ void main() {
         startDate: tStartDate,
         endDate: tEndDate,
         accountIds: tAccountIds,
+        transactionType: TransactionType.expense,
       ),
     );
     verifyNoMoreInteractions(mockReportRepository);
+  });
+
+  test('passes on every filter and the comparison', () async {
+    when(
+      () => mockReportRepository.getSpendingByCategory(
+        startDate: any(named: 'startDate'),
+        endDate: any(named: 'endDate'),
+        accountIds: any(named: 'accountIds'),
+        categoryIds: any(named: 'categoryIds'),
+        transactionType: any(named: 'transactionType'),
+        compareToPrevious: any(named: 'compareToPrevious'),
+      ),
+    ).thenAnswer((_) async => Right(tReportData));
+
+    final params = GetSpendingCategoryReportParams(
+      startDate: tStartDate,
+      endDate: tEndDate,
+      categoryIds: const ['food'],
+      transactionType: TransactionType.income,
+      compareToPrevious: true,
+    );
+    await useCase(params);
+
+    verify(
+      () => mockReportRepository.getSpendingByCategory(
+        startDate: tStartDate,
+        endDate: tEndDate,
+        categoryIds: ['food'],
+        transactionType: TransactionType.income,
+        compareToPrevious: true,
+      ),
+    ).called(1);
+    expect(
+      params,
+      isNot(
+        GetSpendingCategoryReportParams(
+          startDate: tStartDate,
+          endDate: tEndDate,
+          compareToPrevious: true,
+        ),
+      ),
+    );
   });
 
   test(

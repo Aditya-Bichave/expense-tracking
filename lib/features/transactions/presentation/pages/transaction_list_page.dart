@@ -96,12 +96,25 @@ class _TransactionListPageState extends State<TransactionListPage> {
   }
 
   // --- Interaction Handlers (Keep as is) ---
+  String _searched = '';
+
+  /// Also called when only the cursor moves, such as when the box gets or loses
+  /// the focus. Searching again then would end a selection that has begun.
   void _onSearchChanged() {
     final searchTerm = _searchController.text.trim();
+    if (searchTerm == _searched) return;
+    _searched = searchTerm;
     // Debounce is handled in the Bloc
     context.read<TransactionListBloc>().add(
       SearchChanged(searchTerm: searchTerm.isEmpty ? null : searchTerm),
     );
+  }
+
+  /// The filters were reset elsewhere, such as by clearing all data. The box
+  /// must not show a search that no longer applies.
+  void _forgetSearch() {
+    _searched = '';
+    _searchController.clear();
   }
 
   void _clearSearch() {
@@ -343,14 +356,19 @@ class _TransactionListPageState extends State<TransactionListPage> {
     return BridgeScaffold(
       body: Column(
         children: [
-          TransactionListHeader(
-            searchController: _searchController,
-            onClearSearch: _clearSearch,
-            onToggleCalendarView: () =>
-                setState(() => _showCalendarView = !_showCalendarView),
-            isCalendarViewShown: _showCalendarView,
-            showFilterDialog: _showFilterDialog,
-            showSortDialog: _showSortDialog,
+          BlocListener<TransactionListBloc, TransactionListState>(
+            listenWhen: (before, after) =>
+                before.searchTerm != null && after.searchTerm == null,
+            listener: (context, state) => _forgetSearch(),
+            child: TransactionListHeader(
+              searchController: _searchController,
+              onClearSearch: _clearSearch,
+              onToggleCalendarView: () =>
+                  setState(() => _showCalendarView = !_showCalendarView),
+              isCalendarViewShown: _showCalendarView,
+              showFilterDialog: _showFilterDialog,
+              showSortDialog: _showSortDialog,
+            ),
           ),
           const AppDivider(),
           Expanded(

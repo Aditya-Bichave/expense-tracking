@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:expense_tracker/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:expense_tracker/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/features/profile/domain/repositories/profile_repository.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/data_management_repository.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -217,6 +220,36 @@ void main() {
         verify(() => mockSecureStorage.clearUserCredentials()).called(1);
       },
     );
+
+    test('tells the screens that what they show is gone', () async {
+      var cleared = false;
+      final changes = StreamController<DataChangedEvent>.broadcast(sync: true);
+      addTearDown(changes.close);
+      sl.registerSingleton<StreamController<DataChangedEvent>>(
+        changes,
+        instanceName: 'dataChangeController',
+      );
+      when(() => mockRemoteDataSource.signOut()).thenAnswer((_) async {});
+      when(() => mockDataManagement.clearAllData()).thenAnswer((_) async {
+        cleared = true;
+        return const Right(null);
+      });
+      when(
+        () => mockSecureStorage.clearUserCredentials(),
+      ).thenAnswer((_) async {});
+
+      final seen = <DataChangedEvent>[];
+      changes.stream.listen((event) {
+        // Whoever reads again on this event must find nothing.
+        expect(cleared, isTrue);
+        seen.add(event);
+      });
+      await repository.signOut();
+
+      expect(seen.first.type, DataChangeType.system);
+      expect(seen.first.reason, DataChangeReason.reset);
+      expect(seen.map((event) => event.type), contains(DataChangeType.account));
+    });
 
     test(
       'should ignore data clearing exceptions and still return Right(null)',

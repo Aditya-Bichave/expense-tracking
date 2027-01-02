@@ -210,10 +210,21 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      # A change to tests, docs or CI leaves the app as it was, and building it
+      # takes two minutes. The list is that of SOURCES in ci/e2e/run.js.
+      - name: Restore Web Build
+        id: web-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build/web
+          key: web-build-${{ hashFiles('lib/**', 'web/**', 'assets/**', 'pubspec.yaml', 'pubspec.lock', '.github/actions/setup-flutter/action.yml', 'ci/e2e/run.js') }}
+
       - uses: ./.github/actions/setup-flutter
+        if: steps.web-cache.outputs.cache-hit != 'true'
 
       - name: Build Web
-        run: flutter build web --release --pwa-strategy=none --dart-define=E2E_MODE=true
+        if: steps.web-cache.outputs.cache-hit != 'true'
+        run: ./run_e2e.sh --build-only --rebuild
 
       - name: Check Bundle Size
         run: node ci/scripts/bundle_size.js
@@ -306,10 +317,14 @@ jobs:
           retention-days: 1
 
   web-e2e:
-    name: 🎭 E2E Tests (Authenticated)
+    name: 🎭 E2E Tests (part ${{ matrix.part }})
     runs-on: ubuntu-latest
     needs: web-build
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -324,7 +339,7 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: ci/e2e/package.json
+          cache-dependency-path: ci/e2e/package-lock.json
 
       - name: Cache Playwright browsers
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -349,13 +364,13 @@ jobs:
         env:
           APP_BASE_URL: http://localhost:8080
           BUILD_DIR: build/web
-        run: ./run_e2e.sh --skip-build --skip-deps
+        run: ./run_e2e.sh --skip-build --skip-deps --shard=${{ matrix.part }}/3
 
       - name: Upload E2E Artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.part }}
           path: |
             ci/e2e/playwright-report/
             ci/e2e/test-results/

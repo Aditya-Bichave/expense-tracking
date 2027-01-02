@@ -1,85 +1,77 @@
-# E2E Test Suite
+# E2E tests
 
-Playwright-based E2E tests for Financial OS. The suite runs the Flutter web app in deterministic `E2E_MODE`, seeds local Hive state on startup, and avoids live auth/session dependencies.
+Playwright tests that use the built web app as a person would: about 200 of
+them, in one to two minutes. [E2E_TEST_CASES](../../docs/testing/E2E_TEST_CASES.md)
+lists what they cover.
+
+## Running them
+
+```bash
+./run_e2e.sh                       # from the repository root
+ci\e2e\run_e2e.bat                 # the same on Windows
+
+./run_e2e.sh tests/auth.spec.js    # one file
+./run_e2e.sh -g "@flow:budget"     # one flow
+./run_e2e.sh --headed              # in a window; or --ui
+./run_e2e.sh --repeat-each=5       # is it flaky?
+```
+
+Both build the app first, but only when `lib`, `web`, `assets` or the packages
+have changed. `--skip-build` uses the build that is there, `--rebuild` makes a
+new one in any case. Everything else is passed on to `playwright test`.
+
+| Variable | Meaning |
+|---|---|
+| `E2E_WORKERS` | How many tests run at a time. By default what processors and memory allow, at most 6 |
+| `E2E_WAIT` | How long to wait for something to appear, in milliseconds (15000) |
+| `E2E_BROWSER` | Path of a Chromium to use instead of Playwright's own |
+| `BUILD_DIR` | The build to test, from the repository root (`build/web`) |
+
+`npx playwright test` in this folder works as well. It reads `.env`, where
+`BUILD_DIR` starts from this folder.
 
 ## How it works
 
-1. Flutter is built with `--dart-define=E2E_MODE=true`.
-2. App bootstrap seeds a known local dataset and authenticated session state.
-3. Playwright serves the built web bundle with the local static server in `helpers/server.js`.
-4. Tests navigate through the app using stable hash routes and the app's explicit ready signal.
+- The app is built with `E2E_MODE`: it starts signed in as a local user, with the
+  same example data every time. No account, server or secret is needed.
+- Flutter draws on a canvas. The tests switch on its description for screen
+  readers, and read and press that. What they cannot find, a screen reader
+  cannot either: give the widget a name instead of working around it.
+- `helpers/app.js` has the `app` every test gets: `open`, `go`, `tap`, `fill`,
+  `choose`, `see`, `gone`. It fails a test when the app reports an error.
+- `helpers/supabase.js` stands in for the server: `signIn(app)` logs in through
+  the login page and returns the requests the app sends.
 
-No Supabase secrets, test credentials, or pre-generated browser storage are required for the E2E suite.
+## Why it is fast, and stays reliable
 
-## Setup
+- Each worker keeps its browser window for 25 tests, so the app is rarely
+  compiled again. The storage is wiped before each test.
+- The app lays out and paints as always, but the browser skips the last step,
+  filling in the pixels. The picture after a failure is drawn in full.
+- Tests wait for what they need and never for a fixed time. Do not add
+  `waitForTimeout`.
+- Animations are off, the internet is blocked, and it is always 17 March 2027.
+- Nothing is repeated on failure: a test that passes only sometimes is broken.
 
-### 1. Optional `.env`
+## Adding a test
 
-Copy `.env.example` to `.env` only if you need to override the local server URL or build directory:
+```js
+const { test } = require('../helpers/app');
 
-```bash
-cp .env.example .env
+test.describe('Accounts @flow:accounts', () => {
+    test('a name is required', async ({ app }) => {
+        await app.open('/accounts/add_account');
+        await app.tapExact('Add Account');
+        await app.see(/textbox "Account Name" \[invalid\]/);
+    });
+});
 ```
 
-### 2. Run through the unified runner
+A new `@flow:` tag also goes into `ci/scripts/shared/expectedFlows.js`, which the
+report on pull requests uses.
 
-```bash
-# From the repository root
-./run_e2e.sh
-```
+## After a failure
 
-### 3. Windows runner
-
-```bat
-cd ci\e2e
-run_e2e.bat
-```
-
-## Running Tests
-
-```bash
-# Headless (default)
-npm run e2e
-
-# Headed (watch the browser)
-npm run e2e:headed
-
-# Interactive UI mode
-npm run e2e:ui
-
-# Single spec
-npx playwright test tests/auth.spec.js
-
-# Show report after run
-npm run e2e:report
-```
-
-## Test structure
-
-| Spec | What it tests |
-|------|--------------|
-| `auth.spec.js` | Seeded auth bootstrap and initial dashboard landing |
-| `budgets.spec.js` | Plan tab loads from the seeded dashboard session |
-| `dashboard.spec.js` | Dashboard loads and shell navigation works |
-| `groups.spec.js` | Groups tab loads without fatal browser errors |
-| `transactions.spec.js` | Transactions list, add-expense wizard, and report routes |
-
-## CI Usage
-
-GitHub Actions should build the web app in `E2E_MODE` and then invoke the root runner:
-
-```yaml
-- name: Build Web
-  run: flutter build web --release --pwa-strategy=none --dart-define=E2E_MODE=true
-
-- name: Run E2E Tests
-  env:
-    APP_BASE_URL: http://localhost:8080
-    BUILD_DIR: build/web
-  run: ./run_e2e.sh --skip-build
-```
-
-## Artifacts
-
-- `test-results/` - screenshots, traces, and coverage output
-- `playwright-report/` - full HTML report (`npm run e2e:report` to open)
+The message shows what was on the screen. `npm run e2e:report` opens the report
+with the picture and the console of the app. In CI both are in the `e2e-results`
+artifact.
