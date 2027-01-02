@@ -19,6 +19,10 @@ abstract final class GlassTheme {
     final scheme = base.colorScheme;
     final isDark = scheme.brightness == Brightness.dark;
     final text = _typography(base.textTheme, scheme);
+    // The other themes leave these buttons to Material, whose text styles do not
+    // inherit. Flutter cannot animate between the two kinds, and would throw
+    // when the theme changes while such a button is on the screen.
+    final buttonText = text.labelLarge?.copyWith(inherit: false);
 
     final glassFill = Colors.white.withValues(alpha: isDark ? 0.09 : 0.70);
     final rim = BorderSide(
@@ -112,7 +116,7 @@ abstract final class GlassTheme {
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: pill,
-          textStyle: text.labelLarge,
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -123,7 +127,7 @@ abstract final class GlassTheme {
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: pill,
-          textStyle: text.labelLarge,
+          textStyle: buttonText,
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
