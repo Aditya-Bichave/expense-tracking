@@ -25,6 +25,9 @@ class GetSpendingCategoryReportUseCase
       startDate: params.startDate,
       endDate: params.endDate,
       accountIds: params.accountIds,
+      categoryIds: params.categoryIds,
+      transactionType: params.transactionType,
+      compareToPrevious: params.compareToPrevious,
     );
   }
 }
@@ -33,16 +36,26 @@ class GetSpendingCategoryReportParams extends Equatable {
   final DateTime startDate;
   final DateTime endDate;
   final List<String>? accountIds;
+  final List<String>? categoryIds;
+  final TransactionType? transactionType;
+  final bool compareToPrevious;
 
   const GetSpendingCategoryReportParams({
     required this.startDate,
     required this.endDate,
     this.accountIds,
-    TransactionType? transactionType,
-    required bool compareToPrevious,
-    List<String>? categoryIds,
+    this.categoryIds,
+    this.transactionType,
+    required this.compareToPrevious,
   });
 
   @override
-  List<Object?> get props => [startDate, endDate, accountIds];
+  List<Object?> get props => [
+    startDate,
+    endDate,
+    accountIds,
+    categoryIds,
+    transactionType,
+    compareToPrevious,
+  ];
 }

@@ -130,6 +130,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
               ),
               floatingActionButton: canAddExpense
                   ? AppFAB(
+                      label: 'Add Expense',
                       onPressed: () => _openExpense(context, group),
                       icon: const Icon(Icons.add),
                     )

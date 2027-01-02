@@ -127,6 +127,7 @@ class AuthRepositoryImpl implements AuthRepository {
         await sl<DataManagementRepository>().clearAllData(),
       );
     });
+    await attempt('what is on the screen', () async => publishAllDataCleared());
     await attempt('profile', () async {
       logFailure('profile', await sl<ProfileRepository>().clearProfileCache());
     });

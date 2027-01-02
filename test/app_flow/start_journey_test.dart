@@ -112,5 +112,23 @@ void main() {
       expect(sl<Box<ExpenseModel>>().isEmpty, isFalse);
       await closeApp(tester);
     });
+
+    testWidgets('clearing all data leaves the settings open', (tester) async {
+      await openApp(tester, '/settings', size: const Size(430, 3200));
+      await tester.tapOn('Clear All Data');
+      await tester.tapOn('Clear Data');
+      expect(sl<Box<ExpenseModel>>().isEmpty, isTrue);
+      expect(find.text('Confirm Clear All Data'), findsNothing);
+      expect(find.text('Data Management'), findsOneWidget);
+      await closeApp(tester);
+    });
+
+    testWidgets('restoring a backup leaves the settings open', (tester) async {
+      await openApp(tester, '/settings', size: const Size(430, 3200));
+      await tester.tapOn('Restore Data');
+      await tester.tapOn('Restore');
+      expect(find.text('Data Management'), findsOneWidget);
+      await closeApp(tester);
+    });
   });
 }

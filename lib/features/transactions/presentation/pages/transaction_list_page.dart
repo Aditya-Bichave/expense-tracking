@@ -96,8 +96,14 @@ class _TransactionListPageState extends State<TransactionListPage> {
   }
 
   // --- Interaction Handlers (Keep as is) ---
+  String _searched = '';
+
+  /// Also called when only the cursor moves, such as when the box gets or loses
+  /// the focus. Searching again then would end a selection that has begun.
   void _onSearchChanged() {
     final searchTerm = _searchController.text.trim();
+    if (searchTerm == _searched) return;
+    _searched = searchTerm;
     // Debounce is handled in the Bloc
     context.read<TransactionListBloc>().add(
       SearchChanged(searchTerm: searchTerm.isEmpty ? null : searchTerm),

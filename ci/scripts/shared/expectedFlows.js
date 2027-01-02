@@ -4,7 +4,12 @@ module.exports = [
     'auth',
     'dashboard',
     'transactions',
+    'accounts',
     'budget',
+    'goals',
+    'recurring',
     'reports',
-    'groups'
+    'groups',
+    'settings',
+    'screens'
 ];

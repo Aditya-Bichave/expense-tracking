@@ -187,5 +187,24 @@ void main() {
         ),
       ).called(1);
     });
+
+    testWidgets('a moved cursor does not search again', (tester) async {
+      when(
+        () => mockTransactionListBloc.state,
+      ).thenReturn(const TransactionListState(isInBatchEditMode: true));
+      when(
+        () => mockCategoryManagementBloc.state,
+      ).thenReturn(const CategoryManagementState());
+
+      await pumpWidgetWithProviders(tester: tester, widget: buildTestWidget());
+      await tester.tap(
+        find.byKey(const ValueKey('textField_transactionSearch')),
+      );
+      await tester.pump(const Duration(milliseconds: 501));
+
+      verifyNever(
+        () => mockTransactionListBloc.add(any(that: isA<SearchChanged>())),
+      );
+    });
   });
 }

@@ -131,6 +131,24 @@ void main() {
       expect(went, [6]);
     });
 
+    testWidgets('a screen reader finds the page and what is above it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const Size(360, 740));
+      final page = find.descendant(
+        of: find.byType(Expanded),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.container &&
+              w.child is FakeStatefulNavigationShell,
+        ),
+      );
+      expect(page, findsOneWidget);
+      semantics.dispose();
+    });
+
     testWidgets('wide windows get a rail with every tab', (tester) async {
       await pump(tester, const Size(1280, 800), tab: 4);
       expect(find.byType(GlassNavBar), findsNothing);

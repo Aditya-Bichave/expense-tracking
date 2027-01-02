@@ -4,6 +4,9 @@ import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 class AppFAB extends StatelessWidget {
   final Widget icon;
   final VoidCallback? onPressed;
+
+  /// Shown next to the icon when [extended]. Otherwise it is the tooltip, and
+  /// what a screen reader says.
   final String? label;
   final bool extended;
 
@@ -33,6 +36,7 @@ class AppFAB extends StatelessWidget {
 
     return FloatingActionButton(
       heroTag: null,
+      tooltip: label,
       onPressed: onPressed,
       backgroundColor: kit.colors.primaryContainer,
       foregroundColor: kit.colors.onPrimaryContainer,

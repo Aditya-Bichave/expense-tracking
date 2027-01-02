@@ -79,13 +79,23 @@ function startServer(buildDir, port) {
       const ext = path.extname(filePath).toLowerCase();
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
+      // A validator lets the browser keep files, and the compiled app, from one
+      // page load to the next. It still asks each time, so a rebuild is noticed.
+      const etag = `"${stats.size}-${stats.mtimeMs}"`;
+      const headers = { 'Content-Type': contentType, 'Cache-Control': 'no-cache', ETag: etag };
+      if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, headers);
+        res.end();
+        return;
+      }
+
       fs.readFile(filePath, (readErr, data) => {
         if (readErr) {
           res.writeHead(500);
           res.end('Server Error');
           return;
         }
-        res.writeHead(200, { 'Content-Type': contentType });
+        res.writeHead(200, headers);
         res.end(data);
       });
     });

@@ -118,10 +118,12 @@ the same order:
 Thresholds live in `ci/coverage-floor.txt` and in `scripts/verify.sh`; they must
 match `flutter-ci.yml`.
 
-For the web build, smoke and E2E jobs:
+For the web build, E2E and smoke jobs:
 
 ```bash
-flutter build web --release
-cd ci/smoke && npm install && npm run smoke
-./run_e2e.sh
+./run_e2e.sh                                 # builds first if the app changed
+cd ci/smoke && npm install && npm run smoke  # uses the same build
 ```
+
+`ci/e2e/README.md` has the options. CI keeps the web build too: `web-build`
+skips compiling when nothing the app is made of has changed.

@@ -137,7 +137,8 @@ function getSmokeTest() {
 }
 
 function getE2ECoverage() {
-  const covPath = path.join(ARTIFACTS_DIR, "e2e-results", "e2e-coverage.json");
+  // The artifact holds two folders, so each keeps its name inside it.
+  const covPath = path.join(ARTIFACTS_DIR, "e2e-results", "test-results", "e2e-coverage.json");
   const data = safeJson(covPath);
 
   let coveredFlows = 0;
