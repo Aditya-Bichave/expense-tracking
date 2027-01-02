@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:expense_tracker/app/app.dart';
 import 'package:expense_tracker/core/constants/pref_keys.dart';
+import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/data/demo_data.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
@@ -252,6 +253,9 @@ Future<void> openApp(
     (_) => AppRouter.router.refresh(),
   );
   addTearDown(changes.cancel);
+  // For the same reason it still shows the page, and the list filters, that the
+  // test before this one ended on.
+  AppRouter.router.go(RouteNames.dashboard);
   await tester.pumpWidget(App(key: UniqueKey()));
   await settle(tester);
   AppRouter.router.go(location, extra: extra);
