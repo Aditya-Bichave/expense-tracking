@@ -1,3 +1,8 @@
+import 'package:expense_tracker/ui_kit/components/inputs/app_dropdown.dart';
+import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
+import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:go_router/go_router.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
@@ -72,7 +77,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
         } else if (state.status == FormStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? 'Error adding expense'),
+              content: Text(
+                plainMessage(state.errorMessage, 'Error adding expense'),
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -94,7 +101,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 child: AppButton(
                   variant: UiVariant.ghost,
                   size: AppButtonSize.small,
-                  onPressed: state.groupId == null
+                  onPressed: state.status == FormStatus.processing
+                      ? null
+                      : state.groupId == null
                       ? () => context.read<AddExpenseWizardBloc>().add(
                           const SubmitExpense(),
                         )
@@ -109,18 +118,15 @@ class _DetailsScreenState extends State<DetailsScreen> {
             children: [
               // Context Selector (Pill)
               Center(
-                child: GestureDetector(
-                  onTap: () => _showGroupSelector(context),
-                  child: AppChip(
-                    icon: Icon(
-                      state.groupId == null ? Icons.person : Icons.group,
-                      size: 16,
-                      color: kit.colors.textPrimary,
-                    ),
-                    label: state.selectedGroup?.name ?? 'Personal',
-                    isSelected: false,
-                    onSelected: () => _showGroupSelector(context),
+                child: AppChip(
+                  icon: Icon(
+                    state.groupId == null ? Icons.person : Icons.group,
+                    size: 16,
+                    color: kit.colors.textPrimary,
                   ),
+                  label: state.selectedGroup?.name ?? 'Personal',
+                  isSelected: false,
+                  onSelected: () => _showGroupSelector(context),
                 ),
               ),
               kit.spacing.gapLg,
@@ -168,7 +174,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         ),
                       ),
                       (List<Category> categories) {
-                        final topCategories = categories.take(10).toList();
+                        final topCategories = [
+                          for (final c in categories)
+                            if (c.type == CategoryType.expense &&
+                                c.id != Category.uncategorized.id)
+                              c,
+                        ];
                         return ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: topCategories.length,
@@ -200,46 +211,52 @@ class _DetailsScreenState extends State<DetailsScreen> {
               ),
               kit.spacing.gapLg,
 
+              if (state.groupId == null) ...[
+                _AccountPicker(state: state),
+                kit.spacing.gapLg,
+              ],
+
               // Receipt & Date Row
               Row(
                 children: [
-                  Expanded(
-                    child: AppCard(
-                      padding: kit.spacing.allSm,
-                      onTap: () => _showReceiptOptions(context),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.receipt,
-                            size: 20,
-                            color: kit.colors.textSecondary,
-                          ),
-                          kit.spacing.wSm,
-                          Flexible(
-                            child: Text(
-                              state.receiptLocalPath != null
-                                  ? 'Receipt Attached'
-                                  : 'Attach Receipt',
-                              style: kit.typography.bodySmall,
-                              overflow: TextOverflow.ellipsis,
+                  if (state.groupId != null)
+                    Expanded(
+                      child: AppCard(
+                        padding: kit.spacing.allSm,
+                        onTap: () => _showReceiptOptions(context),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.receipt,
+                              size: 20,
+                              color: kit.colors.textSecondary,
                             ),
-                          ),
-                          if (state.isUploadingReceipt) ...[
                             kit.spacing.wSm,
-                            const SizedBox(
-                              width: 12,
-                              height: 12,
-                              child: BridgeCircularProgressIndicator(
-                                strokeWidth: 2,
+                            Flexible(
+                              child: Text(
+                                state.receiptLocalPath != null
+                                    ? 'Receipt Attached'
+                                    : 'Attach Receipt',
+                                style: kit.typography.bodySmall,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            if (state.isUploadingReceipt) ...[
+                              kit.spacing.wSm,
+                              const SizedBox(
+                                width: 12,
+                                height: 12,
+                                child: BridgeCircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  kit.spacing.wMd,
+                  if (state.groupId != null) kit.spacing.wMd,
                   Expanded(
                     child: AppCard(
                       padding: kit.spacing.allSm,
@@ -356,6 +373,39 @@ class _DetailsScreenState extends State<DetailsScreen> {
       if (!context.mounted) return;
       context.read<AddExpenseWizardBloc>().add(ReceiptSelected(picked.path));
     }
+  }
+}
+
+/// Which account a personal expense is paid from.
+class _AccountPicker extends StatelessWidget {
+  const _AccountPicker({required this.state});
+
+  final AddExpenseWizardState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<AddExpenseWizardBloc>();
+    if (state.accounts.isEmpty) {
+      return AppButton(
+        variant: UiVariant.secondary,
+        label: 'Add an account to pay from',
+        onPressed: () async {
+          await context.push('${RouteNames.accounts}/${RouteNames.addAccount}');
+          bloc.add(const AccountsRequested());
+        },
+      );
+    }
+    return AppDropdown<String>(
+      label: 'Paid from',
+      value: state.accountId,
+      items: [
+        for (final account in state.accounts)
+          DropdownMenuItem(value: account.id, child: Text(account.name)),
+      ],
+      onChanged: (id) {
+        if (id != null) bloc.add(AccountSelected(id));
+      },
+    );
   }
 }
 

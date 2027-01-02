@@ -17,6 +17,8 @@ import 'package:expense_tracker/features/transactions/presentation/widgets/trans
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_calendar_view.dart';
 import 'package:expense_tracker/features/transactions/presentation/widgets/transaction_list_view.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart'; // Hide the conflicting Category
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -58,22 +60,25 @@ class _TransactionListPageState extends State<TransactionListPage> {
       _focusedDay.day,
     );
 
-    if (widget.initialFilters != null && widget.initialFilters!.isNotEmpty) {
-      log.info(
-        "[TxnListPage] Applying initial filters from route: ${widget.initialFilters}",
-      );
-      // Dispatch event to bloc to apply filters and load
-      context.read<TransactionListBloc>().add(
-        LoadTransactions(
-          forceReload: true,
-          incomingFilters: widget.initialFilters,
-        ),
-      );
-    } else {
-      // Load normally if no initial filters
-      _setupInitialCalendarData();
-    }
-    // --- END MODIFICATION ---
+    if (!_applyFilters()) _setupInitialCalendarData();
+  }
+
+  /// The page stays alive between visits, so a chart may send new filters later.
+  @override
+  void didUpdateWidget(TransactionListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (mapEquals(oldWidget.initialFilters, widget.initialFilters)) return;
+    if (_applyFilters()) _searchController.clear();
+  }
+
+  bool _applyFilters() {
+    final filters = widget.initialFilters;
+    if (filters == null || filters.isEmpty) return false;
+    log.info("[TxnListPage] Applying filters from route: $filters");
+    context.read<TransactionListBloc>().add(
+      LoadTransactions(forceReload: true, incomingFilters: filters),
+    );
+    return true;
   }
 
   @override
@@ -186,7 +191,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
           context,
           title: "Confirm Deletion",
           content:
-              'Are you sure you want to permanently delete this ${transaction.type.name}:\n"${transaction.title}"?',
+              'Delete "${transaction.title}"? It stays in the trash for 30 days.',
           confirmText: "Delete",
           confirmColor: context.kit.colors.danger,
         ) ??
@@ -217,12 +222,12 @@ class _TransactionListPageState extends State<TransactionListPage> {
     }
     if (!context.mounted) return;
 
+    final accounts = context.read<AccountListBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) {
         return BlocProvider.value(
-          // Ensure AccountListBloc is available
-          value: BlocProvider.of<AccountListBloc>(context),
+          value: accounts,
           child: TransactionFilterDialog(
             availableCategories: categories, // Pass fetched categories
             initialStartDate: currentState.startDate,
@@ -357,7 +362,9 @@ class _TransactionListPageState extends State<TransactionListPage> {
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
                       SnackBar(
-                        content: Text("Error: ${state.errorMessage!}"),
+                        content: Text(
+                          "Error: ${plainMessage(state.errorMessage)}",
+                        ),
                         backgroundColor: context.kit.colors.danger,
                       ),
                     );

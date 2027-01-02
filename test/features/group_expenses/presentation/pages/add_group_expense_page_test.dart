@@ -13,6 +13,10 @@ import 'package:expense_tracker/features/groups/presentation/bloc/group_members_
 import 'package:expense_tracker/features/groups/presentation/bloc/group_members_event.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/group_members_state.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
+import 'package:expense_tracker/features/groups/domain/entities/group_balances.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +24,18 @@ import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import '../../../../helpers/pump_app.dart';
+
+class _Balances extends MockBloc<GroupBalancesEvent, GroupBalancesState>
+    implements GroupBalancesBloc {
+  @override
+  GroupBalancesState get state => const GroupBalancesLoaded(
+    GroupBalances(
+      myNetBalance: 0,
+      simplifiedDebts: [],
+      memberNames: {'u2': 'Bea'},
+    ),
+  );
+}
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -116,6 +132,7 @@ void main() {
         BlocProvider<AuthBloc>.value(value: authBloc),
         BlocProvider<GroupMembersBloc>.value(value: membersBloc),
         BlocProvider<GroupExpensesBloc>.value(value: expensesBloc),
+        BlocProvider<GroupBalancesBloc>(create: (_) => _Balances()),
       ],
     );
   }
@@ -200,7 +217,7 @@ void main() {
       await pumpPage(tester);
 
       expect(find.text('You'), findsOneWidget);
-      expect(find.text('u2'), findsOneWidget);
+      expect(find.text('Bea'), findsOneWidget);
     });
 
     testWidgets('disables the submit button while an operation is in flight', (

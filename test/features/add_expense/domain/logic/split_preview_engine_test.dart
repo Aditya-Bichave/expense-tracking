@@ -138,5 +138,30 @@ void main() {
       ]);
       expect(splits.single.computedAmount, 30);
     });
+
+    List<SplitModel> shares(List<double> values) => [
+      for (final (i, value) in values.indexed)
+        SplitModel(
+          userId: 'u$i',
+          shareType: SplitType.SHARE,
+          shareValue: value,
+          computedAmount: 0,
+        ),
+    ];
+
+    test('shares always add up to the total', () {
+      List<double> split(double total, List<double> values) => [
+        for (final s in SplitPreviewEngine.calculateShareSplits(
+          total,
+          shares(values),
+        ))
+          s.computedAmount,
+      ];
+
+      expect(split(10, [1, 1, 1]), [3.34, 3.33, 3.33]);
+      expect(split(90, [2, 1]), [60, 30]);
+      expect(split(10, [0, 1, 2]), [0, 3.34, 6.66]);
+      expect(split(10, [0, 0]), [0, 0]);
+    });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/features/groups/presentation/bloc/groups_bloc.dart';
 import 'package:expense_tracker/core/sync/sync_service.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -162,7 +163,7 @@ class _GroupListPageState extends State<GroupListPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Error: ${state.message}',
+                      'Error: ${plainMessage(state.message)}',
                       textAlign: TextAlign.center,
                       style: kit.typography.body.copyWith(
                         color: kit.colors.error,

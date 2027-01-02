@@ -5,6 +5,7 @@ import 'package:expense_tracker/features/categories/domain/entities/category.dar
 import 'package:expense_tracker/features/categories/domain/entities/category_type.dart';
 import 'package:expense_tracker/features/categories/presentation/bloc/category_management/category_management_bloc.dart';
 import 'package:expense_tracker/features/categories/presentation/widgets/category_appearance_form_section.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 // Keep for section if needed
@@ -53,28 +54,50 @@ class AddEditCategoryScreen extends StatelessWidget {
         // Ensure CategoryManagementBloc is provided up the tree or provide here
         child: CategoryForm(
           initialCategory: initialCategory,
-          initialType: forcedInitialType ?? initialCategory?.type,
-          onSubmit: (name, iconName, colorHex, type, parentId, categoryObject) {
-            log.info(
-              "[AddEditCategoryScreen] Form submitted. Name: $name, Type: ${type.name}",
-            );
-            final bloc = context.read<CategoryManagementBloc>();
-            if (isEditing) {
-              bloc.add(UpdateCategory(category: categoryObject));
-              Navigator.of(context).pop();
-            } else {
-              bloc.add(
-                AddCategory(
-                  name: name,
-                  iconName: iconName,
-                  colorHex: colorHex,
-                  type: type,
-                  parentId: parentId,
-                ),
-              );
-              Navigator.of(context).pop(categoryObject);
-            }
-          },
+          initialType:
+              forcedInitialType ?? initialType ?? initialCategory?.type,
+          onSubmit:
+              (name, iconName, colorHex, type, parentId, categoryObject) async {
+                log.info(
+                  "[AddEditCategoryScreen] Form submitted. Name: $name, Type: ${type.name}",
+                );
+                final bloc = context.read<CategoryManagementBloc>();
+                if (isEditing) {
+                  bloc.add(UpdateCategory(category: categoryObject));
+                } else {
+                  bloc.add(
+                    AddCategory(
+                      id: categoryObject.id,
+                      name: name,
+                      iconName: iconName,
+                      colorHex: colorHex,
+                      type: type,
+                      parentId: parentId,
+                    ),
+                  );
+                }
+                // A name that is taken, for one, is only refused now. Leaving
+                // before would lose what was entered, and hand out a category
+                // that does not exist.
+                final result = await bloc.stream.firstWhere(
+                  (state) =>
+                      state.status == CategoryManagementStatus.loaded ||
+                      state.status == CategoryManagementStatus.error,
+                  orElse: () => bloc.state,
+                );
+                if (!context.mounted) return;
+                if (result.status == CategoryManagementStatus.error) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(plainMessage(result.errorMessage)),
+                      ),
+                    );
+                  return;
+                }
+                Navigator.of(context).pop(isEditing ? null : categoryObject);
+              },
         ),
       ),
     );
@@ -206,6 +229,7 @@ class _CategoryFormState extends State<CategoryForm> {
 
     final selectedId = await showModalBottomSheet<String?>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) => _ParentCategorySheet(

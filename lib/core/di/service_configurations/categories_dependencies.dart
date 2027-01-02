@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_local_data_source.dart';
 import 'package:expense_tracker/features/categories/data/datasources/category_predefined_data_source.dart';
@@ -14,8 +15,6 @@ import 'package:expense_tracker/features/categories/domain/usecases/apply_catego
 import 'package:expense_tracker/features/categories/domain/usecases/categorize_transaction.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/delete_custom_category.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/get_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_expense_categories.dart';
-import 'package:expense_tracker/features/categories/domain/usecases/get_income_categories.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/save_user_categorization_history.dart';
 import 'package:expense_tracker/features/categories/domain/usecases/update_custom_category.dart';
 import 'package:expense_tracker/features/categories/presentation/bloc/category_management/category_management_bloc.dart';
@@ -62,8 +61,6 @@ class CategoriesDependencies {
     );
     // Use Cases
     sl.registerLazySingleton(() => GetCategoriesUseCase(sl()));
-    sl.registerLazySingleton(() => GetExpenseCategoriesUseCase(sl()));
-    sl.registerLazySingleton(() => GetIncomeCategoriesUseCase(sl()));
     sl.registerLazySingleton(
       () => AddCustomCategoryUseCase(sl(), sl()),
     ); // Inject Uuid
@@ -73,8 +70,10 @@ class CategoriesDependencies {
         sl(),
         sl<ExpenseRepository>(),
         sl<IncomeRepository>(),
+        sl(),
+        sl(),
       ),
-    ); // Inject Repos
+    );
     sl.registerLazySingleton(
       () => SaveUserCategorizationHistoryUseCase(sl(), sl()),
     ); // Inject Uuid
@@ -98,6 +97,7 @@ class CategoriesDependencies {
         addCustomCategoryUseCase: sl(),
         updateCustomCategoryUseCase: sl(),
         deleteCustomCategoryUseCase: sl(),
+        dataChangeStream: sl<Stream<DataChangedEvent>>(),
       ),
     );
   }

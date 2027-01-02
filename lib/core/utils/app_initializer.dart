@@ -2,6 +2,7 @@ import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/network/supabase_client_provider.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
+import 'package:expense_tracker/features/recurring_transactions/domain/services/transaction_generation_service.dart';
 import 'package:expense_tracker/core/services/secure_storage_service.dart';
 import 'package:expense_tracker/core/storage/app_hive_boxes.dart';
 import 'package:expense_tracker/core/storage/hive_adapters.dart';
@@ -33,7 +34,12 @@ class AppInitializer {
     // Supabase must be up before the service locator, which resolves clients
     // from it while registering dependencies.
     await SupabaseClientProvider.initialize();
+    await openLocalData();
+  }
 
+  /// Opens what is stored on this device and brings it up to date.
+  @visibleForTesting
+  static Future<void> openLocalData() async {
     final secureStorageService = SecureStorageService();
     final encryptionKey = await secureStorageService.getHiveKey();
     final boxes = await initHiveBoxes(encryptionKey);
@@ -50,6 +56,18 @@ class AppInitializer {
     }
 
     await _purgeExpiredTrash();
+    // Before the first frame, so the lists it feeds already include the result.
+    await _bookDueRecurringTransactions();
+  }
+
+  static Future<void> _bookDueRecurringTransactions() async {
+    try {
+      if (sl.isRegistered<TransactionGenerationService>()) {
+        await sl<TransactionGenerationService>().run();
+      }
+    } catch (e, s) {
+      log.severe('Booking due recurring transactions failed: $e\n$s');
+    }
   }
 
   static Future<void> _purgeExpiredTrash() async {

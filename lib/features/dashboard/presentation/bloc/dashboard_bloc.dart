@@ -18,6 +18,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   // Keep track of current filters (even if only monthly used currently)
   DateTime? _currentStartDate;
   DateTime? _currentEndDate;
+  bool _reloadAfterLoad = false;
 
   DashboardBloc({
     required GetFinancialOverviewUseCase getFinancialOverviewUseCase,
@@ -42,6 +43,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             event.type == DataChangeType.budget ||
             event.type == DataChangeType.goal ||
             event.type == DataChangeType.goalContribution ||
+            event.type == DataChangeType.category ||
             event.type == DataChangeType.settings) {
           log.info(
             "[DashboardBloc] Relevant DataChangedEvent: $event. Triggering reload.",
@@ -69,15 +71,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     _DataChanged event,
     Emitter<DashboardState> emit,
   ) async {
-    if (state is! DashboardLoading) {
-      // Avoid triggering multiple loads
-      log.info("[DashboardBloc] Handling _DataChanged event.");
-      add(const LoadDashboard(forceReload: true));
-    } else {
-      log.fine(
-        "[DashboardBloc] _DataChanged received, but already loading. Skipping explicit reload.",
-      );
+    if (state is DashboardLoading) {
+      // The load under way may have read the data before this change, so it
+      // has to be followed by another one.
+      _reloadAfterLoad = true;
+      return;
     }
+    add(const LoadDashboard(forceReload: true));
   }
 
   Future<void> _onLoadDashboard(
@@ -100,9 +100,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
     // Show loading state only if not already loaded or forced
     if (state is! DashboardLoaded || event.forceReload) {
-      emit(DashboardLoading(isReloading: state is DashboardLoaded));
+      final previous = switch (state) {
+        DashboardLoaded(:final overview) => overview,
+        DashboardLoading(:final previous) => previous,
+        _ => null,
+      };
+      emit(DashboardLoading(isReloading: previous != null, previous: previous));
       log.info(
-        "[DashboardBloc] Emitting DashboardLoading (isReloading: ${state is DashboardLoaded}).",
+        "[DashboardBloc] Emitting DashboardLoading (isReloading: ${previous != null}).",
       );
     } else {
       log.info("[DashboardBloc] State is Loaded, refreshing data silently.");
@@ -134,6 +139,11 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         emit(DashboardLoaded(overview));
       },
     );
+
+    if (_reloadAfterLoad) {
+      _reloadAfterLoad = false;
+      add(const LoadDashboard(forceReload: true));
+    }
   }
 
   @override

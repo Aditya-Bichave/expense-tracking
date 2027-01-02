@@ -1,3 +1,6 @@
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -40,6 +43,10 @@ class MockGroupsBloc extends MockBloc<GroupsEvent, GroupsState>
 
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc {}
+
+class MockGroupBalancesBloc
+    extends MockBloc<GroupBalancesEvent, GroupBalancesState>
+    implements GroupBalancesBloc {}
 
 class MockGroupsRepository extends Mock implements GroupsRepository {}
 
@@ -200,6 +207,11 @@ void main() {
       sl.registerFactory<GroupMembersBloc>(
         () => GroupMembersBloc(mockGroupsRepository),
       );
+      sl.registerFactory<GroupBalancesBloc>(() {
+        final bloc = MockGroupBalancesBloc();
+        when(() => bloc.state).thenReturn(const GroupBalancesLoading());
+        return bloc;
+      });
       sl.registerFactory<GroupExpensesBloc>(
         () => GroupExpensesBloc(mockGroupExpensesRepository),
       );

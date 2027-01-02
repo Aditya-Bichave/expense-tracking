@@ -182,13 +182,13 @@ jobs:
         if: github.event_name == 'pull_request'
         run: pip install diff-cover
 
-      - name: Check Diff Coverage (80%)
+      - name: Check Diff Coverage (90%)
         if: github.event_name == 'pull_request'
         run: |
           git fetch origin ${{ github.base_ref }} || true
           diff-cover coverage/lcov.info \
             --compare-branch=origin/${{ github.base_ref }} \
-            --fail-under=80 > coverage/diff-coverage.txt
+            --fail-under=90 > coverage/diff-coverage.txt
           cat coverage/diff-coverage.txt
 
       # Name and layout must stay `coverage/{lcov.info,diff-coverage.txt}`:

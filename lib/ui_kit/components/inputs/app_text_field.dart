@@ -1,3 +1,4 @@
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -20,6 +21,9 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
   final bool enabled;
+  final String? helperText;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
 
   const AppTextField({
     super.key,
@@ -40,11 +44,22 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.enabled = true,
+    this.helperText,
+    this.autofillHints,
+    this.onSubmitted,
   });
 
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
+    // Glass themes style fields themselves, so nothing is overridden there.
+    final glass = context.isGlassMode;
+    OutlineInputBorder? border(Color color, [double width = 1]) => glass
+        ? null
+        : OutlineInputBorder(
+            borderRadius: kit.radii.medium,
+            borderSide: BorderSide(color: color, width: width),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,25 +86,16 @@ class AppTextField extends StatelessWidget {
             prefixIcon: prefixIcon,
             prefixText: prefixText,
             suffixIcon: suffixIcon,
-            border: OutlineInputBorder(
-              borderRadius: kit.radii.medium,
-              borderSide: BorderSide(color: kit.colors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: kit.radii.medium,
-              borderSide: BorderSide(color: kit.colors.borderSubtle),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: kit.radii.medium,
-              borderSide: BorderSide(color: kit.colors.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: kit.radii.medium,
-              borderSide: BorderSide(color: kit.colors.error),
-            ),
-            contentPadding: kit.spacing.allMd,
+            helperText: helperText,
+            border: border(kit.colors.border),
+            enabledBorder: border(kit.colors.borderSubtle),
+            focusedBorder: border(kit.colors.primary, 2),
+            errorBorder: border(kit.colors.error),
+            contentPadding: glass ? null : kit.spacing.allMd,
             filled: true,
-            fillColor: enabled
+            fillColor: glass
+                ? null
+                : enabled
                 ? kit.colors.surfaceContainer
                 : kit.colors.surface.withValues(alpha: 0.5),
           ),
@@ -103,6 +109,8 @@ class AppTextField extends StatelessWidget {
           onTap: onTap,
           inputFormatters: inputFormatters,
           textCapitalization: textCapitalization,
+          autofillHints: autofillHints,
+          onFieldSubmitted: onSubmitted,
         ),
       ],
     );

@@ -123,23 +123,6 @@ abstract class AetherConfigs {
       AssetKeys.catCrypto: AppAssets.aeComIconCategory,
       AssetKeys.catInvestment: AppAssets.aeComIconCategory,
     },
-    illustrations: {
-      AssetKeys.illuEmptyTransactions: AppAssets.aeIlluEmptyStarscape,
-      AssetKeys.illuEmptyAddFirst: AppAssets.aeIlluAddFirstTransaction,
-      AssetKeys.illuPlanetIsland: AppAssets.aeIlluPlanetIsland,
-      AssetKeys.illuEmptyFilter: AppAssets.aeIlluEmptyStarscape,
-      // Map others if needed
-    },
-    charts: {
-      AssetKeys.chartBalanceIndicator: AppAssets.aeChartBalanceCircle,
-      AssetKeys.chartWeeklySparkline: AppAssets.aeChartWeeklySparkline,
-      AssetKeys.chartTopCatIncome: AppAssets.aeChartTopCatIncome,
-      // Keep specific keys if used by Aether widgets
-      'top_cat_food': AppAssets.aeChartTopCatFood,
-      'top_cat_bills': AppAssets.aeChartTopCatBills,
-      'top_cat_entertainment': AppAssets.aeChartTopCatEntertainment,
-    },
-    // nodeAssets and fabGlow are per-palette
   );
 
   // Palette-specific assets remain the same structure as before...
@@ -152,11 +135,6 @@ abstract class AetherConfigs {
       ..._baseAssets.categoryIcons,
       AssetKeys.catGroceries: AppAssets.aeP1IconGroceries,
     },
-    nodeAssets: {
-      AssetKeys.nodeIncome: AppAssets.aeP1PlanetIncome,
-      AssetKeys.nodeExpense: AppAssets.aeP1PlanetExpense,
-      AssetKeys.nodeBalance: AppAssets.aeP1StarsOverlay,
-    },
   );
   static final _p2Assets = _baseAssets.copyWith(
     /* Garden specifics using AssetKeys */
@@ -166,11 +144,6 @@ abstract class AetherConfigs {
     categoryIcons: {
       ..._baseAssets.categoryIcons,
       AssetKeys.catGroceries: AppAssets.aeP2IconGroceries,
-    },
-    nodeAssets: {
-      AssetKeys.nodeIncome: AppAssets.aeP2ButterflyIncome,
-      AssetKeys.nodeExpense: AppAssets.aeP2TreeExpense,
-      AssetKeys.nodeBalance: AppAssets.aeP2LeafBalance,
     },
   );
   static final _p3Assets = _baseAssets.copyWith(
@@ -182,11 +155,6 @@ abstract class AetherConfigs {
       ..._baseAssets.categoryIcons,
       AssetKeys.catGroceries: AppAssets.aeP3IconGroceries,
     },
-    nodeAssets: {
-      AssetKeys.nodeIncome: AppAssets.aeP3MysticEyeIncome,
-      AssetKeys.nodeExpense: AppAssets.aeP3WandExpense,
-      AssetKeys.nodeBalance: AppAssets.aeP3OrbBalance,
-    },
   );
   static final _p4Assets = _baseAssets.copyWith(
     /* Calm Sky specifics using AssetKeys */
@@ -196,11 +164,6 @@ abstract class AetherConfigs {
     categoryIcons: {
       ..._baseAssets.categoryIcons,
       AssetKeys.catGroceries: AppAssets.aeP4IconGroceries,
-    },
-    nodeAssets: {
-      AssetKeys.nodeIncome: AppAssets.aeP4CloudIncome,
-      AssetKeys.nodeExpense: AppAssets.aeP4RainExpense,
-      AssetKeys.nodeBalance: AppAssets.aeP4MoonBalance,
     },
   );
 

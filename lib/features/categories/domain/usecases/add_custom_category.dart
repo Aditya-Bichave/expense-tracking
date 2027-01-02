@@ -71,7 +71,7 @@ class AddCustomCategoryUseCase
 
     // --- Create Category Entity ---
     final newCategory = Category(
-      id: uuid.v4(), // Generate unique ID
+      id: params.id ?? uuid.v4(),
       name: params.name.trim(),
       iconName: params.iconName,
       colorHex: params.colorHex,
@@ -90,6 +90,7 @@ class AddCustomCategoryUseCase
 
 // --- Update Params Class ---
 class AddCustomCategoryParams extends Equatable {
+  final String? id;
   final String name;
   final String iconName;
   final String colorHex;
@@ -97,6 +98,7 @@ class AddCustomCategoryParams extends Equatable {
   final String? parentCategoryId;
 
   const AddCustomCategoryParams({
+    this.id,
     required this.name,
     required this.iconName,
     required this.colorHex,
@@ -105,5 +107,12 @@ class AddCustomCategoryParams extends Equatable {
   });
 
   @override
-  List<Object?> get props => [name, iconName, colorHex, type, parentCategoryId];
+  List<Object?> get props => [
+    id,
+    name,
+    iconName,
+    colorHex,
+    type,
+    parentCategoryId,
+  ];
 }

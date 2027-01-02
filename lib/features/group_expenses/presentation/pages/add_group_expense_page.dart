@@ -1,3 +1,6 @@
+import 'package:expense_tracker/features/groups/presentation/member_names.dart';
+import 'package:expense_tracker/features/group_expenses/domain/split_equally.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -39,6 +42,7 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
   final Map<String, TextEditingController> _payerControllers = {};
   final Map<String, TextEditingController> _splitControllers = {};
 
+  bool _payersTyped = false;
   final Map<String, double> _payerAmounts = {};
   final Map<String, double> _splitAmounts = {};
 
@@ -132,10 +136,15 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
       return;
     }
 
-    if (_payerAmounts.isEmpty) {
-      _payerAmounts[currentUser.id] = amount;
-    } else {
-      final totalPayer = _payerAmounts.values.fold(0.0, (a, b) => a + b);
+    // Unless someone typed who paid what, one person pays it all, also after
+    // the amount was corrected.
+    final payers = switch (_payerAmounts.length) {
+      0 => {currentUser.id: amount},
+      1 when !_payersTyped => {_payerAmounts.keys.single: amount},
+      _ => _payerAmounts,
+    };
+    if (_payersTyped || payers.length > 1) {
+      final totalPayer = payers.values.fold(0.0, (a, b) => a + b);
       if ((totalPayer - amount).abs() > 0.01) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -146,12 +155,10 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
       }
     }
 
-    if (_isSplitEqually) {
-      final splitAmount = amount / members.length;
-      for (final member in members) {
-        _splitAmounts[member.userId] = splitAmount;
-      }
-    } else {
+    final splits = _isSplitEqually
+        ? splitEqually(amount, [for (final m in members) m.userId])
+        : _splitAmounts;
+    if (!_isSplitEqually) {
       final totalSplit = _splitAmounts.values.fold(0.0, (a, b) => a + b);
       if ((totalSplit - amount).abs() > 0.01) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -173,10 +180,10 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
       occurredAt: widget.initialExpense?.occurredAt ?? DateTime.now(),
       createdAt: widget.initialExpense?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
-      payers: _payerAmounts.entries
+      payers: payers.entries
           .map((e) => ExpensePayer(userId: e.key, amount: e.value))
           .toList(),
-      splits: _splitAmounts.entries
+      splits: splits.entries
           .map(
             (e) => ExpenseSplit(
               userId: e.key,
@@ -222,7 +229,7 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
         if (state is GroupExpenseOperationSucceeded) {
           Navigator.of(context).pop();
         } else if (state is GroupExpensesOperationFailed) {
-          AppDialogs.showErrorDialog(context, state.message);
+          AppDialogs.showErrorDialog(context, plainMessage(state.message));
         }
       },
       child: AppScaffold(
@@ -320,10 +327,6 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
   Widget _buildPayersList(bool isLoading) {
     final membersState = context.watch<GroupMembersBloc>().state;
     final members = membersState.members;
-    final authState = context.read<AuthBloc>().state;
-    final currentUserId = authState is AuthAuthenticated
-        ? authState.user.id
-        : null;
 
     if (members.isEmpty) {
       return const Text('Loading members...');
@@ -331,8 +334,7 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
 
     return Column(
       children: members.map((member) {
-        final isMe = member.userId == currentUserId;
-        final name = isMe ? 'You' : member.userId;
+        final name = context.memberName(member.userId);
 
         final controller = _getPayerController(
           member.userId,
@@ -351,6 +353,7 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
               onChanged: (val) {
                 final amt = double.tryParse(val) ?? 0.0;
                 setState(() {
+                  _payersTyped = true;
                   if (amt > 0) {
                     _payerAmounts[member.userId] = amt;
                   } else {
@@ -368,15 +371,10 @@ class _AddGroupExpensePageState extends State<AddGroupExpensePage> {
   Widget _buildExactSplitsList(bool isLoading) {
     final membersState = context.watch<GroupMembersBloc>().state;
     final members = membersState.members;
-    final authState = context.read<AuthBloc>().state;
-    final currentUserId = authState is AuthAuthenticated
-        ? authState.user.id
-        : null;
 
     return Column(
       children: members.map((member) {
-        final isMe = member.userId == currentUserId;
-        final name = isMe ? 'You' : member.userId;
+        final name = context.memberName(member.userId);
 
         final controller = _getSplitController(
           member.userId,

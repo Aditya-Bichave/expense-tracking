@@ -1,5 +1,7 @@
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/main_shell.dart';
+import 'package:expense_tracker/ui_kit/glass/glass_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,14 +15,20 @@ class FakeStatefulNavigationShell extends StatefulWidget
   @override
   final int currentIndex;
 
-  const FakeStatefulNavigationShell({this.currentIndex = 0, super.key});
+  final void Function(int index)? onGo;
+
+  const FakeStatefulNavigationShell({
+    this.currentIndex = 0,
+    this.onGo,
+    super.key,
+  });
 
   @override
   State<FakeStatefulNavigationShell> createState() =>
       _FakeStatefulNavigationShellState();
 
   @override
-  void goBranch(int index, {bool initialLocation = false}) {}
+  void goBranch(int index, {bool initialLocation = false}) => onGo?.call(index);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -76,5 +84,64 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('glass', () {
+    final went = <int>[];
+
+    Future<void> pump(WidgetTester tester, Size size, {int tab = 0}) async {
+      went.clear();
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(
+            UIMode.glass,
+            AppTheme.glassElectric,
+          ).light,
+          home: BlocProvider<SettingsBloc>.value(
+            value: mockSettingsBloc,
+            child: MainShell(
+              navigationShell: FakeStatefulNavigationShell(
+                currentIndex: tab,
+                onGo: went.add,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('phones get a short bar, with the rest under More', (
+      tester,
+    ) async {
+      await pump(tester, const Size(360, 740));
+      expect(find.byType(GlassNavBar), findsOneWidget);
+      expect(find.byTooltip('Add Transaction'), findsOneWidget);
+      expect(find.text('Settings'), findsNothing);
+
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      expect(find.text('Savings Lab'), findsOneWidget);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(went, [6]);
+    });
+
+    testWidgets('wide windows get a rail with every tab', (tester) async {
+      await pump(tester, const Size(1280, 800), tab: 4);
+      expect(find.byType(GlassNavBar), findsNothing);
+      expect(find.byType(GlassNavRail), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the rail fits a low window', (tester) async {
+      await pump(tester, const Size(1000, 420));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/auth/session_state.dart';
+import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:expense_tracker/features/profile/domain/repositories/profile_repository.dart';
 import 'package:expense_tracker/features/profile/domain/entities/user_profile.dart';
@@ -30,8 +31,13 @@ class SessionCubit extends Cubit<SessionState> {
       } else if (authState.event == AuthChangeEvent.signedIn ||
           authState.event == AuthChangeEvent.initialSession) {
         checkSession();
+      } else if (authState.event == AuthChangeEvent.passwordRecovery) {
+        // The reset link also signs the user in.
+        checkSession();
       }
-    });
+      // A failed token refresh arrives as an error. It does not end the
+      // session, and without a handler it would be an uncaught exception.
+    }, onError: (Object e) => log.warning('Auth stream error: $e'));
 
     if (E2EMode.enabled) {
       unawaited(
@@ -113,10 +119,33 @@ class SessionCubit extends Cubit<SessionState> {
 
     remoteResult.fold(
       (failure) {
-        if (!background && !isClosed) emit(SessionNeedsProfileSetup(user));
+        if (background) return;
+        if (failure is NotFoundFailure) {
+          emit(SessionNeedsProfileSetup(user));
+          return;
+        }
+        // No connection, most likely. Asking for the profile again would
+        // overwrite the one on the server; the next check loads it.
+        emit(
+          SessionAuthenticated(
+            UserProfile(
+              id: user.id,
+              email: user.email,
+              phone: user.phone,
+              currency: 'INR',
+              timezone: 'Asia/Kolkata',
+            ),
+          ),
+        );
       },
       (profile) {
-        if (!isClosed) _validateAndEmit(user, profile);
+        // While this was on its way the app may have been locked, or the user
+        // may have signed out.
+        if (background &&
+            (state is SessionLocked || state is SessionUnauthenticated)) {
+          return;
+        }
+        _validateAndEmit(user, profile);
       },
     );
   }

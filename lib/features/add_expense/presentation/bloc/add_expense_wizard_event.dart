@@ -34,6 +34,18 @@ class CategorySelected extends AddExpenseWizardEvent {
   List<Object?> get props => [category];
 }
 
+/// Reads the accounts again, for example after one was added.
+class AccountsRequested extends AddExpenseWizardEvent {
+  const AccountsRequested();
+}
+
+class AccountSelected extends AddExpenseWizardEvent {
+  final String accountId;
+  const AccountSelected(this.accountId);
+  @override
+  List<Object?> get props => [accountId];
+}
+
 class GroupSelected extends AddExpenseWizardEvent {
   final GroupEntity? group;
   const GroupSelected(this.group);
@@ -82,14 +94,6 @@ class SinglePayerSelected extends AddExpenseWizardEvent {
   const SinglePayerSelected(this.userId);
   @override
   List<Object?> get props => [userId];
-}
-
-class PayerChanged extends AddExpenseWizardEvent {
-  final String userId;
-  final double amount;
-  const PayerChanged(this.userId, this.amount);
-  @override
-  List<Object?> get props => [userId, amount];
 }
 
 class SubmitExpense extends AddExpenseWizardEvent {

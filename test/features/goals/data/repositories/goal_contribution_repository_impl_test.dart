@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_local_data_source.dart';
 import 'package:expense_tracker/features/goals/data/models/goal_contribution_model.dart';
@@ -348,6 +349,59 @@ void main() {
       ).thenThrow(Exception('Overall error'));
       final result = await repository.auditGoalTotals();
       expect(result.isLeft(), isTrue);
+    });
+  });
+
+  group('goal total', () {
+    Future<GoalModel> totalOf(List<double> amounts, GoalModel goal) async {
+      when(
+        () => mockContributionDataSource.deleteContribution(any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockContributionDataSource.saveContribution(any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockContributionDataSource.getContributionsForGoal('g1'),
+      ).thenAnswer(
+        (_) async => [
+          for (final amount in amounts)
+            GoalContributionModel.fromEntity(
+              tContributionValid.copyWith(amount: amount),
+            ),
+        ],
+      );
+      when(
+        () => mockGoalDataSource.getGoalById('g1'),
+      ).thenAnswer((_) async => goal);
+      when(() => mockGoalDataSource.saveGoal(any())).thenAnswer((_) async {});
+
+      await repository.addContribution(tContributionValid);
+
+      return verify(
+            () => mockGoalDataSource.saveGoal(captureAny()),
+          ).captured.last
+          as GoalModel;
+    }
+
+    GoalModel goal(double target, GoalStatus status) => GoalModel(
+      id: 'g1',
+      name: 'G',
+      targetAmount: target,
+      statusIndex: status.index,
+      totalSavedCache: 0,
+      createdAt: DateTime(2026),
+      achievedAt: status == GoalStatus.achieved ? DateTime(2026, 2) : null,
+    );
+
+    test('adds up without float errors', () async {
+      final saved = await totalOf([0.7, 0.1], goal(1, GoalStatus.active));
+      expect(saved.totalSavedCache, 0.8);
+    });
+
+    test('an achieved goal that falls below its target is active', () async {
+      final saved = await totalOf([50], goal(100, GoalStatus.achieved));
+      expect(saved.statusIndex, GoalStatus.active.index);
+      expect(saved.achievedAt, isNull);
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:expense_tracker/features/budgets/domain/entities/budget.dart';
 import 'package:expense_tracker/features/budgets/presentation/bloc/add_edit_budget/add_edit_budget_bloc.dart';
 import 'package:expense_tracker/features/budgets/presentation/widgets/budget_form.dart'; // Create this next
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +51,7 @@ class AddEditBudgetPage extends StatelessWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: Text('Error: ${state.errorMessage}'),
+                  content: Text('Error: ${plainMessage(state.errorMessage)}'),
                   backgroundColor: context.kit.colors.error,
                 ),
               );
@@ -74,7 +75,8 @@ class AddEditBudgetPage extends StatelessWidget {
             builder: (context, state) {
               if (state.status == AddEditBudgetStatus.loading &&
                   state.availableCategories.isEmpty) {
-                // Show loading only if categories aren't loaded yet for the form
+                // The form takes over the budget's categories once, so it has
+                // to wait until they are known.
                 return const Center(child: BridgeCircularProgressIndicator());
               }
               if (state.status == AddEditBudgetStatus.error &&
@@ -82,7 +84,7 @@ class AddEditBudgetPage extends StatelessWidget {
                 // Show error if categories failed to load
                 return Center(
                   child: Text(
-                    "Error loading form data: ${state.errorMessage ?? ''}",
+                    "Error loading form data: ${plainMessage(state.errorMessage, '')}",
                   ),
                 );
               }

@@ -10,6 +10,7 @@ import 'package:expense_tracker/features/reports/presentation/widgets/report_pag
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +46,8 @@ class BudgetPerformancePage extends StatelessWidget {
     log.info(
       "[BudgetPerformancePage] Navigating to transactions with filters: $filters",
     );
-    context.push(RouteNames.transactionsList, extra: {'filters': filters});
+    // A tab cannot be opened on top of another page.
+    context.go(RouteNames.transactionsList, extra: {'filters': filters});
   }
 
   @override
@@ -115,7 +117,7 @@ class BudgetPerformancePage extends StatelessWidget {
               if (state is BudgetPerformanceReportError) {
                 return Center(
                   child: AppText(
-                    "Error: ${state.message}",
+                    "Error: ${plainMessage(state.message)}",
                     color: kit.colors.error,
                   ),
                 );

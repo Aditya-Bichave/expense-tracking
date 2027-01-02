@@ -118,4 +118,48 @@ void main() {
       ],
     );
   });
+
+  group('balance of an existing account', () {
+    const used = AssetAccount(
+      id: '1',
+      name: 'Bank',
+      type: AssetType.bank,
+      initialBalance: 1000,
+      currentBalance: 640,
+    );
+
+    Future<double> openingBalanceAfterTyping(double balance) async {
+      when(
+        () => mockUpdateUseCase(any()),
+      ).thenAnswer((_) async => const Right(used));
+      final editing = AddEditAccountBloc(
+        addAssetAccountUseCase: mockAddUseCase,
+        updateAssetAccountUseCase: mockUpdateUseCase,
+        initialAccount: used,
+      );
+      editing.add(
+        SaveAccountRequested(
+          name: 'Bank',
+          type: AssetType.bank,
+          initialBalance: balance,
+          existingAccountId: '1',
+        ),
+      );
+      await pumpEventQueue();
+      await editing.close();
+      final params =
+          verify(() => mockUpdateUseCase(captureAny())).captured.single
+              as UpdateAssetAccountParams;
+      return params.account.initialBalance;
+    }
+
+    test('saving it unchanged changes nothing', () async {
+      expect(await openingBalanceAfterTyping(640), 1000);
+    });
+
+    test('a corrected balance moves the opening balance along', () async {
+      expect(await openingBalanceAfterTyping(700), 1060);
+      expect(await openingBalanceAfterTyping(-50), 310);
+    });
+  });
 }

@@ -72,7 +72,8 @@ class GoalProgressReport {
     if (targetDate == null) {
       return (daily: null, monthly: null, completion: null);
     }
-    final days = targetDate.difference(now).inDays;
+    // The target date itself is still a day to save on.
+    final days = Bucket.day.unitsBefore(targetDate, now) + 1;
     if (days <= 0) {
       return (
         daily: double.infinity,
@@ -84,7 +85,7 @@ class GoalProgressReport {
     return (
       daily: daily,
       monthly: daily * _daysPerMonth,
-      completion: now.addDays(days),
+      completion: now.addDays(days - 1),
     );
   }
 

@@ -36,7 +36,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('You are owed 12.50 EUR'), findsOneWidget);
+      expect(find.text('You are owed €12.50'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
     });
 
@@ -52,7 +52,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('You owe 25.75 EUR'), findsOneWidget);
+      expect(find.text('You owe €25.75'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
     });
   });

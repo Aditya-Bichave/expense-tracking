@@ -37,7 +37,9 @@ class AppToast {
         break;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    // The latest message counts: it must not wait for an older one to time out.
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Row(
           children: [

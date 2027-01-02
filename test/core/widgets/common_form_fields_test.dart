@@ -84,10 +84,13 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byType(AppTextFormField), 'Invalid@#\$');
+      await tester.enterText(find.byType(AppTextFormField), 'Café & Co.');
       await tester.pump();
+      expect(find.text('Please enter a value'), findsNothing);
 
-      expect(find.text('Only letters and numbers allowed'), findsOneWidget);
+      await tester.enterText(find.byType(AppTextFormField), '  ');
+      await tester.pump();
+      expect(find.text('Please enter a value'), findsOneWidget);
     });
 
     testWidgets(

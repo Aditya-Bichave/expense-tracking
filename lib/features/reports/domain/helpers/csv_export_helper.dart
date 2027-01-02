@@ -9,8 +9,6 @@ import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart'
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart';
@@ -50,118 +48,69 @@ class CsvExportHelper {
         headers,
         for (final row in dataRows) [for (final cell in row) _safeCell(cell)],
       ];
-      return csv.encode(csvData);
+      // Without this mark Excel reads "₹" and accents as other characters.
+      return '\uFEFF${csv.encode(csvData)}';
     } catch (e, s) {
       log.severe("Error generating CSV string: $e\n$s");
       throw ExportFailure("CSV Generation Error: $e");
     }
   }
 
-  Future<void> saveCsvFile({
-    required BuildContext context,
+  /// Stores the report where the person wants it and returns what to tell
+  /// them, or null if they changed their mind.
+  ///
+  /// Throws an [ExportFailure] if it could not be stored.
+  Future<String?> saveCsvFile({
     required String csvData,
     required String fileName,
   }) async {
     try {
-      if (kIsWeb) {
-        await _saveCsvWeb(csvData, fileName);
-      } else {
-        await _saveCsvMobileDesktop(context, csvData, fileName);
-      }
-    } on UnimplementedError catch (e, s) {
-      log.warning("[CsvExportHelper] UnimplementedError saving CSV: $e\n$s");
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Export is not supported on this platform"),
-          ),
+      if (kIsWeb) return await saveCsvWeb(csvData, fileName);
+      if (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) {
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsString(csvData, flush: true);
+        final result = await SharePlus.instance.share(
+          ShareParams(files: [XFile(file.path)], text: fileName),
         );
+        return result.status == ShareResultStatus.dismissed
+            ? null
+            : 'Report exported';
       }
-      throw const ExportFailure("Export is not supported on this platform");
-    }
-  }
-
-  @visibleForTesting
-  Future<void> saveCsvWeb(String csvData, String fileName) =>
-      _saveCsvWeb(csvData, fileName);
-
-  Future<void> _saveCsvWeb(String csvData, String fileName) async {
-    try {
-      final bytes = utf8.encode(csvData);
-      await _downloaderService.downloadFile(
-        bytes: Uint8List.fromList(bytes),
-        downloadName: fileName,
-        mimeType: 'text/csv;charset=utf-8;',
-      );
-      log.info("[CsvExportHelper] Web CSV download initiated for '$fileName'.");
-    } on UnimplementedError catch (e, s) {
-      log.warning("[CsvExportHelper] Export not supported on platform: $e\n$s");
-      throw const ExportFailure("Export is not supported on this platform");
-    } catch (e, s) {
-      log.severe("[CsvExportHelper] Error saving CSV on Web: $e\n$s");
-      throw ExportFailure("Web Download Error: $e");
-    }
-  }
-
-  Future<void> _saveCsvMobileDesktop(
-    BuildContext context,
-    String csvData,
-    String fileName,
-  ) async {
-    final platform = Theme.of(context).platform;
-
-    if (platform == TargetPlatform.android || platform == TargetPlatform.iOS) {
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsString(csvData, flush: true);
-      await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: fileName),
-      );
-      return;
-    }
-
-    try {
       final savedTo = await _filePickerService.saveFile(
         dialogTitle: 'Save CSV File',
         fileName: fileName,
         bytes: utf8.encode(csvData),
         mimeType: 'text/csv',
       );
-      if (savedTo == null) {
-        log.info("[CsvExportHelper] User cancelled CSV save.");
-        throw const ExportFailure("Save cancelled by user.");
-      }
-      log.info("[CsvExportHelper] CSV file saved successfully.");
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("CSV saved to $savedTo"),
-            action: SnackBarAction(label: "OK", onPressed: () {}),
-          ),
-        );
-      }
+      return savedTo == null ? null : 'Report saved to $savedTo';
     } on ExportFailure {
-      // Cancelling is not an error to report as one.
       rethrow;
-    } on PlatformException catch (e, s) {
-      log.severe("[CsvExportHelper] PlatformException saving CSV: $e\n$s");
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("File Picker Error: ${e.message ?? 'Unknown'}"),
-          ),
-        );
-      }
-      throw ExportFailure("File Picker Error: ${e.message ?? 'Unknown'}");
+    } on UnimplementedError catch (e, s) {
+      log.warning("[CsvExportHelper] Export not supported: $e\n$s");
+      throw const ExportFailure("Export is not supported on this platform");
     } catch (e, s) {
       log.severe("[CsvExportHelper] Error saving CSV file: $e\n$s");
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text("File Save Error: $e")));
-      }
-      throw ExportFailure("File Save Error: $e");
+      throw const ExportFailure("The report could not be saved");
+    }
+  }
+
+  @visibleForTesting
+  Future<String> saveCsvWeb(String csvData, String fileName) async {
+    try {
+      await _downloaderService.downloadFile(
+        bytes: utf8.encode(csvData),
+        downloadName: fileName,
+        mimeType: 'text/csv;charset=utf-8;',
+      );
+      return 'Report downloaded';
+    } on UnimplementedError catch (e, s) {
+      log.warning("[CsvExportHelper] Export not supported: $e\n$s");
+      throw const ExportFailure("Export is not supported on this platform");
+    } catch (e, s) {
+      log.severe("[CsvExportHelper] Error saving CSV on Web: $e\n$s");
+      throw const ExportFailure("The report could not be downloaded");
     }
   }
 

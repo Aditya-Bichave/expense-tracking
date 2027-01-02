@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/appearance_settings_section.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
@@ -54,17 +55,27 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppListTile), findsNWidgets(3));
+    expect(find.byType(AppListTile), findsNWidgets(2));
     expect(find.text('UI Mode'), findsOneWidget);
-    expect(find.text('Palette / Variant'), findsOneWidget);
     expect(find.text('Brightness Mode'), findsOneWidget);
+
+    // Pick another accent
+    await tester.tap(
+      find.byKey(const ValueKey('accent_${AppTheme.glassCoral}')),
+    );
+    await tester.pump();
+    verify(
+      () => mockSettingsBloc.add(
+        const UpdatePaletteIdentifier(AppTheme.glassCoral),
+      ),
+    ).called(1);
 
     // Open UI Mode dropdown (PopupMenuButton)
     await tester.tap(find.byTooltip('Select UI Mode'));
     await tester.pumpAndSettle();
 
     // Select Quantum mode
-    await tester.tap(find.text('Quantum').last);
+    await tester.tap(find.textContaining('Quantum').last);
     await tester.pumpAndSettle();
 
     verify(

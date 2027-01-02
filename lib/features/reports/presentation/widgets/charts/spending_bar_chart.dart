@@ -57,7 +57,7 @@ class SpendingBarChart extends StatelessWidget {
               final item = chartData[groupIndex];
               final bool isPrevious = showComparison && rodIndex == 0;
               final value = isPrevious
-                  ? item.totalAmount.previousValue ?? 0.0
+                  ? previousDataMap[item.categoryId]?.currentTotalAmount ?? 0.0
                   : item.currentTotalAmount;
               final color = rod.color; // Use rod color
               final prefix = isPrevious ? "Prev " : "";

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/core/auth/session_cubit.dart';
 import 'package:expense_tracker/core/auth/session_state.dart';
@@ -53,6 +54,9 @@ class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class MockGroupsBloc extends MockBloc<GroupsEvent, GroupsState>
     implements GroupsBloc {}
+
+class MockCloudBackupCubit extends MockCubit<CloudBackupState>
+    implements CloudBackupCubit {}
 
 class MockDeepLinkBloc extends MockBloc<DeepLinkEvent, DeepLinkState>
     implements DeepLinkBloc {}
@@ -120,6 +124,10 @@ void main() {
     sl.registerSingleton<AuthBloc>(authBloc);
     sl.registerSingleton<GroupsBloc>(groupsBloc);
     sl.registerSingleton<DeepLinkBloc>(deepLinkBloc);
+    final cloudBackup = MockCloudBackupCubit();
+    when(() => cloudBackup.load()).thenAnswer((_) async {});
+    when(() => cloudBackup.state).thenReturn(const CloudBackupState());
+    sl.registerSingleton<CloudBackupCubit>(cloudBackup);
   });
 
   testWidgets('App renders correctly', (tester) async {

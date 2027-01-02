@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:expense_tracker/features/categories/data/datasources/category_predefined_data_source.dart';
+import 'package:expense_tracker/core/error/failure.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,4 +70,62 @@ void main() {
       expect(result.first.typeIndex, 1);
     });
   });
+
+  for (final (name, create) in [
+    ('expense', AssetExpenseCategoryDataSource.new),
+    ('income', AssetIncomeCategoryDataSource.new),
+  ]) {
+    group('a faulty list of $name categories', () {
+      void answer(String? text) => TestDefaultBinaryMessengerBinding
+          .instance
+          .defaultBinaryMessenger
+          .setMockMessageHandler(
+            'flutter/assets',
+            (_) async => text == null
+                ? null
+                : ByteData.sublistView(Uint8List.fromList(utf8.encode(text))),
+          );
+
+      setUp(rootBundle.clear);
+      tearDown(() {
+        rootBundle.clear();
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler('flutter/assets', null);
+      });
+
+      test('that is no JSON is reported', () {
+        answer('not json');
+        expect(
+          create().getPredefinedCategories(),
+          throwsA(
+            isA<CacheFailure>().having(
+              (f) => f.message,
+              'message',
+              contains('Invalid format'),
+            ),
+          ),
+        );
+      });
+
+      test('that is missing is reported', () {
+        answer(null);
+        expect(
+          create().getPredefinedCategories(),
+          throwsA(isA<CacheFailure>()),
+        );
+      });
+
+      test('with a custom category in it loses only that one', () async {
+        String item(String id, bool custom) =>
+            '{"id":"$id","name":"$id","iconName":"food",'
+            '"colorHex":"#FFFFFF","typeIndex":0,"isCustom":$custom}';
+        answer('[${item('a', false)},${item('b', true)}]');
+        final source = create();
+        final first = await source.getPredefinedCategories();
+        expect(first.map((c) => c.id), ['a']);
+        answer(null);
+        expect(await source.getPredefinedCategories(), same(first));
+      });
+    });
+  }
 }

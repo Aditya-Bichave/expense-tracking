@@ -30,6 +30,25 @@ PCT=$(awk -F: '
 
 echo "Total coverage: ${PCT}%  (floor ${FLOOR}%)"
 
+# Where a test gains the most: the files with the most lines never run, and
+# which lines those are.
+echo "::group::Files with the most untested lines"
+awk -F'[:,]' '
+  /^SF:/{file=$2; list=""; missed=0; from=0}
+  /^DA:/{
+    if ($3 == 0) {
+      missed++
+      if (from && $2 - to <= 3) to=$2
+      else { if (from) list=list " " from "-" to; from=$2; to=$2 }
+    }
+  }
+  /^end_of_record/{
+    if (from) list=list " " from "-" to
+    if (missed) printf("%d\t%s\t%s\n", missed, file, substr(list, 1, 160))
+  }
+' "$LCOV" | sort -rn | awk 'NR <= 150'
+echo "::endgroup::"
+
 awk -v pct="$PCT" -v floor="$FLOOR" -v margin="$RAISE_MARGIN" '
   BEGIN {
     if (pct + 0 < floor + 0) {

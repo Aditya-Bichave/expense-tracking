@@ -4,12 +4,6 @@
   "comparePeriod": "قارن الفترة",
   "hideComparison": "إخفاء المقارنة",
   "changePeriodAggregation": "تغيير تجميع الفترات",
-  "security": "الأمان",
-  "appLock": "قفل التطبيق",
-  "appLockSubtitle": "طلب المصادقة عند التشغيل/الاستئناف",
-  "changePassword": "تغيير كلمة المرور",
-  "disabledInDemoMode": "معطل في وضع التجربة",
-  "featureComingSoon": "الميزة قادمة قريباً",
   "expense": "مصروف",
   "income": "دخل",
   "description": "الوصف",
@@ -35,20 +29,5 @@
   "selectEndDate": "اختر تاريخ الانتهاء",
   "numberOfOccurrences": "عدد التكرارات",
   "save": "حفظ",
-  "contributionDate": "تاريخ المساهمة",
-  "accounts": "الحسابات",
-  "noAccountsYet": "لا توجد حسابات بعد!",
-  "addAccountEmptyDescription": "اضغط على زر \"+\" أدناه لإضافة أول حساب بنكي أو محفظة نقدية أو أصول أخرى.",
-  "addFirstAccount": "أضف الحساب الأول",
-  "confirmDeletion": "تأكيد الحذف",
-  "deleteAccountConfirmation": "هل أنت متأكد أنك تريد حذف الحساب \"{accountName}\"؟\\n\\nقد يفشل هذا الإجراء إذا كانت هناك معاملات مرتبطة بهذا الحساب.",
-  "@deleteAccountConfirmation": {
-    "placeholders": {
-      "accountName": {}
-    }
-  },
-  "delete": "حذف",
-  "errorLoadingAccounts": "حدث خطأ أثناء تحميل الحسابات",
-  "retry": "إعادة المحاولة",
-  "addAccount": "إضافة حساب"
+  "contributionDate": "تاريخ المساهمة"
 }

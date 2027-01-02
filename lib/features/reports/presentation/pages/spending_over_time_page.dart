@@ -13,6 +13,7 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 import 'package:expense_tracker/l10n/app_localizations.dart';
 import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -97,7 +98,8 @@ class _SpendingOverTimePageState extends State<SpendingOverTimePage> {
     log.info(
       "[SpendingOverTimePage] Navigating to transactions with filters: $filters",
     );
-    context.push(RouteNames.transactionsList, extra: {'filters': filters});
+    // A tab cannot be opened on top of another page.
+    context.go(RouteNames.transactionsList, extra: {'filters': filters});
   }
 
   @override
@@ -188,7 +190,7 @@ class _SpendingOverTimePageState extends State<SpendingOverTimePage> {
           if (state is SpendingTimeReportError) {
             return Center(
               child: AppText(
-                "Error: ${state.message}",
+                "Error: ${plainMessage(state.message)}",
                 color: kit.colors.error,
               ),
             );

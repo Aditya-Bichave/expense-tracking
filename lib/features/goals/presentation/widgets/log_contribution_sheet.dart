@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/goals/domain/entities/goal_contribution.dart';
@@ -9,8 +10,9 @@ import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:expense_tracker/core/utils/amount_input_formatter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:expense_tracker/ui_bridge/bridge_list_tile.dart';
@@ -133,7 +135,7 @@ class _LogContributionSheetState extends State<LogContributionSheet> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Error: ${state.errorMessage}'),
+                content: Text('Error: ${plainMessage(state.errorMessage)}'),
                 backgroundColor: theme.colorScheme.error,
               ),
             );
@@ -176,14 +178,12 @@ class _LogContributionSheetState extends State<LogContributionSheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(
-                    RegExp(r'^\d*[,.]?\d{0,2}'),
-                  ),
-                ],
-                validator: (value) {
-                  return null;
-                },
+                inputFormatters: const [AmountInputFormatter()],
+                validator: (value) =>
+                    (double.tryParse((value ?? '').replaceAll(',', '.')) ?? 0) >
+                        0
+                    ? null
+                    : 'Enter an amount',
               ),
               SizedBox(height: 16),
 
@@ -282,8 +282,17 @@ Future<bool?> showLogContributionSheet(
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
-    builder: (context) =>
-        LogContributionSheet(initialContribution: initialContribution),
+    builder: (context) => BlocProvider(
+      create: (_) => sl<LogContributionBloc>()
+        ..add(
+          InitializeContribution(
+            goalId: goalId,
+            initialContribution: initialContribution,
+          ),
+        ),
+      child: LogContributionSheet(initialContribution: initialContribution),
+    ),
   );
 }

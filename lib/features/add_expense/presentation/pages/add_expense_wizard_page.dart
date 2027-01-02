@@ -6,6 +6,9 @@ import 'package:expense_tracker/features/add_expense/presentation/widgets/numpad
 import 'package:expense_tracker/features/add_expense/presentation/widgets/details_screen.dart';
 import 'package:expense_tracker/features/add_expense/presentation/widgets/split_screen.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
+import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_state.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 
 class AddExpenseWizardPage extends StatelessWidget {
@@ -13,10 +16,23 @@ class AddExpenseWizardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          sl<AddExpenseWizardBloc>()..add(const WizardStarted()),
-      child: const AddExpenseWizardView(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              sl<AddExpenseWizardBloc>()..add(const WizardStarted()),
+        ),
+        BlocProvider(create: (context) => sl<GroupBalancesBloc>()),
+      ],
+      // The balances of a group also bring the names of its people.
+      child: BlocListener<AddExpenseWizardBloc, AddExpenseWizardState>(
+        listenWhen: (before, after) =>
+            after.groupId != null && before.groupId != after.groupId,
+        listener: (context, state) => context.read<GroupBalancesBloc>().add(
+          FetchBalances(state.groupId!),
+        ),
+        child: const AddExpenseWizardView(),
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:expense_tracker/features/settings/presentation/bloc/trash_bin/tr
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/lists/app_list_tile.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -46,7 +47,7 @@ class TrashBinView extends StatelessWidget {
             if (state is TrashBinError) {
               return Center(
                 child: Text(
-                  state.message,
+                  plainMessage(state.message),
                   style: TextStyle(color: kit.colors.error),
                 ),
               );

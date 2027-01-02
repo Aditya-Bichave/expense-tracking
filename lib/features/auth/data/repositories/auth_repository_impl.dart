@@ -1,6 +1,7 @@
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
+import 'package:expense_tracker/features/auth/data/auth_error_messages.dart';
 import 'package:expense_tracker/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:expense_tracker/features/auth/domain/repositories/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,51 +15,66 @@ class AuthRepositoryImpl implements AuthRepository {
 
   AuthRepositoryImpl(this._remoteDataSource);
 
-  @override
-  Future<Either<Failure, void>> signInWithOtp(String phone) async {
+  Future<Either<Failure, T>> _attempt<T>(Future<T> Function() action) async {
     try {
-      await _remoteDataSource.signInWithOtp(phone: phone);
-      return const Right(null);
+      return Right(await action());
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      log.warning('Authentication failed: ${e.runtimeType}');
+      return Left(ServerFailure(describeAuthError(e)));
     }
   }
 
   @override
-  Future<Either<Failure, void>> signInWithMagicLink(String email) async {
-    try {
-      await _remoteDataSource.signInWithMagicLink(email: email);
-      return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
+  Future<Either<Failure, void>> signInWithOtp(String phone) =>
+      _attempt(() => _remoteDataSource.signInWithOtp(phone: phone));
 
   @override
-  Future<Either<Failure, AuthResponse>> signInAnonymously() async {
-    try {
-      final response = await _remoteDataSource.signInAnonymously();
-      return Right(response);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
+  Future<Either<Failure, void>> signInWithMagicLink(String email) =>
+      _attempt(() => _remoteDataSource.signInWithMagicLink(email: email));
+
+  @override
+  Future<Either<Failure, AuthResponse>> signInAnonymously() =>
+      _attempt(_remoteDataSource.signInAnonymously);
+
+  @override
+  Future<Either<Failure, void>> signInWithProvider(OAuthProvider provider) =>
+      _attempt(() async {
+        if (!await _remoteDataSource.signInWithProvider(provider)) {
+          throw const AuthException('The sign-in page could not be opened.');
+        }
+      });
+
+  @override
+  Future<Either<Failure, AuthResponse>> signInWithPassword(
+    String email,
+    String password,
+  ) => _attempt(
+    () =>
+        _remoteDataSource.signInWithPassword(email: email, password: password),
+  );
+
+  @override
+  Future<Either<Failure, AuthResponse>> signUpWithPassword(
+    String email,
+    String password,
+  ) => _attempt(
+    () =>
+        _remoteDataSource.signUpWithPassword(email: email, password: password),
+  );
+
+  @override
+  Future<Either<Failure, void>> sendPasswordReset(String email) =>
+      _attempt(() => _remoteDataSource.sendPasswordReset(email: email));
+
+  @override
+  Future<Either<Failure, void>> updatePassword(String password) =>
+      _attempt(() => _remoteDataSource.updatePassword(password));
 
   @override
   Future<Either<Failure, AuthResponse>> verifyOtp({
     required String phone,
     required String token,
-  }) async {
-    try {
-      final response = await _remoteDataSource.verifyOtp(
-        phone: phone,
-        token: token,
-      );
-      return Right(response);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
+  }) => _attempt(() => _remoteDataSource.verifyOtp(phone: phone, token: token));
 
   @override
   Future<Either<Failure, void>> signOut() async {
@@ -72,6 +88,12 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     await _clearLocalUserData();
     return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteAccount() async {
+    final deleted = await _attempt(_remoteDataSource.deleteAccount);
+    return deleted.fold((failure) async => Left(failure), (_) => signOut());
   }
 
   bool _hasSession() {

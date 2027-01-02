@@ -1,6 +1,4 @@
 import 'package:expense_tracker/core/constants/route_names.dart';
-import 'package:expense_tracker/features/aether_themes/presentation/widgets/financial_garden_widget.dart';
-import 'package:expense_tracker/features/aether_themes/presentation/widgets/personal_constellation_widget.dart';
 import 'package:expense_tracker/features/dashboard/domain/entities/financial_overview.dart';
 import 'package:expense_tracker/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/dashboard_header.dart';
@@ -8,13 +6,14 @@ import 'package:expense_tracker/features/dashboard/presentation/widgets/asset_di
 import 'package:expense_tracker/features/dashboard/presentation/widgets/recent_transactions_section.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/budget_summary_widget.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/goal_summary_widget.dart';
+import 'package:expense_tracker/features/dashboard/presentation/widgets/glass/glass_home.dart';
 import 'package:expense_tracker/features/dashboard/presentation/widgets/stitch/stitch_dashboard_body.dart';
 // Removed Expense/Income entity imports as they are handled by TransactionEntity
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
-import 'package:expense_tracker/core/theme/app_theme.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -125,10 +124,6 @@ class _DashboardPageState extends State<DashboardPage> {
   ) {
     final modeTheme = context.modeTheme;
     final kit = context.kit;
-    final paletteId = settings.paletteIdentifier;
-    Widget aetherContent = (paletteId == AppTheme.aetherPalette2)
-        ? const FinancialGardenWidget()
-        : const PersonalConstellationWidget();
 
     final String? bgPath = Theme.of(context).brightness == Brightness.dark
         ? modeTheme?.assets.mainBackgroundDark
@@ -153,12 +148,6 @@ class _DashboardPageState extends State<DashboardPage> {
                   bottom: 80.0,
                 ),
             children: [
-              Container(
-                height: 300,
-                alignment: Alignment.center,
-                child: aetherContent,
-              ),
-              SizedBox(height: kit.spacing.lg),
               DashboardHeader(overview: overview),
               SizedBox(height: kit.spacing.lg),
               BudgetSummaryWidget(
@@ -280,6 +269,14 @@ class _DashboardPageState extends State<DashboardPage> {
     final isAether = uiMode == UIMode.aether;
     final kit = context.kit;
 
+    if (uiMode == UIMode.glass) {
+      return AppScaffold(
+        // The content runs on under the floating navigation bar.
+        safeAreaBottom: false,
+        body: _buildBody(context, uiMode, settingsState),
+      );
+    }
+
     return AppScaffold(
       // Aether draws its background behind the app bar, which AppScaffold does
       // not support.
@@ -313,7 +310,9 @@ class _DashboardPageState extends State<DashboardPage> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text("Dashboard Error: ${state.message}"),
+                content: Text(
+                  "Dashboard Error: ${plainMessage(state.message)}",
+                ),
                 backgroundColor: theme.colorScheme.error,
               ),
             );
@@ -329,10 +328,9 @@ class _DashboardPageState extends State<DashboardPage> {
           bodyContent = const Center(child: BridgeCircularProgressIndicator());
         } else if (state is DashboardLoaded ||
             (state is DashboardLoading && state.isReloading)) {
-          final overview = (state is DashboardLoaded)
+          final overview = state is DashboardLoaded
               ? state.overview
-              : (context.read<DashboardBloc>().state as DashboardLoaded?)
-                    ?.overview; // Use previous data if reloading
+              : (state as DashboardLoading).previous;
           if (overview == null && state is DashboardLoading) {
             bodyContent = const Center(
               child: BridgeCircularProgressIndicator(),
@@ -348,6 +346,13 @@ class _DashboardPageState extends State<DashboardPage> {
                   context,
                   overview,
                   settingsState,
+                );
+                break;
+              case UIMode.glass:
+                bodyContent = GlassHome(
+                  overview: overview,
+                  onOpenTransaction: _navigateToDetailOrEdit,
+                  onRefresh: _refreshDashboard,
                 );
                 break;
               case UIMode.stitch:
@@ -375,7 +380,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Error loading dashboard: ${state.message}',
+                    'Error loading dashboard: ${plainMessage(state.message)}',
                     style: BridgeTextStyle(color: theme.colorScheme.error),
                     textAlign: TextAlign.center,
                   ),
@@ -398,7 +403,10 @@ class _DashboardPageState extends State<DashboardPage> {
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: KeyedSubtree(
-            key: ValueKey(state.runtimeType.toString() + uiMode.toString()),
+            // A reload keeps the page, its scroll position included.
+            key: ValueKey(
+              '${state is DashboardLoading && state.isReloading ? DashboardLoaded : state.runtimeType}$uiMode',
+            ),
             child: bodyContent,
           ),
         );

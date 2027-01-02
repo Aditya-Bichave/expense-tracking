@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/error/failure.dart';
@@ -28,6 +30,7 @@ class CategoryManagementBloc
     required AddCustomCategoryUseCase addCustomCategoryUseCase,
     required UpdateCustomCategoryUseCase updateCustomCategoryUseCase,
     required DeleteCustomCategoryUseCase deleteCustomCategoryUseCase,
+    Stream<DataChangedEvent>? dataChangeStream,
   }) : _getCategoriesUseCase = getCategoriesUseCase,
        _addCustomCategoryUseCase = addCustomCategoryUseCase,
        _updateCustomCategoryUseCase = updateCustomCategoryUseCase,
@@ -39,7 +42,23 @@ class CategoryManagementBloc
     on<DeleteCategory>(_onDeleteCategory);
     on<ClearCategoryMessages>(_onClearCategoryMessages);
 
+    _changes = dataChangeStream?.listen((event) {
+      // A restored backup or a reset brings other categories.
+      if (event.type == DataChangeType.category ||
+          event.type == DataChangeType.system) {
+        add(const LoadCategories(forceReload: true));
+      }
+    });
+
     log.info("[CategoryManagementBloc] Initialized.");
+  }
+
+  StreamSubscription<DataChangedEvent>? _changes;
+
+  @override
+  Future<void> close() {
+    _changes?.cancel();
+    return super.close();
   }
 
   // --- Event Handlers ---
@@ -139,6 +158,7 @@ class CategoryManagementBloc
     );
 
     final params = AddCustomCategoryParams(
+      id: event.id,
       name: event.name,
       iconName: event.iconName,
       colorHex: event.colorHex,

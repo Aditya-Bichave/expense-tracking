@@ -58,24 +58,14 @@ class AppSpacing {
   SizedBox get gapMd => SizedBox(width: md, height: md);
   SizedBox get gapLg => SizedBox(width: lg, height: lg);
   SizedBox get gapXl => SizedBox(width: xl, height: xl);
-  SizedBox get gapXxl => SizedBox(width: xxl, height: xxl);
-  SizedBox get gapXxxl => SizedBox(width: xxxl, height: xxxl);
 
   // Specific direction gaps (width)
   SizedBox get wXxs => SizedBox(width: xxs);
   SizedBox get wXs => SizedBox(width: xs);
   SizedBox get wSm => SizedBox(width: sm);
   SizedBox get wMd => SizedBox(width: md);
-  SizedBox get wLg => SizedBox(width: lg);
-  SizedBox get wXl => SizedBox(width: xl);
-  SizedBox get wXxl => SizedBox(width: xxl);
 
   // Specific direction gaps (height)
   SizedBox get hgapXxs => SizedBox(height: xxs);
   SizedBox get hgapXs => SizedBox(height: xs);
-  SizedBox get hgapSm => SizedBox(height: sm);
-  SizedBox get hgapMd => SizedBox(height: md);
-  SizedBox get hgapLg => SizedBox(height: lg);
-  SizedBox get hgapXl => SizedBox(height: xl);
-  SizedBox get hgapXxl => SizedBox(height: xxl);
 }

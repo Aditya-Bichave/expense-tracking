@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
@@ -20,7 +21,7 @@ class GroupBalanceCard extends StatelessWidget {
     // Adding up shares leaves tiny remainders, so compare in whole cents.
     final isSettled = (netBalance * 100).round() == 0;
     final isOwed = netBalance > 0;
-    final amount = '${netBalance.abs().toStringAsFixed(2)} $currency';
+    final amount = CurrencyFormatter.format(netBalance.abs(), currency);
 
     String text;
     Color color;

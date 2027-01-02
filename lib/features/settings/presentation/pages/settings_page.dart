@@ -1,3 +1,8 @@
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_section.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
+import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/data_management/data_management_bloc.dart';
@@ -10,6 +15,7 @@ import 'package:expense_tracker/features/settings/presentation/bloc/settings_blo
 
 // If data_management_bloc.dart is the main file, import that.
 import 'package:expense_tracker/features/settings/presentation/widgets/about_settings_section.dart';
+import 'package:expense_tracker/features/settings/presentation/widgets/account_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/appearance_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/data_management_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/general_settings_section.dart';
@@ -18,6 +24,7 @@ import 'package:expense_tracker/features/settings/presentation/widgets/legal_set
 import 'package:expense_tracker/features/settings/presentation/widgets/security_settings_section.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_event.dart';
+import 'package:expense_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
@@ -48,15 +55,18 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _launchURL(BuildContext context, String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (!await launchUrl(url)) {
-      if (context.mounted) {
-        AppToast.show(
-          context,
-          'Could not launch $urlString',
-          type: AppToastType.error,
-        );
-      }
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(urlString));
+    } catch (e, s) {
+      log.warning('Failed to open $urlString: $e\n$s');
+    }
+    if (!opened && context.mounted) {
+      AppToast.show(
+        context,
+        'Could not open $urlString',
+        type: AppToastType.error,
+      );
     }
   }
 
@@ -73,7 +83,7 @@ class _SettingsPageState extends State<SettingsPage> {
             if (state.status == SettingsStatus.error && errorMsg != null) {
               AppToast.show(
                 context,
-                "Settings Error: $errorMsg",
+                "Settings Error: ${plainMessage(errorMsg)}",
                 type: AppToastType.error,
               );
               context.read<SettingsBloc>().add(const ClearSettingsMessage());
@@ -89,6 +99,19 @@ class _SettingsPageState extends State<SettingsPage> {
             }
           },
         ),
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            // Other pages above this one report their own sign-in errors.
+            if (state is AuthError &&
+                (ModalRoute.of(context)?.isCurrent ?? true)) {
+              AppToast.show(
+                context,
+                plainMessage(state.message),
+                type: AppToastType.error,
+              );
+            }
+          },
+        ),
         BlocListener<DataManagementBloc, DataManagementState>(
           listener: (context, state) {
             final dataMsg = state.message;
@@ -98,7 +121,7 @@ class _SettingsPageState extends State<SettingsPage> {
               final isError = state.status == DataManagementStatus.error;
               AppToast.show(
                 context,
-                dataMsg,
+                plainMessage(dataMsg),
                 type: isError ? AppToastType.error : AppToastType.success,
               );
               context.read<DataManagementBloc>().add(
@@ -130,9 +153,16 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 ListView(
                   padding:
-                      modeTheme?.pagePadding.copyWith(top: 8, bottom: 80) ??
-                      kit.spacing.allMd.copyWith(bottom: 80),
+                      modeTheme?.pagePadding.copyWith(
+                        top: 8,
+                        bottom: context.endOfListPadding,
+                      ) ??
+                      kit.spacing.allMd.copyWith(
+                        bottom: context.endOfListPadding,
+                      ),
                   children: [
+                    const AccountSettingsSection(),
+                    const CloudBackupSection(),
                     AppearanceSettingsSection(
                       state: settingsState,
                       isLoading: isOverallLoading,
@@ -217,9 +247,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: 'Logout',
                         icon: const Icon(Icons.logout),
                         variant: UiVariant.destructive,
-                        onPressed: () {
-                          context.read<AuthBloc>().add(AuthLogoutRequested());
-                        },
+                        onPressed: () => _logOut(context),
                       ),
                     ),
                     AppGap.xl(context),
@@ -258,25 +286,63 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Logging out erases the device, so what is there is saved first.
+  Future<void> _logOut(BuildContext context) async {
+    final backup = context.read<CloudBackupCubit>();
+    final auth = context.read<AuthBloc>();
+    final settings = context.read<SettingsBloc>();
+    Future<bool?> ask(String title, String content, String confirm) =>
+        AppDialog.show<bool>(
+          context: context,
+          title: title,
+          content: content,
+          confirmLabel: confirm,
+          cancelLabel: 'Cancel',
+          isDestructive: true,
+          onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
+        );
+
+    final isOn = backup.state.isOn;
+    final confirmed = await ask(
+      'Log out?',
+      isOn
+          ? 'This device is erased. Your data is backed up first and comes '
+                'back when you sign in again.'
+          : 'This erases your transactions, budgets and goals from this '
+                'device. Turn on cloud backup first if you want to keep them.',
+      isOn ? 'Back up and log out' : 'Log out and erase',
+    );
+    if (confirmed != true) return;
+    if (isOn && !await backup.backUp()) {
+      if (!context.mounted) return;
+      final anyway = await ask(
+        'Not backed up',
+        'The latest changes could not be saved. Logging out now loses them.',
+        'Log out anyway',
+      );
+      if (anyway != true) return;
+    }
+    // Otherwise someone who began as a guest would stay one.
+    settings.add(const ResetSkipSetupFlag());
+    auth.add(AuthLogoutRequested());
+  }
+
   Future<String?> _promptForPassword(BuildContext context, String title) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
+    var password = '';
+    return showDialog<String>(
       context: context,
       builder: (ctx) => AppDialog(
         title: title,
         contentWidget: AppTextField(
-          controller: controller,
+          onChanged: (text) => password = text,
           obscureText: true,
           label: 'Password',
         ),
         confirmLabel: 'OK',
-        onConfirm: () => Navigator.of(ctx).pop(controller.text),
+        onConfirm: () => Navigator.of(ctx).pop(password),
         cancelLabel: 'Cancel',
         onCancel: () => Navigator.of(ctx).pop(),
       ),
     );
-    if (!context.mounted) return null;
-    controller.dispose();
-    return result;
   }
 }

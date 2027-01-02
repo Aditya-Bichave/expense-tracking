@@ -1,11 +1,14 @@
+import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_event.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
-import 'package:expense_tracker/ui_kit/components/buttons/app_fab.dart';
+import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 
 class NumpadScreen extends StatefulWidget {
@@ -38,6 +41,7 @@ class _NumpadScreenState extends State<NumpadScreen> {
         _amountStr = input;
       } else {
         if (input == '.' && _amountStr.contains('.')) return;
+        if (_amountStr.length >= 12) return;
         // Limit decimals to 2
         if (_amountStr.contains('.')) {
           final parts = _amountStr.split('.');
@@ -70,31 +74,59 @@ class _NumpadScreenState extends State<NumpadScreen> {
     final kit = context.kit;
 
     return AppScaffold(
-      appBar: const AppNavBar(title: 'Enter Amount', centerTitle: true),
+      appBar: AppNavBar(
+        title: 'Enter Amount',
+        centerTitle: true,
+        leading: CloseButton(
+          onPressed: () => Navigator.of(context).canPop()
+              ? Navigator.of(context).pop()
+              : context.go(RouteNames.dashboard),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
-            child: Center(
-              child: Text(
-                _amountStr,
-                style: kit.typography.display.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: kit.colors.primary,
+            child: Padding(
+              padding: kit.spacing.hLg,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      context.watch<SettingsBloc?>()?.state.currencySymbol ??
+                          '',
+                      style: kit.typography.title.copyWith(
+                        color: kit.colors.textSecondary,
+                      ),
+                    ),
+                    kit.spacing.wXs,
+                    Text(
+                      _amountStr,
+                      style: kit.typography.display.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: kit.colors.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
           _buildNumpad(context),
-          kit.spacing.gapLg,
+          // Below the keys: a floating button would lie on some of them.
+          Padding(
+            padding: kit.spacing.allLg,
+            child: AppButton(
+              onPressed: (double.tryParse(_amountStr) ?? 0) > 0
+                  ? widget.onNext
+                  : null,
+              label: 'Next',
+              isFullWidth: true,
+            ),
+          ),
         ],
-      ),
-      floatingActionButton: AppFAB(
-        onPressed: (double.tryParse(_amountStr) ?? 0) > 0
-            ? widget.onNext
-            : null,
-        label: 'Next',
-        icon: const Icon(Icons.arrow_forward),
-        extended: true,
       ),
     );
   }
@@ -131,12 +163,17 @@ class _NumpadScreenState extends State<NumpadScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: _handleBackspace,
+          onLongPress: () {
+            setState(() => _amountStr = '0');
+            _updateBloc();
+          },
           borderRadius: BridgeBorderRadius.circular(50),
           child: Center(
             child: Icon(
               Icons.backspace_outlined,
               color: kit.colors.textPrimary,
               size: 28,
+              semanticLabel: 'Delete the last digit',
             ),
           ),
         ),

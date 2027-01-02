@@ -8,27 +8,19 @@ import 'package:expense_tracker/features/accounts/domain/entities/asset_account.
 import 'package:expense_tracker/features/accounts/presentation/bloc/account_list/account_list_bloc.dart';
 import 'package:expense_tracker/features/accounts/presentation/widgets/account_card.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
-import 'package:toggle_switch/toggle_switch.dart'; // Import ToggleSwitch
 import 'package:expense_tracker/ui_bridge/bridge_circular_progress_indicator.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
-enum AccountViewType { assets, liabilities }
-
-class AccountsTabPage extends StatefulWidget {
+class AccountsTabPage extends StatelessWidget {
   const AccountsTabPage({super.key});
-
-  @override
-  State<AccountsTabPage> createState() => _AccountsTabPageState();
-}
-
-class _AccountsTabPageState extends State<AccountsTabPage> {
-  AccountViewType _selectedView = AccountViewType.assets;
 
   void _navigateToAccountDetail(BuildContext context, AssetAccount account) {
     log.info(
@@ -41,42 +33,10 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
     );
   }
 
-  void _showLiabilityComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text(
-            "Liability account features are under development.",
-          ),
-          backgroundColor: Theme.of(context).colorScheme.secondary,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    // IMPORTANT: Reset toggle back to Assets immediately AFTER showing snackbar
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        setState(() {
-          _selectedView = AccountViewType.assets;
-        });
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final modeTheme = context.modeTheme;
-
-    // Define gradient lists
-    final assetGradientList = [
-      theme.colorScheme.primaryContainer,
-      theme.colorScheme.primaryContainer.withValues(alpha: 0.7),
-    ];
-    final liabilityGradientList = [
-      theme.colorScheme.errorContainer.withValues(alpha: 0.7),
-      theme.colorScheme.errorContainer,
-    ];
 
     return BridgeScaffold(
       body: RefreshIndicator(
@@ -93,79 +53,18 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
         },
         child: ListView(
           padding:
-              modeTheme?.pagePadding.copyWith(top: 8, bottom: 80) ??
-              const EdgeInsets.only(top: 8.0, bottom: 80.0),
-          children: [
-            // Add ToggleSwitch
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 8.0,
-                horizontal: 16.0,
-              ),
-              child: Center(
-                child: ToggleSwitch(
-                  minWidth: 120.0,
-                  cornerRadius: 20.0,
-                  // --- FIX: Use activeBgColors ---
-                  activeBgColors: [assetGradientList, liabilityGradientList],
-                  // --- END FIX ---
-                  activeBgColor: null, // Must be null when using activeBgColors
-                  activeFgColor: _selectedView == AccountViewType.assets
-                      ? theme.colorScheme.onPrimaryContainer
-                      : theme.colorScheme.onErrorContainer,
-                  inactiveBgColor: theme.colorScheme.surfaceContainerHighest,
-                  inactiveFgColor: theme.colorScheme.onSurfaceVariant,
-                  initialLabelIndex: _selectedView == AccountViewType.assets
-                      ? 0
-                      : 1,
-                  totalSwitches: 2,
-                  labels: const ['Assets', 'Liabilities'],
-                  radiusStyle: true,
-                  onToggle: (index) {
-                    if (index != null) {
-                      final newView = index == 0
-                          ? AccountViewType.assets
-                          : AccountViewType.liabilities;
-                      if (_selectedView != newView) {
-                        if (newView == AccountViewType.liabilities) {
-                          _showLiabilityComingSoon(
-                            context,
-                          ); // Show message and revert
-                        } else {
-                          setState(() {
-                            _selectedView = newView;
-                          }); // Update state for Assets
-                        }
-                      }
-                    }
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Conditionally Show Asset/Liability Content
-            if (_selectedView == AccountViewType.assets)
-              _buildAssetContent(context, theme, modeTheme)
-            else
-              _buildLiabilityPlaceholder(context, theme),
-          ],
+              modeTheme?.pagePadding.copyWith(
+                top: 8,
+                bottom: context.endOfListPadding,
+              ) ??
+              EdgeInsets.only(top: 8.0, bottom: context.endOfListPadding),
+          children: [_buildAssetContent(context, theme, modeTheme)],
         ),
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'add_account_fab_sub',
-        tooltip: _selectedView == AccountViewType.assets
-            ? 'Add Asset Account'
-            : 'Add Liability Account',
-        onPressed: () {
-          if (_selectedView == AccountViewType.assets) {
-            context.pushNamed(RouteNames.addAccount);
-          } else {
-            _showLiabilityComingSoon(
-              context,
-            ); // Show coming soon if trying to add liability
-          }
-        }, // Unique tag
+        tooltip: 'Add Asset Account',
+        onPressed: () => context.pushNamed(RouteNames.addAccount),
         child: const Icon(Icons.add),
       ),
     );
@@ -195,7 +94,7 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
                 padding: context.space.allLg,
                 child: Center(
                   child: Text(
-                    'Error loading accounts: ${state.message}',
+                    'Error loading accounts: ${plainMessage(state.message)}',
                     style: BridgeTextStyle(color: theme.colorScheme.error),
                   ),
                 ),
@@ -304,71 +203,6 @@ class _AccountsTabPageState extends State<AccountsTabPage> {
               ),
             );
           },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLiabilityPlaceholder(BuildContext context, ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(title: 'Liabilities'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Total Liabilities:',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.disabledColor,
-                ),
-              ),
-              Text(
-                'N/A',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.disabledColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
-          child: Center(
-            child: Text(
-              'Liability accounts (Credit Cards, Loans) coming soon!',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        Padding(
-          // Button remains the same, but is effectively disabled by FAB logic now
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-          child: OutlinedButton.icon(
-            icon: Icon(Icons.add_circle_outline, color: theme.disabledColor),
-            label: Text(
-              'Add Liability Account',
-              style: BridgeTextStyle(color: theme.disabledColor),
-            ),
-            onPressed: () => _showLiabilityComingSoon(
-              context,
-            ), // Show message on button press too
-            style: OutlinedButton.styleFrom(
-              padding: context.space.vMd,
-              textStyle: theme.textTheme.labelLarge,
-              side: BorderSide(
-                color: theme.disabledColor.withValues(alpha: 0.5),
-              ),
-              minimumSize: const Size.fromHeight(45),
-            ),
-          ),
         ),
       ],
     );

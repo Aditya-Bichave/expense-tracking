@@ -122,42 +122,6 @@ abstract class AppLocalizations {
   /// **'Change Period Aggregation'**
   String get changePeriodAggregation;
 
-  /// No description provided for @security.
-  ///
-  /// In en, this message translates to:
-  /// **'Security'**
-  String get security;
-
-  /// No description provided for @appLock.
-  ///
-  /// In en, this message translates to:
-  /// **'App Lock'**
-  String get appLock;
-
-  /// No description provided for @appLockSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Require authentication on launch/resume'**
-  String get appLockSubtitle;
-
-  /// No description provided for @changePassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Change Password'**
-  String get changePassword;
-
-  /// No description provided for @disabledInDemoMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Disabled in Demo Mode'**
-  String get disabledInDemoMode;
-
-  /// No description provided for @featureComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Feature coming soon'**
-  String get featureComingSoon;
-
   /// No description provided for @expense.
   ///
   /// In en, this message translates to:
@@ -313,66 +277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contribution Date'**
   String get contributionDate;
-
-  /// No description provided for @accounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Accounts'**
-  String get accounts;
-
-  /// No description provided for @noAccountsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No accounts yet!'**
-  String get noAccountsYet;
-
-  /// No description provided for @addAccountEmptyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the \"+\" button below to add your first bank account, cash wallet, or other assets.'**
-  String get addAccountEmptyDescription;
-
-  /// No description provided for @addFirstAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Add First Account'**
-  String get addFirstAccount;
-
-  /// No description provided for @confirmDeletion.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Deletion'**
-  String get confirmDeletion;
-
-  /// No description provided for @deleteAccountConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete the account \"{accountName}\"?\\n\\nThis action might fail if there are existing transactions linked to this account.'**
-  String deleteAccountConfirmation(Object accountName);
-
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
-
-  /// No description provided for @errorLoadingAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading accounts'**
-  String get errorLoadingAccounts;
-
-  /// No description provided for @retry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get retry;
-
-  /// No description provided for @addAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Account'**
-  String get addAccount;
 }
 
 class _AppLocalizationsDelegate

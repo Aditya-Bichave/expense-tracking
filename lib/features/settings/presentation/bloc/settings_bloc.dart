@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:expense_tracker/core/constants/pref_keys.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/settings/domain/repositories/settings_repository.dart';
@@ -20,12 +22,21 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsRepository _settingsRepository;
   final DemoModeService _demoModeService;
 
+  final SharedPreferences? _prefs;
+
   SettingsBloc({
     required SettingsRepository settingsRepository,
     required DemoModeService demoModeService,
+    SharedPreferences? prefs,
   }) : _settingsRepository = settingsRepository,
        _demoModeService = demoModeService,
-       super(const SettingsState()) {
+       _prefs = prefs,
+       super(
+         // Known before the first frame, so a guest never sees the setup.
+         SettingsState(
+           setupSkipped: prefs?.getBool(PrefKeys.setupSkipped) ?? false,
+         ),
+       ) {
     on<LoadSettings>(_onLoadSettings);
     on<UpdateTheme>(_onUpdateTheme);
     on<UpdatePaletteIdentifier>(_onUpdatePaletteIdentifier);
@@ -40,6 +51,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   void _onSkipSetup(SkipSetup event, Emitter<SettingsState> emit) {
     log.info("[SettingsBloc] Skipping setup (marking as completed).");
+    _prefs?.setBool(PrefKeys.setupSkipped, true);
     emit(state.copyWith(setupSkipped: true));
   }
 
@@ -48,6 +60,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     Emitter<SettingsState> emit,
   ) {
     log.info("[SettingsBloc] Resetting skip setup flag.");
+    _prefs?.remove(PrefKeys.setupSkipped);
     emit(state.copyWith(setupSkipped: false));
   }
 
@@ -127,8 +140,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           appVersion: () => packageInfo != null
               ? '${packageInfo.version}+${packageInfo.buildNumber}'
               : null,
-          isInDemoMode: false,
-          setupSkipped: false,
         ),
       );
       log.info("[SettingsBloc] Emitted final loaded/error state.");
@@ -146,8 +157,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
               state.packageInfoStatus == PackageInfoStatus.loading
               ? 'Failed due to main settings error'
               : state.packageInfoError,
-          isInDemoMode: false,
-          setupSkipped: false,
         ),
       );
     }
@@ -285,6 +294,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             break;
           case UIMode.stitch:
             defaultPalette = AppTheme.stitchPalette1;
+            break;
+          case UIMode.glass:
+            defaultPalette = AppTheme.glassPulse;
             break;
         }
         log.info("[SettingsBloc] Saving default palette: $defaultPalette");

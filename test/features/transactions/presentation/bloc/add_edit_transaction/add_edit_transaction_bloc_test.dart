@@ -343,4 +343,92 @@ void main() {
       skip: 2,
     );
   });
+
+  group('editing', () {
+    SaveTransactionRequested save() => SaveTransactionRequested(
+      title: 'Dinner',
+      amount: 20,
+      date: DateTime(2024, 1, 2),
+      accountId: 'acc1',
+      category: tCategory,
+      notes: 'With Sam',
+    );
+
+    Future<void> edit(TransactionEntity original, {TransactionType? to}) async {
+      bloc.add(InitializeTransaction(initialTransaction: original));
+      if (to != null) bloc.add(TransactionTypeChanged(to));
+      await pumpEventQueue();
+      bloc.add(save());
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+
+    test('keeps what the form does not show, and saves the notes', () async {
+      when(
+        () => mockUpdateExpenseUseCase(any()),
+      ).thenAnswer((_) async => Right(tExpense));
+
+      await edit(
+        TransactionEntity.fromExpense(
+          tExpense.copyWith(
+            isRecurring: true,
+            merchantId: 'm1',
+            currency: 'EUR',
+            groupId: 'g1',
+            receiptUrl: 'r.jpg',
+          ),
+        ),
+      );
+
+      final saved =
+          (verify(() => mockUpdateExpenseUseCase(captureAny())).captured.single
+                  as UpdateExpenseParams)
+              .expense;
+      expect(saved.title, 'Dinner');
+      expect(saved.notes, 'With Sam');
+      expect(saved.isRecurring, isTrue);
+      expect(saved.merchantId, 'm1');
+      expect(saved.currency, 'EUR');
+      expect(saved.groupId, 'g1');
+      expect(saved.receiptUrl, 'r.jpg');
+    });
+
+    test('an expense turned into income leaves no expense behind', () async {
+      when(
+        () => mockAddIncomeUseCase(any()),
+      ).thenAnswer((_) async => Right(tIncome));
+      when(
+        () => mockExpenseRepository.purgeExpense('1'),
+      ).thenAnswer((_) async => const Right(null));
+
+      await edit(
+        TransactionEntity.fromExpense(tExpense),
+        to: TransactionType.income,
+      );
+
+      verify(() => mockAddIncomeUseCase(any())).called(1);
+      verify(() => mockExpenseRepository.purgeExpense('1')).called(1);
+      verifyNever(() => mockUpdateIncomeUseCase(any()));
+      expect(bloc.state.status, AddEditStatus.success);
+    });
+
+    test('never counts the amount twice if the old one stays', () async {
+      when(
+        () => mockAddExpenseUseCase(any()),
+      ).thenAnswer((_) async => Right(tExpense));
+      when(
+        () => mockIncomeRepository.purgeIncome('2'),
+      ).thenAnswer((_) async => const Left(CacheFailure('locked')));
+      when(
+        () => mockExpenseRepository.purgeExpense('2'),
+      ).thenAnswer((_) async => const Right(null));
+
+      await edit(
+        TransactionEntity.fromIncome(tIncome),
+        to: TransactionType.expense,
+      );
+
+      verify(() => mockExpenseRepository.purgeExpense('2')).called(1);
+      expect(bloc.state.status, AddEditStatus.error);
+    });
+  });
 }

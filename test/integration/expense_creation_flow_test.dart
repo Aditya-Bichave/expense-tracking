@@ -1,3 +1,7 @@
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'package:expense_tracker/features/add_expense/domain/logic/split_preview_engine.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
@@ -25,7 +29,22 @@ class MockImageCompressionService extends Mock
 
 class MockSplitPreviewEngine extends Mock implements SplitPreviewEngine {}
 
+class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
+
+class MockAssetAccountRepository extends Mock
+    implements AssetAccountRepository {}
+
 void main() {
+  final addPersonal = MockAddExpenseUseCase();
+  final accounts = MockAssetAccountRepository();
+  final tPersonal = Expense(
+    id: 'e',
+    title: 'Coffee',
+    amount: 50,
+    date: DateTime(2026),
+    accountId: 'cash',
+  );
+
   final sl = GetIt.instance;
 
   late MockAddExpenseRepository mockAddExpenseRepository;
@@ -41,6 +60,18 @@ void main() {
   });
 
   setUp(() async {
+    registerFallbackValue(AddExpenseParams(tPersonal));
+    when(() => addPersonal(any())).thenAnswer((_) async => Right(tPersonal));
+    when(() => accounts.getAssetAccounts()).thenAnswer(
+      (_) async => const Right([
+        AssetAccount(
+          id: 'cash',
+          name: 'Cash',
+          type: AssetType.cash,
+          currentBalance: 0,
+        ),
+      ]),
+    );
     await sl.reset();
 
     mockAddExpenseRepository = MockAddExpenseRepository();
@@ -69,6 +100,8 @@ void main() {
         imageCompressionService: mockImageCompressionService,
         supabase: mockSupabase,
         profileBox: mockProfileBox,
+        addExpense: addPersonal,
+        accountRepository: accounts,
       ),
     );
 
@@ -110,7 +143,7 @@ void main() {
       expect(find.text('50'), findsOneWidget);
 
       // Tap 'Next'
-      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // 2. Details Screen
@@ -120,17 +153,13 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Dinner');
       await tester.pump();
 
-      // Mock successful submission
-      when(
-        () => mockAddExpenseRepository.createExpense(any()),
-      ).thenAnswer((_) async => const Right(null));
-
       // Tap 'SAVE'
       await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
 
       // Verify submission called
-      verify(() => mockAddExpenseRepository.createExpense(any())).called(1);
+      verify(() => addPersonal(any())).called(1);
+      verifyNever(() => mockAddExpenseRepository.createExpense(any()));
 
       // Should have popped back (or handled success)
       // AddExpenseWizardView listener calls Navigator.pop(context) on success state if it's there

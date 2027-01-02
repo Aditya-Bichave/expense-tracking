@@ -12,21 +12,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/either_matchers.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockExpenseLocalDataSource extends Mock
     implements ExpenseLocalDataSource {}
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
 class _FakeExpenseModel extends Fake implements ExpenseModel {}
 
 void main() {
   late MockExpenseLocalDataSource dataSource;
   late MockCategoryRepository categoryRepository;
-  late MockSupabaseClient supabase;
   late ExpenseRepositoryImpl repository;
 
   const foodCategory = Category(
@@ -76,11 +72,9 @@ void main() {
   setUp(() {
     dataSource = MockExpenseLocalDataSource();
     categoryRepository = MockCategoryRepository();
-    supabase = MockSupabaseClient();
     repository = ExpenseRepositoryImpl(
       localDataSource: dataSource,
       categoryRepository: categoryRepository,
-      supabaseClient: supabase,
     );
   });
 

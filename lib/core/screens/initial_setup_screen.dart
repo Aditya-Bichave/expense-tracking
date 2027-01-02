@@ -2,13 +2,14 @@ import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/core/data/countries.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:expense_tracker/features/savings/presentation/widgets/money_orb.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:expense_tracker/ui_bridge/bridge_elevated_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_button.dart';
 import 'package:expense_tracker/ui_bridge/bridge_bottom_sheet.dart';
 import 'package:expense_tracker/ui_bridge/bridge_scaffold.dart';
+import 'package:expense_tracker/ui_kit/glass/liquid_glass.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 
 class InitialSetupScreen extends StatefulWidget {
@@ -20,16 +21,6 @@ class InitialSetupScreen extends StatefulWidget {
 
 class _InitialSetupScreenState extends State<InitialSetupScreen> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<SettingsBloc>().add(const ResetSkipSetupFlag());
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settingsBloc = context.watch<SettingsBloc>();
@@ -39,96 +30,85 @@ class _InitialSetupScreenState extends State<InitialSetupScreen> {
     return BridgeScaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(32.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                Icons.savings_outlined,
-                size: 80,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Welcome to Spend Savvy!',
-                style: theme.textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Track your expenses, manage budgets, and achieve your financial goals.',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 48),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.language),
-                label: Text(
-                  currentCountry != null
-                      ? 'Currency: ${currentCountry.name} (${currentCountry.currencySymbol})'
-                      : 'Select Currency',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.onPrimary,
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SafeArea(
+                  bottom: false,
+                  child: Center(
+                    child: MoneyOrb(
+                      level: 0.62,
+                      size: 168,
+                      semanticLabel: 'Savings filling up',
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  padding: context.space.vLg,
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
+                const SizedBox(height: 32),
+                GlassEntrance(
+                  child: Text(
+                    'Spend today.\nStill save.',
+                    style: context.kit.typography.display,
+                  ),
                 ),
-                onPressed: () => _showCurrencyPicker(context),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                icon: Icon(Icons.explore_outlined),
-                label: Text('Explore Demo Mode'),
-                style: OutlinedButton.styleFrom(
-                  padding: context.space.vMd,
-                  side: BorderSide(color: theme.colorScheme.primary),
-                  foregroundColor: theme.colorScheme.primary,
+                const SizedBox(height: 12),
+                GlassEntrance(
+                  index: 1,
+                  child: Text(
+                    'See what’s safe to spend, catch what’s leaking, and '
+                    'split the rest with friends.',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  log.info("[InitialSetup] Demo Mode button tapped.");
-                  context.read<SettingsBloc>().add(const EnterDemoMode());
-                  context.go(RouteNames.dashboard);
-                },
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(child: Divider()),
-                  Padding(padding: context.space.hLg, child: Text("OR")),
-                  Expanded(child: Divider()),
-                ],
-              ),
-              SizedBox(height: 16),
-              BridgeElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  padding: context.space.vMd,
-                  backgroundColor: theme.colorScheme.secondaryContainer,
-                  foregroundColor: theme.colorScheme.onSecondaryContainer,
+                const SizedBox(height: 32),
+                GlassEntrance(
+                  index: 2,
+                  child: FilledButton(
+                    onPressed: () => context.go(RouteNames.login),
+                    child: const Text('Sign Up / Log In'),
+                  ),
                 ),
-                onPressed: () {
-                  context.go(RouteNames.login);
-                },
-                child: const Text('Sign Up / Log In'),
-              ),
-              const SizedBox(height: 24),
-              BridgeTextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: theme.colorScheme.onSurfaceVariant,
+                const SizedBox(height: 12),
+                GlassEntrance(
+                  index: 3,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      log.info('[InitialSetup] Demo Mode button tapped.');
+                      context.read<SettingsBloc>().add(const EnterDemoMode());
+                      context.go(RouteNames.dashboard);
+                    },
+                    child: const Text('Explore Demo Mode'),
+                  ),
                 ),
-                onPressed: () {
-                  log.info("[InitialSetup] Skip button tapped.");
-                  context.read<SettingsBloc>().add(const SkipSetup());
-                  context.go(RouteNames.dashboard);
-                },
-                child: const Text('Skip for Now'),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    BridgeTextButton(
+                      onPressed: () {
+                        log.info('[InitialSetup] Skip button tapped.');
+                        context.read<SettingsBloc>().add(const SkipSetup());
+                        context.go(RouteNames.dashboard);
+                      },
+                      child: const Text('Skip for Now'),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.language_rounded, size: 20),
+                      label: Text(
+                        currentCountry != null
+                            ? 'Currency: ${currentCountry.name} (${currentCountry.currencySymbol})'
+                            : 'Select Currency',
+                      ),
+                      onPressed: () => _showCurrencyPicker(context),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -136,11 +116,12 @@ class _InitialSetupScreenState extends State<InitialSetupScreen> {
   }
 
   void _showCurrencyPicker(BuildContext context) {
+    final bloc = context.read<SettingsBloc>();
     bridgeShowModalBottomSheet(
       context: context,
       builder: (builderContext) {
         return BlocProvider.value(
-          value: BlocProvider.of<SettingsBloc>(context),
+          value: bloc,
           child: const CurrencyPickerSheet(),
         );
       },

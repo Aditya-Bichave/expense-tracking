@@ -78,7 +78,7 @@ void main() {
         expect(result, isA<Left<Failure, void>>());
         result.fold((l) {
           expect(l, isA<ServerFailure>());
-          expect(l.message, 'Exception: error');
+          expect(l.message, 'Something went wrong. Please try again.');
         }, (r) => fail('Expected Left'));
       },
     );
@@ -116,7 +116,7 @@ void main() {
         expect(result, isA<Left<Failure, void>>());
         result.fold((l) {
           expect(l, isA<ServerFailure>());
-          expect(l.message, 'Exception: error');
+          expect(l.message, 'Something went wrong. Please try again.');
         }, (r) => fail('Expected Left'));
       },
     );
@@ -147,7 +147,7 @@ void main() {
         expect(result, isA<Left<Failure, AuthResponse>>());
         result.fold((l) {
           expect(l, isA<ServerFailure>());
-          expect(l.message, 'Exception: error');
+          expect(l.message, 'Something went wrong. Please try again.');
         }, (r) => fail('Expected Left'));
       },
     );
@@ -189,7 +189,7 @@ void main() {
         expect(result, isA<Left<Failure, AuthResponse>>());
         result.fold((l) {
           expect(l, isA<ServerFailure>());
-          expect(l.message, 'Exception: error');
+          expect(l.message, 'Something went wrong. Please try again.');
         }, (r) => fail('Expected Left'));
       },
     );
@@ -332,6 +332,84 @@ void main() {
 
       expect(result, stream);
       verify(() => mockRemoteDataSource.authStateChanges).called(1);
+    });
+  });
+
+  group('other ways in', () {
+    test('passes each request on and returns its answer', () async {
+      final response = MockAuthResponse();
+      when(
+        () => mockRemoteDataSource.signInWithPassword(
+          email: 'a@b.co',
+          password: 'pw',
+        ),
+      ).thenAnswer((_) async => response);
+      when(
+        () => mockRemoteDataSource.signUpWithPassword(
+          email: 'a@b.co',
+          password: 'pw',
+        ),
+      ).thenAnswer((_) async => response);
+      when(
+        () => mockRemoteDataSource.sendPasswordReset(email: 'a@b.co'),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockRemoteDataSource.updatePassword('pw'),
+      ).thenAnswer((_) async {});
+
+      expect(
+        await repository.signInWithPassword('a@b.co', 'pw'),
+        Right<Failure, AuthResponse>(response),
+      );
+      expect(
+        await repository.signUpWithPassword('a@b.co', 'pw'),
+        Right<Failure, AuthResponse>(response),
+      );
+      expect((await repository.sendPasswordReset('a@b.co')).isRight(), isTrue);
+      expect((await repository.updatePassword('pw')).isRight(), isTrue);
+    });
+
+    test('a provider page that does not open is a failure', () async {
+      when(
+        () => mockRemoteDataSource.signInWithProvider(OAuthProvider.google),
+      ).thenAnswer((_) async => true);
+      when(
+        () => mockRemoteDataSource.signInWithProvider(OAuthProvider.apple),
+      ).thenAnswer((_) async => false);
+      expect(
+        (await repository.signInWithProvider(OAuthProvider.google)).isRight(),
+        isTrue,
+      );
+      expect(
+        (await repository.signInWithProvider(OAuthProvider.apple)).isLeft(),
+        isTrue,
+      );
+    });
+  });
+
+  group('deleteAccount', () {
+    setUp(() {
+      when(() => mockRemoteDataSource.signOut()).thenAnswer((_) async {});
+      when(
+        () => mockDataManagement.clearAllData(),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => mockSecureStorage.clearUserCredentials(),
+      ).thenAnswer((_) async {});
+    });
+
+    test('erases the device once the account is gone', () async {
+      when(() => mockRemoteDataSource.deleteAccount()).thenAnswer((_) async {});
+      expect((await repository.deleteAccount()).isRight(), isTrue);
+      verify(() => mockRemoteDataSource.signOut()).called(1);
+      verify(() => mockDataManagement.clearAllData()).called(1);
+    });
+
+    test('keeps everything if the server refuses', () async {
+      when(() => mockRemoteDataSource.deleteAccount()).thenThrow(Exception());
+      expect((await repository.deleteAccount()).isLeft(), isTrue);
+      verifyNever(() => mockRemoteDataSource.signOut());
+      verifyNever(() => mockDataManagement.clearAllData());
     });
   });
 }

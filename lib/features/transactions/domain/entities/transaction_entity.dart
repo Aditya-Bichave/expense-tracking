@@ -70,7 +70,7 @@ class TransactionEntity extends Equatable {
       date: expense.date,
       category: expense.category,
       accountId: expense.accountId,
-      notes: null, // Expenses don't have notes in current model
+      notes: expense.notes,
       status: expense.status,
       confidenceScore: expense.confidenceScore,
       isRecurring: expense.isRecurring,

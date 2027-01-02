@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/goals/domain/entities/goal_status.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source.dart';
@@ -29,10 +30,11 @@ class GoalContributionRepositoryImpl implements GoalContributionRepository {
       final contributions = await contributionDataSource
           .getContributionsForGoal(goalId);
       // 2. Calculate sum
-      final double newTotalSaved = contributions.fold(
-        0.0,
-        (sum, c) => sum + c.amount,
-      );
+      // Rounded, or 0.7 and 0.1 make a little less than a goal of 0.8.
+      final newTotalSaved =
+          (contributions.fold<double>(0, (sum, c) => sum + c.amount) * 1000)
+              .round() /
+          1000;
       log.fine("[ContributionRepo] Calculated new total saved: $newTotalSaved");
       // 3. Get the GoalModel
       final goalModel = await goalDataSource.getGoalById(goalId);
@@ -46,6 +48,9 @@ class GoalContributionRepositoryImpl implements GoalContributionRepository {
         );
       }
       // 4. Update the GoalModel's cache field
+      final isNoLongerAchieved =
+          goalModel.statusIndex == GoalStatus.achieved.index &&
+          newTotalSaved < goalModel.targetAmount;
       final updatedGoalModel = GoalModel(
         id: goalModel.id,
         name: goalModel.name,
@@ -53,9 +58,11 @@ class GoalContributionRepositoryImpl implements GoalContributionRepository {
         targetDate: goalModel.targetDate,
         iconName: goalModel.iconName,
         description: goalModel.description,
-        statusIndex: goalModel.statusIndex,
+        statusIndex: isNoLongerAchieved
+            ? GoalStatus.active.index
+            : goalModel.statusIndex,
         createdAt: goalModel.createdAt,
-        achievedAt: goalModel.achievedAt,
+        achievedAt: isNoLongerAchieved ? null : goalModel.achievedAt,
         totalSavedCache: newTotalSaved, // Update the cache
       );
       // 5. Save the updated GoalModel

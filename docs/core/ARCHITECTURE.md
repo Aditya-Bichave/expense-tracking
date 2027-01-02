@@ -1,7 +1,7 @@
 # System Architecture
 
 ## Overview
-Expense Tracker is a **local-first, offline-capable** financial application built with Flutter. It prioritizes instant UI response by writing to a local database (Hive) first, then synchronizing with the backend (Supabase) in the background.
+Financial OS is a **local-first, offline-capable** financial application built with Flutter. It prioritizes instant UI response by writing to a local database (Hive) first, then synchronizing with the backend (Supabase) in the background.
 
 ## Module Structure
 The codebase follows a **Feature-First** architecture:
@@ -30,8 +30,12 @@ The system uses a sophisticated **Local-First Sync Strategy**:
 
 ### Key Components
 *   **Hive**: NoSQL local database. Used for fast reads and offline storage.
-*   **Supabase**: PostgreSQL backend. Handles Auth, RLS, and backup.
+*   **Supabase**: PostgreSQL backend. Handles sign-in, groups, billing and cloud backup.
 *   **GetIt**: Dependency Injection.
+
+### What goes to the server
+*   **Groups and their expenses** sync through the outbox as described above.
+*   **Personal entries** stay on the device. If cloud backup is on, `lib/features/cloud_backup` saves complete copies to `user_backups` through the `save_backup` function. If another device saved a newer copy in the meantime, the function refuses and the person chooses which copy to keep.
 
 ## Navigation
 *   **Library**: `go_router`.

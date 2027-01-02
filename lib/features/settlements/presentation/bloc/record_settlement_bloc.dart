@@ -1,122 +1,65 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/core/auth/auth_session_service.dart';
-import 'package:expense_tracker/core/services/image_compression_service.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_event.dart';
+import 'package:expense_tracker/features/settlements/presentation/bloc/record_settlement_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import 'record_settlement_event.dart';
-import 'record_settlement_state.dart';
-
+/// Records one payment. It needs the server, which checks who owes whom, so it
+/// is not queued while offline.
 class RecordSettlementBloc
-    extends Bloc<RecordSettlementEvent, RecordSettlementState> {
-  final SupabaseClient supabase;
-  final AuthSessionService authSessionService;
-  final ImageCompressionService imageCompressionService;
-  final _log = Logger('RecordSettlementBloc');
-  final Uuid _uuid = const Uuid();
-
+    extends Bloc<SubmitSettlement, RecordSettlementState> {
   RecordSettlementBloc({
     required this.supabase,
     required this.authSessionService,
-    required this.imageCompressionService,
-    required double initialAmount,
-  }) : super(RecordSettlementState(amount: initialAmount)) {
-    on<AmountChanged>(_onAmountChanged);
-    on<NoteChanged>(_onNoteChanged);
-    on<ImageAttached>(_onImageAttached);
-    on<RemoveImage>(_onRemoveImage);
-    on<SubmitSettlement>(_onSubmitSettlement);
-    on<ConfirmReturnedFromUpi>(_onConfirmReturnedFromUpi);
+    required this.amount,
+  }) : super(const RecordSettlementState()) {
+    on<SubmitSettlement>(_onSubmit);
   }
 
-  void _onAmountChanged(
-    AmountChanged event,
-    Emitter<RecordSettlementState> emit,
-  ) {
-    emit(state.copyWith(amount: event.amount, status: FormStatus.editing));
-  }
+  final SupabaseClient supabase;
+  final AuthSessionService authSessionService;
+  final double amount;
+  final _log = Logger('RecordSettlementBloc');
 
-  void _onNoteChanged(NoteChanged event, Emitter<RecordSettlementState> emit) {
-    emit(state.copyWith(note: event.note, status: FormStatus.editing));
-  }
+  // The same for every attempt. If the server saved the payment but its answer
+  // got lost, trying again must not record it twice.
+  final String _id = const Uuid().v4();
+  static const _alreadyExists = '23505';
 
-  void _onImageAttached(
-    ImageAttached event,
-    Emitter<RecordSettlementState> emit,
-  ) {
-    emit(
-      state.copyWith(attachedImage: event.image, status: FormStatus.editing),
-    );
-  }
-
-  void _onRemoveImage(RemoveImage event, Emitter<RecordSettlementState> emit) {
-    emit(state.copyWith(clearImage: true, status: FormStatus.editing));
-  }
-
-  void _onConfirmReturnedFromUpi(
-    ConfirmReturnedFromUpi event,
-    Emitter<RecordSettlementState> emit,
-  ) {
-    emit(state.copyWith(waitingForUpiConfirmation: true));
-  }
-
-  Future<void> _onSubmitSettlement(
+  Future<void> _onSubmit(
     SubmitSettlement event,
     Emitter<RecordSettlementState> emit,
   ) async {
-    if (state.status == FormStatus.processing) return;
-
-    emit(
-      state.copyWith(
-        status: FormStatus.processing,
-        clearError: true,
-        waitingForUpiConfirmation: false,
-      ),
-    );
-
+    if (state.status == FormStatus.processing ||
+        state.status == FormStatus.success) {
+      return;
+    }
+    emit(const RecordSettlementState(FormStatus.processing));
     try {
-      final currentUser = authSessionService.currentUser;
-      if (currentUser == null) {
-        throw Exception('User not logged in');
-      }
-
-      String? proofUrl;
-
-      if (state.attachedImage != null) {
-        try {
-          final compressedXFile = await imageCompressionService.compressImage(
-            state.attachedImage!.path,
-          );
-          if (compressedXFile != null) {
-            // Storage rules grant access by the group id in the first folder.
-            final path = '${event.groupId}/${_uuid.v4()}.jpg';
-            await supabase.storage
-                .from('settlement_proofs')
-                .uploadBinary(path, await compressedXFile.readAsBytes());
-            proofUrl = path;
-          }
-        } catch (e, s) {
-          _log.severe('Failed to compress or upload image: $e\n$s');
-        }
-      }
-
+      final user = authSessionService.currentUser;
+      if (user == null) throw const AuthException('Not signed in');
       await supabase.from('settlements').insert({
+        'id': _id,
         'group_id': event.groupId,
-        'from_user_id': currentUser.id,
+        'from_user_id': user.id,
         'to_user_id': event.receiverId,
-        'amount': state.amount,
+        'amount': amount,
         'currency': event.currency,
-        'note': state.note,
-        'proof_url': proofUrl,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
       });
-
-      emit(state.copyWith(status: FormStatus.success));
+      emit(const RecordSettlementState(FormStatus.success));
     } catch (e, s) {
+      if (e is PostgrestException && e.code == _alreadyExists) {
+        emit(const RecordSettlementState(FormStatus.success));
+        return;
+      }
       _log.severe('Failed to record settlement: $e\n$s');
       emit(
-        state.copyWith(status: FormStatus.failure, errorMessage: e.toString()),
+        const RecordSettlementState(
+          FormStatus.failure,
+          'Could not save the payment. Check your internet and try again.',
+        ),
       );
     }
   }

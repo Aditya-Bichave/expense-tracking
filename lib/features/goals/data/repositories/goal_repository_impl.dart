@@ -160,14 +160,15 @@ class GoalRepositoryImpl implements GoalRepository {
       DateTime? newAchievedAt;
 
       final isAchieved = currentTotalSaved >= goal.targetAmount;
-      if (isAchieved) {
+      if (goal.status == GoalStatus.archived) {
+        // Correcting an archived goal does not bring it back.
+        newStatus = GoalStatus.archived;
+        newAchievedAt = currentAchievedAt;
+      } else if (isAchieved) {
         newStatus = GoalStatus.achieved;
         newAchievedAt = currentAchievedAt ?? DateTime.now();
       } else {
-        // If goal isn't achieved, keep archived status if explicitly set
-        newStatus = goal.status == GoalStatus.archived
-            ? GoalStatus.archived
-            : GoalStatus.active;
+        newStatus = GoalStatus.active;
         newAchievedAt = null; // Clear achieved timestamp if no longer achieved
       }
 

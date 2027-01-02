@@ -187,7 +187,7 @@ class _GoalFormState extends State<GoalForm> {
               size: 28,
             ),
             title: const Text('Goal Icon'),
-            subtitle: Text(_selectedIconName ?? 'Default'),
+            subtitle: const Text('Tap to choose another'),
             trailing: const Icon(Icons.arrow_drop_down),
             onTap: () => _showIconPicker(context),
           ),

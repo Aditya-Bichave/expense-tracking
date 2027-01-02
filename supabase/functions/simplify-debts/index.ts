@@ -29,6 +29,7 @@ serve(
       my_net_balance:
         balances.find((balance) => balance.user_id === user.id)?.net_balance ?? 0,
       simplified_debts: simplifyDebts(balances),
+      members: balances.map(({ user_id, user_name }) => ({ user_id, user_name })),
     }
   }),
 )

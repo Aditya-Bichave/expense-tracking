@@ -32,3 +32,7 @@ class DeepLinkManualEntry extends DeepLinkEvent {
   @override
   List<Object?> get props => [token];
 }
+
+class _PasswordRecoveryStarted extends DeepLinkEvent {
+  const _PasswordRecoveryStarted();
+}

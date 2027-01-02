@@ -111,23 +111,6 @@ abstract class QuantumConfigs {
       AssetKeys.catCrypto: AppAssets.qComIconCategory,
       AssetKeys.catInvestment: AppAssets.qComIconChart,
     },
-    illustrations: {
-      AssetKeys.illuEmptyTransactions: AppAssets.qIlluEmptyTransactions,
-      'empty_dark_sky': AppAssets.qIlluEmptyDarkSky, // Keep specific if used
-      AssetKeys.illuEmptyAddFirst: AppAssets.qIlluEmptyAddFirst,
-      AssetKeys.illuEmptyFilter: AppAssets.qIlluEmptyTransactions,
-    },
-    charts: {
-      AssetKeys.chartBarTemplate: AppAssets.qChartBarTemplate,
-      AssetKeys.chartProgressExpense: AppAssets.qChartProgressExpense,
-      AssetKeys.chartProgressIncome: AppAssets.qChartProgressIncome,
-      AssetKeys.chartPieCategory: AppAssets.qChartPieCategory,
-      AssetKeys.chartStatWidgetFrame: AppAssets.qChartStatWidgetFrame,
-      // Map other generic chart keys if needed
-      AssetKeys.chartBalanceIndicator:
-          AppAssets.qChartProgressIncome, // Example mapping
-    },
-    nodeAssets: {}, // No nodes
   );
 
   static final _p1Assets = _baseAssets.copyWith(fabGlow: AppAssets.qP1FabGlow);

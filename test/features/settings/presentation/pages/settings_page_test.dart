@@ -16,8 +16,10 @@ import 'package:expense_tracker/features/settings/presentation/widgets/general_s
 import 'package:expense_tracker/features/settings/presentation/widgets/help_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/legal_settings_section.dart';
 import 'package:expense_tracker/features/settings/presentation/widgets/security_settings_section.dart';
+import 'package:expense_tracker/features/subscription/presentation/subscription_cubit.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
+import 'package:expense_tracker/features/cloud_backup/presentation/cloud_backup_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,12 @@ class MockDataManagementBloc
     extends MockBloc<DataManagementEvent, DataManagementState>
     implements DataManagementBloc {}
 
+class _MockSubscriptionCubit extends MockCubit<SubscriptionState>
+    implements SubscriptionCubit {}
+
+class _MockBackup extends MockCubit<CloudBackupState>
+    implements CloudBackupCubit {}
+
 class _FakeSettingsEvent extends Fake implements SettingsEvent {}
 
 class _FakeDataManagementEvent extends Fake implements DataManagementEvent {}
@@ -44,7 +52,7 @@ class _FakeDataManagementEvent extends Fake implements DataManagementEvent {}
 class _FakeAuthEvent extends Fake implements AuthEvent {}
 
 /// A url_launcher platform that reports every launch attempt as refused, which
-/// is what drives the "Could not launch" toast.
+/// is what drives the "Could not open" toast.
 class _RefusingUrlLauncher extends Fake
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform {
@@ -59,6 +67,8 @@ void main() {
   late MockSettingsBloc settingsBloc;
   late MockDataManagementBloc dataBloc;
   late MockAuthBloc authBloc;
+  late _MockSubscriptionCubit subscription;
+  late _MockBackup backup;
 
   setUpAll(() {
     registerFallbackValue(_FakeSettingsEvent());
@@ -83,6 +93,10 @@ void main() {
     settingsBloc = MockSettingsBloc();
     dataBloc = MockDataManagementBloc();
     authBloc = MockAuthBloc();
+    subscription = _MockSubscriptionCubit();
+    backup = _MockBackup();
+    when(() => backup.state).thenReturn(const CloudBackupState());
+    when(() => subscription.state).thenReturn(const SubscriptionState());
 
     when(() => authBloc.state).thenReturn(AuthInitial());
     when(
@@ -105,6 +119,8 @@ void main() {
         BlocProvider<SettingsBloc>.value(value: settingsBloc),
         BlocProvider<DataManagementBloc>.value(value: dataBloc),
         BlocProvider<AuthBloc>.value(value: authBloc),
+        BlocProvider<SubscriptionCubit>.value(value: subscription),
+        BlocProvider<CloudBackupCubit>.value(value: backup),
       ],
     );
   }
@@ -137,7 +153,11 @@ void main() {
       expect(find.byType(AppearanceSettingsSection), findsOneWidget);
       expect(find.byType(GeneralSettingsSection), findsOneWidget);
       expect(find.byType(SecuritySettingsSection), findsOneWidget);
-      expect(find.byType(DataManagementSettingsSection), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byType(DataManagementSettingsSection),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
     });
 
     testWidgets('renders the remaining sections once scrolled into view', (
@@ -154,7 +174,7 @@ void main() {
       ]) {
         await tester.scrollUntilVisible(
           finder,
-          400,
+          150,
           scrollable: find.byType(Scrollable).first,
         );
         expect(finder, findsOneWidget);
@@ -319,7 +339,7 @@ void main() {
   });
 
   group('SettingsPage external links', () {
-    // Regression: the failure toast used to read a bare "Could not launch "
+    // Regression: the failure toast used to read a bare "Could not open "
     // with the URL dropped by the same lost interpolation as the error toasts.
     testWidgets('a refused launch names the URL it could not open', (
       tester,
@@ -336,18 +356,19 @@ void main() {
         400,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(helpCentre);
+      await tester.pumpAndSettle();
       await tester.tap(helpCentre);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Could not launch ${ExternalUrls.help}'),
-        findsOneWidget,
-      );
+      expect(find.text('Could not open ${ExternalUrls.help}'), findsOneWidget);
     });
   });
 
   group('SettingsPage actions', () {
-    testWidgets('logout dispatches AuthLogoutRequested', (tester) async {
+    testWidgets('logout asks first, because it erases the device', (
+      tester,
+    ) async {
       await pumpPage(tester);
 
       final logoutButton = find.widgetWithText(AppButton, 'Logout');
@@ -357,9 +378,73 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(logoutButton);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      verifyNever(() => authBloc.add(any()));
 
+      await tester.tap(find.text('Log out and erase'));
+      await tester.pumpAndSettle();
       verify(() => authBloc.add(AuthLogoutRequested())).called(1);
+      expect(find.text('Log out and erase'), findsNothing);
+    });
+
+    testWidgets('logout backs up first, and asks again if that fails', (
+      tester,
+    ) async {
+      when(
+        () => backup.state,
+      ).thenReturn(const CloudBackupState(isSignedIn: true, isOn: true));
+      when(() => backup.backUp()).thenAnswer((_) async => false);
+      await pumpPage(tester);
+      final logoutButton = find.widgetWithText(AppButton, 'Logout');
+      await tester.scrollUntilVisible(
+        logoutButton,
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(logoutButton);
+      await tap(find.text('Back up and log out'));
+      await tap(find.text('Cancel'));
+      verifyNever(() => authBloc.add(any()));
+
+      when(() => backup.backUp()).thenAnswer((_) async => true);
+      await tap(logoutButton);
+      await tap(find.text('Back up and log out'));
+      verify(() => authBloc.add(AuthLogoutRequested())).called(1);
+    });
+
+    testWidgets('guests see no account to delete', (tester) async {
+      await pumpPage(tester);
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Delete account'), findsNothing);
+    });
+
+    testWidgets('an account is deleted only after typing DELETE', (
+      tester,
+    ) async {
+      when(
+        () => subscription.state,
+      ).thenReturn(const SubscriptionState(isSignedIn: true));
+      await pumpPage(tester);
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+
+      final confirm = find.widgetWithText(TextButton, 'Delete account');
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      verifyNever(() => authBloc.add(any()));
+
+      await tester.enterText(find.byType(TextField), 'DELETE');
+      await tester.pump();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      verify(
+        () => authBloc.add(const AuthAccountDeletionRequested()),
+      ).called(1);
     });
   });
 }

@@ -4,12 +4,6 @@
   "comparePeriod": "Compare Period",
   "hideComparison": "Hide Comparison",
   "changePeriodAggregation": "Change Period Aggregation",
-  "security": "Security",
-  "appLock": "App Lock",
-  "appLockSubtitle": "Require authentication on launch/resume",
-  "changePassword": "Change Password",
-  "disabledInDemoMode": "Disabled in Demo Mode",
-  "featureComingSoon": "Feature coming soon",
   "expense": "Expense",
   "income": "Income",
   "description": "Description",
@@ -35,21 +29,5 @@
   "selectEndDate": "Select End Date",
   "numberOfOccurrences": "Number of Occurrences",
   "save": "Save",
-  "contributionDate": "Contribution Date",
-  "accounts": "Accounts",
-  "noAccountsYet": "No accounts yet!",
-  "addAccountEmptyDescription": "Tap the \"+\" button below to add your first bank account, cash wallet, or other assets.",
-  "addFirstAccount": "Add First Account",
-  "confirmDeletion": "Confirm Deletion",
-  "deleteAccountConfirmation": "Are you sure you want to delete the account \"{accountName}\"?\\n\\nThis action might fail if there are existing transactions linked to this account.",
-  "@deleteAccountConfirmation": {
-    "placeholders": {
-      "accountName": {}
-    }
-  },
-  "delete": "Delete",
-  "errorLoadingAccounts": "Error loading accounts",
-  "retry": "Retry",
-  "addAccount": "Add Account"
+  "contributionDate": "Contribution Date"
 }
-

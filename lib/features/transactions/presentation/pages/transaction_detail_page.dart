@@ -64,7 +64,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       context,
       title: "Confirm Deletion",
       content:
-          'Are you sure you want to permanently delete this ${_transaction!.type.name}:\n"${_transaction!.title}"?',
+          'Delete "${_transaction!.title}"? It stays in the trash for 30 days.',
       confirmText: "Delete",
       confirmColor: context.kit.colors.danger,
     );

@@ -213,33 +213,4 @@ class ExpenseModel extends HiveObject {
       _$ExpenseModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$ExpenseModelToJson(this);
-
-  /// Converts the model to the JSON payload required by the 'create_expense_transaction' RPC.
-  Map<String, dynamic> toRpcJson() {
-    return {
-      'p_group_id': groupId,
-      'p_created_by': createdBy,
-      'p_amount_total': amount,
-      'p_currency': currency,
-      'p_description': title,
-      'p_category_id': categoryId,
-      'p_expense_date': date.toIso8601String(),
-      'p_notes': notes,
-      'p_receipt_url': receiptUrl, // Pass receipt URL
-      'p_client_generated_id': clientGeneratedId, // Pass idempotency key
-      'p_payers': payers
-          .map((p) => {'user_id': p.userId, 'amount_paid': p.amountPaid})
-          .toList(),
-      'p_splits': splits
-          .map(
-            (s) => {
-              'user_id': s.userId,
-              'share_type': s.shareType.value,
-              'share_value': s.shareValue,
-              'computed_amount': s.computedAmount,
-            },
-          )
-          .toList(),
-    };
-  }
 }

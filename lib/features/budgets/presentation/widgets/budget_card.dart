@@ -212,8 +212,10 @@ class BudgetCard extends StatelessWidget {
           // Progress Bar & Amounts
           _buildProgressBar(context, modeTheme, uiMode),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Two long amounts go under each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
             children: [
               Text(
                 'Spent: ${CurrencyFormatter.format(budgetStatus.amountSpent, currency)}',

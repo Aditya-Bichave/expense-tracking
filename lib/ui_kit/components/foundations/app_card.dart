@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/ui_kit/glass/liquid_glass.dart';
 import 'dart:ui';
 
 class AppCard extends StatelessWidget {
@@ -27,6 +29,17 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kit = context.kit;
     final modeTheme = context.modeTheme;
+
+    if (context.isGlassMode) {
+      return LiquidGlass(
+        margin: margin ?? EdgeInsets.zero,
+        padding: padding ?? kit.spacing.allMd,
+        borderRadius: kit.radii.card,
+        tint: color,
+        onTap: onTap,
+        child: child,
+      );
+    }
 
     // Determine effective style from props or theme
     final isGlass = glass || (modeTheme?.cardStyle == CardStyle.glass);

@@ -179,3 +179,29 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit: \`${{ github.event.workflow_run.head_sha || github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- URL: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # The address users open, not the one Vercel just printed: that one can sit
+      # behind a login. Comparing the bundle catches a deploy that succeeded but
+      # did not reach the domain.
+      - name: Check that the site serves this build
+        if: env.TASK == 'deploy'
+        env:
+          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+        run: |
+          set -euo pipefail
+          site="${ALLOWED_ORIGINS%%,*}"
+          if [[ -z "$site" ]]; then
+            echo "::warning title=Site not checked::The variable ALLOWED_ORIGINS is not set."
+            exit 0
+          fi
+          expected=$(sha256sum build/web/main.dart.js | cut -d' ' -f1)
+          for attempt in {1..10}; do
+            actual=$(curl -fsSL --max-time 30 "$site/main.dart.js?check=$attempt" | sha256sum | cut -d' ' -f1) || actual=""
+            if [[ "$actual" == "$expected" ]]; then
+              echo "- Checked: $site serves this build" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$site does not serve the build that was just deployed."
+          exit 1

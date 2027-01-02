@@ -1,3 +1,5 @@
+import 'package:expense_tracker/core/events/data_change_event.dart';
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
@@ -80,11 +82,23 @@ class TrashBinBloc extends Bloc<TrashBinEvent, TrashBinState> {
   ) async {
     if (event.type == TrashItemType.expense) {
       final res = await expenseRepository.restoreExpense(event.id);
-      res.fold((l) => emit(TrashBinError(l.message)), (_) => add(LoadTrash()));
+      res.fold(
+        (l) => emit(TrashBinError(l.message)),
+        (_) => _restored(DataChangeType.expense),
+      );
     } else {
       final res = await incomeRepository.restoreIncome(event.id);
-      res.fold((l) => emit(TrashBinError(l.message)), (_) => add(LoadTrash()));
+      res.fold(
+        (l) => emit(TrashBinError(l.message)),
+        (_) => _restored(DataChangeType.income),
+      );
     }
+  }
+
+  /// A restored entry counts again in lists, balances and budgets.
+  void _restored(DataChangeType type) {
+    publishDataChangedEvent(type: type, reason: DataChangeReason.added);
+    add(LoadTrash());
   }
 
   Future<void> _onPurgeItem(

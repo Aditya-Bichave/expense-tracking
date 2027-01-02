@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/services/downloader_service.dart';
@@ -183,4 +184,42 @@ void main() {
       expect(result.isLeft(), isTrue);
     },
   );
+
+  for (final (what, error, type) in [
+    ('the system dialog', PlatformException(code: 'io'), BackupFailure),
+    ('a full disk', const FileSystemException('full'), FileSystemFailure),
+    ('anything else', StateError('x'), BackupFailure),
+  ]) {
+    test('a backup stopped by $what is reported', () async {
+      when(() => mockDataManagementRepository.getAllDataForBackup()).thenAnswer(
+        (_) async => Right(
+          AllData(
+            accounts: const [],
+            expenses: const [],
+            incomes: const [],
+            categories: const [],
+          ),
+        ),
+      );
+      when(
+        () => mockFilePickerService.saveFile(
+          dialogTitle: any(named: 'dialogTitle'),
+          fileName: any(named: 'fileName'),
+          bytes: any(named: 'bytes'),
+          mimeType: any(named: 'mimeType'),
+        ),
+      ).thenThrow(error);
+
+      final result = await useCase(const BackupParams('password'));
+      expect(result.fold((f) => f.runtimeType, (_) => null), type);
+    });
+  }
+
+  test('a backup whose data cannot be read is reported', () async {
+    when(
+      () => mockDataManagementRepository.getAllDataForBackup(),
+    ).thenThrow(StateError('x'));
+    final result = await useCase(const BackupParams('password'));
+    expect(result.fold((f) => f.runtimeType, (_) => null), BackupFailure);
+  });
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:expense_tracker/core/events/data_change_event.dart';
 import 'package:expense_tracker/core/services/clock.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/auth/session_cubit.dart';
@@ -7,6 +10,7 @@ import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/core/utils/e2e_ready.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/features/deep_link/presentation/bloc/deep_link_bloc.dart';
+import 'package:expense_tracker/features/recurring_transactions/domain/services/transaction_generation_service.dart';
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
 import 'package:expense_tracker/router.dart';
@@ -73,6 +77,20 @@ class _RootAppState extends State<RootApp> with WidgetsBindingObserver {
     final backgrounded = now.difference(pausedAt);
     if (backgrounded >= _sessionRevalidateAfter) {
       context.read<SessionCubit>().checkSession();
+      unawaited(_bookDueRecurringTransactions());
+    }
+  }
+
+  /// An app that stays open for days still has to book what falls due.
+  Future<void> _bookDueRecurringTransactions() async {
+    if (!sl.isRegistered<TransactionGenerationService>()) return;
+    try {
+      await sl<TransactionGenerationService>().run();
+      for (final type in [DataChangeType.expense, DataChangeType.income]) {
+        publishDataChangedEvent(type: type, reason: DataChangeReason.added);
+      }
+    } catch (e, s) {
+      log.severe('Booking due recurring transactions failed: $e\n$s');
     }
   }
 
@@ -145,6 +163,17 @@ class _DeepLinkListener extends StatelessWidget {
         AppRouter.router.go('${RouteNames.groups}/$groupId');
       case DeepLinkError(:final message):
         _showMessage(context, message);
+      case DeepLinkPasswordRecovery():
+        // After the redirects that signing in sets off.
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => AppRouter.router.push(RouteNames.newPassword),
+        );
+      case DeepLinkSignInFailed():
+        _showMessage(
+          context,
+          'That link has expired or was already used. Please try again.',
+        );
+        AppRouter.router.go(RouteNames.login);
       default:
         break;
     }

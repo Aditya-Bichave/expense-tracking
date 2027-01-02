@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/categories/domain/repositories/category_repository.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/services/demo_mode_service.dart';
 import 'package:expense_tracker/features/goals/data/datasources/goal_contribution_local_data_source_impl.dart';
@@ -11,6 +12,7 @@ import 'package:expense_tracker/core/utils/logger.dart';
 
 import 'package:expense_tracker/core/events/data_change_event.dart';
 
+import 'package:expense_tracker/core/di/service_configurations/savings_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/settings_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/data_management_dependencies.dart';
 import 'package:expense_tracker/core/di/service_configurations/categories_dependencies.dart';
@@ -204,6 +206,7 @@ Future<void> initLocator({
     RecurringTransactionsDependencies.register();
 
     AuthDependencies.register();
+    SavingsDependencies.register();
     ProfileDependencies.register();
     SyncDependencies.register();
     GroupsDependencies.register();
@@ -218,10 +221,32 @@ Future<void> initLocator({
   log.info("Service Locator initialization complete.");
 }
 
+/// After a restore: every screen has to read its data again.
+void publishAllDataReplaced() {
+  const types = [
+    DataChangeType.category,
+    DataChangeType.account,
+    DataChangeType.expense,
+    DataChangeType.income,
+    DataChangeType.budget,
+    DataChangeType.goal,
+    DataChangeType.goalContribution,
+    DataChangeType.recurringRule,
+  ];
+  for (final type in types) {
+    publishDataChangedEvent(type: type, reason: DataChangeReason.updated);
+  }
+}
+
 void publishDataChangedEvent({
   required DataChangeType type,
   required DataChangeReason reason,
 }) {
+  // Listeners read the categories again at once, so a kept copy goes first.
+  if ((type == DataChangeType.category || type == DataChangeType.system) &&
+      sl.isRegistered<CategoryRepository>()) {
+    sl<CategoryRepository>().invalidateCache();
+  }
   if (sl.isRegistered<StreamController<DataChangedEvent>>(
     instanceName: 'dataChangeController',
   )) {

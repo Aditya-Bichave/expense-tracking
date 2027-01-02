@@ -1,6 +1,6 @@
 @echo off
 REM =============================================================================
-REM  run_e2e.bat - Local E2E test runner for FinancialOS
+REM  run_e2e.bat - Local E2E test runner for Financial OS
 REM  Usage: run_e2e.bat [--skip-build] [--headed] [--ui] [spec-file]
 REM =============================================================================
 

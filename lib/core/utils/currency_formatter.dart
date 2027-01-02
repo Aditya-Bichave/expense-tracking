@@ -2,21 +2,27 @@ import 'package:intl/intl.dart';
 
 class CurrencyFormatter {
   static final Map<String, Map<String, NumberFormat>> _cache = {};
+  static final _isoCode = RegExp(r'^[A-Z]{3}$');
 
   /// Formats a double amount into a currency string.
   ///
   /// Uses the provided [currencySymbol] if not null, otherwise defaults to '$'.
   /// Uses the specified [locale] for formatting rules (e.g., decimal separators).
-  /// Defaults to 'en_US' locale.
+  /// Without one, rupees are grouped the Indian way (₹1,00,000.00) and
+  /// everything else the American way.
   static String format(
     double amount,
     String? currencySymbol, {
-    String locale = 'en_US',
+    String? locale,
   }) {
     // Handle null or empty symbol - default to '$'
     final symbolToUse = (currencySymbol == null || currencySymbol.isEmpty)
         ? '\$'
         : currencySymbol;
+    // Groups store a code such as INR, where settings store the symbol.
+    final code = _isoCode.hasMatch(symbolToUse) ? symbolToUse : null;
+    locale ??= symbolToUse == '₹' || code == 'INR' ? 'en_IN' : 'en_US';
+    final decimalDigits = symbolToUse == '¥' ? 0 : 2; // the yen has no cents
 
     try {
       var localeCache = _cache[locale];
@@ -27,11 +33,13 @@ class CurrencyFormatter {
 
       var currencyFormat = localeCache[symbolToUse];
       if (currencyFormat == null) {
-        currencyFormat = NumberFormat.currency(
-          locale: locale,
-          symbol: symbolToUse, // Use the selected or default symbol
-          decimalDigits: 2, // Standard 2 decimal places for currency
-        );
+        currencyFormat = code != null
+            ? NumberFormat.simpleCurrency(locale: locale, name: code)
+            : NumberFormat.currency(
+                locale: locale,
+                symbol: symbolToUse,
+                decimalDigits: decimalDigits,
+              );
         localeCache[symbolToUse] = currencyFormat;
       }
 
@@ -39,7 +47,7 @@ class CurrencyFormatter {
     } catch (e) {
       // Fallback in case of intl error (e.g., invalid locale)
       // Consider logging this error
-      return "$symbolToUse${amount.toStringAsFixed(2)}";
+      return "$symbolToUse${amount.toStringAsFixed(decimalDigits)}";
     }
   }
 }

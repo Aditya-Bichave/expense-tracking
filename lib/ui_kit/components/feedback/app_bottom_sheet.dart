@@ -15,6 +15,7 @@ class AppBottomSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<T>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: isScrollControlled,
       backgroundColor: Colors.transparent,
       builder: (context) => AppBottomSheet(title: title, child: child),

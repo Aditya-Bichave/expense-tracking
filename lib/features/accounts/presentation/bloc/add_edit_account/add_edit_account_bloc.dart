@@ -64,7 +64,15 @@ class AddEditAccountBloc
       id: event.existingAccountId ?? _uuid.v4(),
       name: event.name,
       type: event.type,
-      initialBalance: event.initialBalance,
+      // The form shows the balance of today. What changed there is added to the
+      // opening balance, so that saving an unchanged form changes nothing.
+      initialBalance: switch (state.initialAccount) {
+        final old? when isEditing =>
+          (event.initialBalance - old.currentBalance).abs() < 0.005
+              ? old.initialBalance
+              : old.initialBalance + event.initialBalance - old.currentBalance,
+        _ => event.initialBalance,
+      },
       currentBalance: currentBalance,
     );
 

@@ -4,7 +4,7 @@ This project uses a layered testing approach to ensure reliability and performan
 
 ## 1. Unit Tests (`test/`)
 *   **Purpose**: Verify business logic (Blocs, UseCases, Repositories).
-*   **Coverage**: High (~80% mandated by CI).
+*   **Coverage**: High (90% of the whole app and of changed lines, both checked by CI).
 *   **Framework**: `flutter_test`, `bloc_test`, `mocktail`.
 *   **Command**: `flutter test`
 
@@ -15,7 +15,7 @@ This project uses a layered testing approach to ensure reliability and performan
 
 ### Running Coverage
 Before pushing, ensure your changes meet the coverage requirements:
-1.  **Diff Coverage**: 80% (Lines changed in your PR).
+1.  **Diff Coverage**: 90% (Lines changed in your PR).
 2.  **Total Coverage**: 35% (Entire project).
 
 Run the local check script:

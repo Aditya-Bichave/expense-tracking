@@ -24,10 +24,6 @@ class ChangeGranularity extends SpendingTimeReportEvent {
   List<Object?> get props => [granularity];
 }
 
-class ToggleTimeComparison extends SpendingTimeReportEvent {
-  const ToggleTimeComparison();
-}
-
 // Internal event for filter changes
 class _FilterChanged extends SpendingTimeReportEvent {
   const _FilterChanged();

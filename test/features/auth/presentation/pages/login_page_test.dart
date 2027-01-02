@@ -3,6 +3,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_state.dart';
 import 'package:expense_tracker/features/auth/presentation/pages/login_page.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,11 +11,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:go_router/go_router.dart';
 import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
+
+class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
+    implements SettingsBloc {}
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 void main() {
   late MockAuthBloc mockAuthBloc;
+  late MockSettingsBloc settingsBloc;
 
   setUpAll(() {
     registerFallbackValue(const AuthLoginRequested(''));
@@ -23,48 +29,105 @@ void main() {
 
   setUp(() {
     mockAuthBloc = MockAuthBloc();
+    settingsBloc = MockSettingsBloc();
+    when(
+      () => settingsBloc.state,
+    ).thenReturn(const SettingsState(selectedCountryCode: 'IN'));
     when(() => mockAuthBloc.state).thenReturn(AuthInitial());
     when(() => mockAuthBloc.stream).thenAnswer((_) => const Stream.empty());
   });
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      home: BlocProvider<AuthBloc>.value(
-        value: mockAuthBloc,
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: mockAuthBloc),
+          BlocProvider<SettingsBloc>.value(value: settingsBloc),
+        ],
         child: const LoginPage(),
       ),
     );
   }
 
+  Future<void> pump(WidgetTester tester, {bool phone = false}) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpAndSettle();
+    if (phone) {
+      await tester.tap(find.text('Phone'));
+      await tester.pumpAndSettle();
+    }
+  }
+
   group('LoginPage', () {
-    testWidgets('renders login page with tabs and correct initial state', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      expect(find.text('Login / Sign Up'), findsOneWidget);
-      expect(find.text('Phone'), findsOneWidget);
-      expect(find.text('Email'), findsOneWidget);
+    testWidgets('switches between email and phone', (tester) async {
+      await pump(tester);
+      expect(find.text('Email Address'), findsOneWidget);
+      expect(find.text('Send OTP'), findsNothing);
+
+      await tester.tap(find.text('Phone'));
+      await tester.pumpAndSettle();
+      expect(find.text('Email Address'), findsNothing);
       expect(find.text('Send OTP'), findsOneWidget);
     });
 
-    testWidgets('switches between phone and email tabs', (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest());
+    testWidgets('signs in with Google and Apple', (tester) async {
+      await pump(tester);
+      for (final provider in [OAuthProvider.google, OAuthProvider.apple]) {
+        await tester.tap(find.byKey(ValueKey('login_${provider.name}')));
+        verify(
+          () => mockAuthBloc.add(AuthProviderRequested(provider)),
+        ).called(1);
+      }
+    });
 
-      // Initially in Phone tab
-      expect(find.text('Phone Number'), findsOneWidget);
-      expect(find.text('Email Address'), findsNothing);
+    testWidgets('signs in, and signs up with a long enough password', (
+      tester,
+    ) async {
+      await pump(tester);
+      final password = find.byKey(const ValueKey('login_password'));
+      await tester.enterText(find.byType(AppTextField).first, 'a@b.co');
+      await tester.enterText(password, 'short');
+      await tester.tap(find.text('Sign in'));
+      verify(
+        () => mockAuthBloc.add(const AuthPasswordSubmitted('a@b.co', 'short')),
+      ).called(1);
 
-      // Switch to Email tab
-      await tester.tap(find.text('Email'));
+      await tester.tap(find.text('Create an account'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Create account'));
+      await tester.pump();
+      verifyNever(
+        () => mockAuthBloc.add(
+          const AuthPasswordSubmitted('a@b.co', 'short', createAccount: true),
+        ),
+      );
+      await tester.enterText(password, 'long enough');
+      await tester.tap(find.text('Create account'));
+      verify(
+        () => mockAuthBloc.add(
+          const AuthPasswordSubmitted(
+            'a@b.co',
+            'long enough',
+            createAccount: true,
+          ),
+        ),
+      ).called(1);
+    });
 
-      expect(find.text('Phone Number'), findsNothing);
-      expect(find.text('Email Address'), findsOneWidget);
+    testWidgets('sends a reset link', (tester) async {
+      await pump(tester);
+      await tester.enterText(find.byType(AppTextField).first, 'a@b.co');
+      await tester.tap(find.text('Forgot password?'));
+      verify(
+        () => mockAuthBloc.add(const AuthPasswordResetRequested('a@b.co')),
+      ).called(1);
     });
 
     group('Phone Login Formatting', () {
       testWidgets('submits with default country code (+91)', (tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
+        await pump(tester, phone: true);
 
         await tester.enterText(find.byType(AppTextField).first, '1234567890');
         await tester.tap(find.text('Send OTP'));
@@ -76,7 +139,7 @@ void main() {
       });
 
       testWidgets('strips leading zero from local number', (tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
+        await pump(tester, phone: true);
 
         await tester.enterText(find.byType(AppTextField).first, '09876543210');
         await tester.tap(find.text('Send OTP'));
@@ -88,7 +151,7 @@ void main() {
       });
 
       testWidgets('uses manual plus code (+1) correctly', (tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
+        await pump(tester, phone: true);
 
         await tester.enterText(find.byType(AppTextField).first, '+15551234567');
         await tester.tap(find.text('Send OTP'));
@@ -100,7 +163,7 @@ void main() {
       });
 
       testWidgets('shows error toast for invalid phone number', (tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
+        await pump(tester, phone: true);
 
         // Enter invalid phone
         await tester.enterText(find.byType(AppTextField).first, '12');
@@ -122,9 +185,7 @@ void main() {
     });
 
     testWidgets('submits email login', (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.tap(find.text('Email'));
-      await tester.pumpAndSettle();
+      await pump(tester);
 
       await tester.enterText(
         find.byType(AppTextField).first,
@@ -141,9 +202,7 @@ void main() {
     });
 
     testWidgets('shows error toast for invalid email', (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.tap(find.text('Email'));
-      await tester.pumpAndSettle();
+      await pump(tester);
 
       // Enter invalid email
       await tester.enterText(find.byType(AppTextField).first, 'invalid-email');

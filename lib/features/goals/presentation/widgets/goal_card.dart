@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/reports/data/reports/period_comparison.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/utils/currency_formatter.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
@@ -21,12 +22,12 @@ class GoalCard extends StatelessWidget {
     if (goal.targetDate == null || goal.isAchieved || goal.targetAmount <= 0) {
       return '';
     }
-    final now = DateTime.now();
-    final targetDate = goal.targetDate!;
-    if (targetDate.isBefore(now)) {
+    // The target date itself is still a day to save on.
+    final daysRemaining =
+        Bucket.day.unitsBefore(goal.targetDate!, DateTime.now()) + 1;
+    if (daysRemaining <= 0) {
       return goal.totalSaved >= goal.targetAmount ? '' : 'Target date passed!';
     }
-    final daysRemaining = targetDate.difference(now).inDays;
     final amountNeeded = (goal.targetAmount - goal.totalSaved).clamp(
       0.0,
       double.infinity,

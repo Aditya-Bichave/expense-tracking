@@ -46,7 +46,8 @@ class StitchGoalsList extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 140,
+          // The cards grow with the text size set on the phone.
+          height: MediaQuery.textScalerOf(context).scale(140),
           child: ListView.separated(
             padding: EdgeInsets.symmetric(horizontal: kit.spacing.lg),
             scrollDirection: Axis.horizontal,
@@ -108,6 +109,8 @@ class StitchGoalsList extends StatelessWidget {
                     fontSize: 10,
                     color: kit.colors.textSecondary,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

@@ -71,7 +71,10 @@ class AppColors {
   /// Using tertiary as a proxy if not defined specifically, or hardcoded fallback.
   /// Ideally, the ColorScheme should have custom extensions for these,
   /// but for now we map to standard slots or fixed colors if needed.
-  Color get success => Colors.green.shade600; // Customizable later
+  /// Light on dark surfaces and dark on light ones, so amounts stay legible.
+  Color get success => _scheme.brightness == Brightness.dark
+      ? Colors.green.shade300
+      : Colors.green.shade800;
 
   /// Semantic Warning (Orange/Yellow-ish).
   Color get warn => Colors.orange.shade700;
@@ -81,5 +84,4 @@ class AppColors {
 
   // --- Alpha Helpers ---
   Color get overlay => _scheme.shadow.withValues(alpha: 0.1);
-  Color get barrier => _scheme.scrim.withValues(alpha: 0.5);
 }

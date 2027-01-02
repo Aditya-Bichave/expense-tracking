@@ -3,6 +3,7 @@ import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/reports/domain/helpers/csv_export_helper.dart'; // Import helper
 import 'package:expense_tracker/features/reports/presentation/widgets/report_filter_controls.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
 import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
@@ -53,7 +54,7 @@ class ReportPageWrapper extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: AppText(
-              "CSV Export Failed: ${failure.message}",
+              "CSV Export Failed: ${plainMessage(failure.message)}",
               color: kit.colors.onError,
             ),
             backgroundColor: kit.colors.error,
@@ -68,18 +69,14 @@ class ReportPageWrapper extends StatelessWidget {
           final exportHelper = sl<CsvExportHelper>();
           final fileName =
               '${title.toLowerCase().replaceAll(' ', '_')}_export_${DateTime.now().toIso8601String().split('T').first}.csv';
-          await exportHelper.saveCsvFile(
-            context: context,
+          final message = await exportHelper.saveCsvFile(
             csvData: csvData,
             fileName: fileName,
           );
-          if (!context.mounted) return;
+          if (!context.mounted || message == null) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: AppText(
-                "CSV export successful!",
-                color: kit.colors.onPrimary,
-              ),
+              content: AppText(message, color: kit.colors.onPrimary),
               backgroundColor: kit.colors.success,
             ),
           );
@@ -89,7 +86,7 @@ class ReportPageWrapper extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: AppText(
-                "Error saving CSV: $e",
+                plainMessage(e is Failure ? e.message : null),
                 color: kit.colors.onError,
               ),
               backgroundColor: kit.colors.error,
@@ -125,19 +122,7 @@ class ReportPageWrapper extends StatelessWidget {
             tooltip: "Export Report",
             color: kit.colors.surfaceContainer,
             onSelected: (String result) {
-              if (result == 'csv') {
-                _handleExportCSV(context);
-              } else if (result == 'pdf') {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: AppText(
-                      "PDF Export (Coming Soon)",
-                      color: kit.colors.onPrimary,
-                    ),
-                    backgroundColor: kit.colors.primary,
-                  ),
-                );
-              }
+              if (result == 'csv') _handleExportCSV(context);
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               if (onExportCSV != null)
@@ -152,24 +137,6 @@ class ReportPageWrapper extends StatelessWidget {
                     contentPadding: const EdgeInsets.only(),
                   ),
                 ),
-              PopupMenuItem<String>(
-                value: 'pdf',
-                enabled: false,
-                child: BridgeListTile(
-                  // Use textSecondary or textPrimary with opacity since textDisabled doesn't exist
-                  leading: Icon(
-                    Icons.picture_as_pdf_outlined,
-                    color: kit.colors.textSecondary.withValues(alpha: 0.5),
-                  ),
-                  title: Text(
-                    'Export as PDF (Soon)',
-                    style: kit.typography.body.copyWith(
-                      color: kit.colors.textSecondary.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.only(),
-                ),
-              ),
             ],
           ),
         ],

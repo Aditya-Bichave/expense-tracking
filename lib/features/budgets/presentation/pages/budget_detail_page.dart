@@ -18,6 +18,7 @@ import 'package:expense_tracker/features/transactions/domain/entities/transactio
 import 'package:expense_tracker/features/transactions/domain/usecases/get_transactions_usecase.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/logger.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,6 +43,9 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
   BudgetWithStatus? _budgetWithStatus;
   List<TransactionEntity> _relevantTransactions = [];
   bool _isLoading = true;
+
+  /// Opened by a link, the page can be there before the budgets are.
+  bool _waitsForBudgets = false;
   String? _error;
   StreamSubscription? _budgetSubscription;
   DateTime _selectedMonth = DateTime(
@@ -66,7 +70,11 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
   }
 
   void _handleBudgetStateChange(BudgetListState state) {
-    if (!mounted || _isLoading) return;
+    if (!mounted || _isLoading && !_waitsForBudgets) return;
+    if (_waitsForBudgets) {
+      _loadData();
+      return;
+    }
 
     final shouldReload = state.budgetsWithStatus.any(
       (bws) => bws.budget.id == widget.budgetId,
@@ -98,6 +106,11 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
           .firstWhereOrNull((bws) => bws.budget.id == widget.budgetId)
           ?.budget;
     }
+    _waitsForBudgets =
+        budgetEntity == null &&
+        budgetListState.status != BudgetListStatus.success &&
+        budgetListState.status != BudgetListStatus.error;
+    if (_waitsForBudgets) return;
     if (budgetEntity == null) {
       log.severe(
         "[BudgetDetail] Cannot load details: Budget ID ${widget.budgetId} not found in loaded state.",
@@ -262,7 +275,7 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
           child: Padding(
             padding: context.space.allLg,
             child: Text(
-              _error ?? "Budget could not be loaded.",
+              plainMessage(_error, "Budget could not be loaded."),
               style: BridgeTextStyle(color: theme.colorScheme.error),
             ),
           ),

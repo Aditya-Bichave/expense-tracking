@@ -3,6 +3,8 @@ import 'package:expense_tracker/core/di/service_locator.dart';
 import 'package:expense_tracker/core/utils/app_dialogs.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/bloc/recurring_list/recurring_list_bloc.dart';
 import 'package:expense_tracker/features/recurring_transactions/presentation/widgets/recurring_rule_list_item.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -25,14 +27,19 @@ class RecurringRuleListPage extends StatelessWidget {
               return const Center(child: BridgeCircularProgressIndicator());
             }
             if (state is RecurringListError) {
-              return Center(child: Text('Error: ${state.message}'));
+              return Center(
+                child: Text('Error: ${plainMessage(state.message)}'),
+              );
             }
             if (state is RecurringListLoaded) {
               if (state.rules.isEmpty) {
                 return const Center(child: Text('No recurring rules found.'));
               }
               return ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 80),
+                padding: EdgeInsets.only(
+                  top: 8,
+                  bottom: context.endOfListPadding,
+                ),
                 itemCount: state.rules.length,
                 itemBuilder: (context, index) {
                   final rule = state.rules[index];
@@ -66,6 +73,9 @@ class RecurringRuleListPage extends StatelessWidget {
                     },
                     child: RecurringRuleListItem(
                       rule: rule,
+                      onPauseResume: () => context
+                          .read<RecurringListBloc>()
+                          .add(PauseResumeRule(rule.id)),
                       onTap: () {
                         context.push(
                           '${RouteNames.recurring}/${RouteNames.editRecurring}/${rule.id}',
@@ -82,6 +92,8 @@ class RecurringRuleListPage extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'add_recurring_fab',
+        tooltip: 'Add Recurring Transaction',
         onPressed: () {
           context.push('${RouteNames.recurring}/${RouteNames.addRecurring}');
         },

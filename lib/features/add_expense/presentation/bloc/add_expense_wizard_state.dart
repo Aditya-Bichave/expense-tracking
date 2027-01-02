@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/features/add_expense/domain/models/add_expense_enums.dart';
 import 'package:expense_tracker/features/add_expense/domain/models/payer_model.dart';
@@ -22,6 +23,10 @@ class AddExpenseWizardState extends Equatable {
   final bool isUploadingReceipt;
   final DateTime expenseDate;
   final String notes;
+
+  /// Where a personal expense is paid from. Group expenses have none.
+  final List<AssetAccount> accounts;
+  final String? accountId;
 
   // Screen 3: Splits
   final SplitMode splitMode;
@@ -49,6 +54,8 @@ class AddExpenseWizardState extends Equatable {
     this.isUploadingReceipt = false,
     required this.expenseDate,
     this.notes = '',
+    this.accounts = const [],
+    this.accountId,
     this.splitMode = SplitMode.equal,
     this.payers = const [],
     this.splits = const [],
@@ -73,6 +80,8 @@ class AddExpenseWizardState extends Equatable {
     bool? isUploadingReceipt,
     DateTime? expenseDate,
     String? notes,
+    List<AssetAccount>? accounts,
+    String? accountId,
     SplitMode? splitMode,
     List<PayerModel>? payers,
     List<SplitModel>? splits,
@@ -83,20 +92,28 @@ class AddExpenseWizardState extends Equatable {
     String? transactionId,
     String? currency,
     bool clearError = false,
+    bool clearGroup = false,
+    bool clearReceipt = false,
   }) {
     return AddExpenseWizardState(
       amountTotal: amountTotal ?? this.amountTotal,
       description: description ?? this.description,
       categoryId: categoryId ?? this.categoryId,
       selectedCategory: selectedCategory ?? this.selectedCategory,
-      groupId: groupId ?? this.groupId,
-      selectedGroup: selectedGroup ?? this.selectedGroup,
+      groupId: clearGroup ? null : groupId ?? this.groupId,
+      selectedGroup: clearGroup ? null : selectedGroup ?? this.selectedGroup,
       groupMembers: groupMembers ?? this.groupMembers,
-      receiptLocalPath: receiptLocalPath ?? this.receiptLocalPath,
-      receiptCloudUrl: receiptCloudUrl ?? this.receiptCloudUrl,
+      receiptLocalPath: clearReceipt
+          ? null
+          : receiptLocalPath ?? this.receiptLocalPath,
+      receiptCloudUrl: clearReceipt
+          ? null
+          : receiptCloudUrl ?? this.receiptCloudUrl,
       isUploadingReceipt: isUploadingReceipt ?? this.isUploadingReceipt,
       expenseDate: expenseDate ?? this.expenseDate,
       notes: notes ?? this.notes,
+      accounts: accounts ?? this.accounts,
+      accountId: accountId ?? this.accountId,
       splitMode: splitMode ?? this.splitMode,
       payers: payers ?? this.payers,
       splits: splits ?? this.splits,
@@ -120,7 +137,7 @@ class AddExpenseWizardState extends Equatable {
       'p_currency': currency,
       'p_description': description,
       'p_category_id': categoryId,
-      'p_expense_date': expenseDate.toIso8601String(),
+      'p_expense_date': expenseDate.toUtc().toIso8601String(),
       'p_notes': notes,
       'p_receipt_url': receiptCloudUrl, // New Field
       'p_payers': [for (final e in payers) e.toJson()],
@@ -142,6 +159,8 @@ class AddExpenseWizardState extends Equatable {
     isUploadingReceipt,
     expenseDate,
     notes,
+    accounts,
+    accountId,
     splitMode,
     payers,
     splits,

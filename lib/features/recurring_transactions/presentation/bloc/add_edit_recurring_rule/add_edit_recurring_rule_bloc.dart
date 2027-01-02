@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_schedule.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:expense_tracker/core/di/service_locator.dart';
@@ -94,8 +95,8 @@ class AddEditRecurringRuleBloc
     emit(
       state.copyWith(
         transactionType: event.transactionType,
-        categoryId: null,
-        selectedCategory: null,
+        // Expense categories do not fit an income, and the other way round.
+        clearCategory: event.transactionType != state.transactionType,
       ),
     );
   }
@@ -215,6 +216,29 @@ class AddEditRecurringRuleBloc
       return;
     }
 
+    final problem = switch (state) {
+      _ when state.interval < 1 => 'Repeat every 1 or more.',
+      _
+          when state.endConditionType == EndConditionType.afterOccurrences &&
+              (state.totalOccurrences ?? 0) < 1 =>
+        'Enter how many times this should repeat.',
+      _
+          when state.endConditionType == EndConditionType.onDate &&
+              state.endDate == null =>
+        'Please select an end date.',
+      _
+          when state.endConditionType == EndConditionType.onDate &&
+              DateUtils.dateOnly(
+                state.endDate!,
+              ).isBefore(DateUtils.dateOnly(state.startDate)) =>
+        'The end date is before the start date.',
+      _ => null,
+    };
+    if (problem != null) {
+      emit(state.copyWith(status: FormStatus.failure, errorMessage: problem));
+      return;
+    }
+
     final startDateTime = DateTime(
       state.startDate.year,
       state.startDate.month,
@@ -223,7 +247,7 @@ class AddEditRecurringRuleBloc
       state.startTime?.minute ?? 0,
     );
 
-    final ruleToSave = RecurringRule(
+    final draft = RecurringRule(
       id: state.isEditMode ? state.initialRule!.id : uuid.v4(),
       description: event.description, // Use fresh data from the event
       amount: amount, // Use the newly parsed amount
@@ -239,12 +263,34 @@ class AddEditRecurringRuleBloc
       endDate: state.endDate,
       totalOccurrences: state.totalOccurrences,
       status: state.isEditMode ? state.initialRule!.status : RuleStatus.active,
-      nextOccurrenceDate: state.isEditMode
+      // Until the first one is booked the start date still decides.
+      nextOccurrenceDate:
+          state.isEditMode && state.initialRule!.occurrencesGenerated > 0
           ? state.initialRule!.nextOccurrenceDate
           : startDateTime,
       occurrencesGenerated: state.isEditMode
           ? state.initialRule!.occurrencesGenerated
           : 0,
+    );
+
+    final from = draft.occurrencesGenerated > 0
+        ? DateTime(
+            draft.nextOccurrenceDate.year,
+            draft.nextOccurrenceDate.month,
+            draft.nextOccurrenceDate.day,
+            startDateTime.hour,
+            startDateTime.minute,
+          )
+        : startDateTime;
+    final next = draft.firstOccurrenceFrom(from);
+    final ruleToSave = draft.copyWith(
+      nextOccurrenceDate: next,
+      // One that had ended goes on if its end was moved.
+      status:
+          draft.status == RuleStatus.completed &&
+              draft.runsOn(next, draft.occurrencesGenerated)
+          ? RuleStatus.active
+          : draft.status,
     );
 
     final result = state.isEditMode

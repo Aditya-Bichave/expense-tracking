@@ -4,6 +4,8 @@ import 'package:expense_tracker/core/constants/route_names.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/features/budgets/presentation/bloc/budget_list/budget_list_bloc.dart';
 import 'package:expense_tracker/features/budgets/presentation/widgets/budget_card.dart';
+import 'package:expense_tracker/ui_kit/glass/aurora_background.dart';
+import 'package:expense_tracker/core/error/plain_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -34,7 +36,7 @@ class BudgetsSubTab extends StatelessWidget {
               child: Padding(
                 padding: context.space.allXl,
                 child: Text(
-                  "Error loading budgets: ${state.errorMessage ?? 'Unknown error'}",
+                  "Error loading budgets: ${plainMessage(state.errorMessage, 'Unknown error')}",
                   style: BridgeTextStyle(color: theme.colorScheme.error),
                   textAlign: TextAlign.center,
                 ),
@@ -90,8 +92,11 @@ class BudgetsSubTab extends StatelessWidget {
           } else {
             content = ListView.builder(
               padding:
-                  modeTheme?.pagePadding.copyWith(top: 8, bottom: 90) ??
-                  const EdgeInsets.only(top: 8.0, bottom: 90.0),
+                  modeTheme?.pagePadding.copyWith(
+                    top: 8,
+                    bottom: context.endOfListPadding,
+                  ) ??
+                  EdgeInsets.only(top: 8.0, bottom: context.endOfListPadding),
               itemCount: state.budgetsWithStatus.length,
               itemBuilder: (ctx, index) {
                 final budgetStatus = state.budgetsWithStatus[index];

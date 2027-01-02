@@ -1,7 +1,4 @@
-import 'dart:math';
-
 import 'package:dartz/dartz.dart';
-import 'package:expense_tracker/core/utils/calendar_days.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/core/usecases/usecase.dart';
 import 'package:expense_tracker/features/categories/domain/entities/category.dart';
@@ -12,6 +9,7 @@ import 'package:expense_tracker/features/income/domain/entities/income.dart';
 import 'package:expense_tracker/features/income/domain/usecases/add_income.dart';
 import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_rule.dart';
 import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_rule_enums.dart';
+import 'package:expense_tracker/features/recurring_transactions/domain/entities/recurring_schedule.dart';
 import 'package:expense_tracker/features/recurring_transactions/domain/repositories/recurring_transaction_repository.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:uuid/uuid.dart';
@@ -34,7 +32,6 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
   @override
   Future<Either<Failure, void>> call(NoParams params) async {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
 
     // 1. Fetch categories and rules in parallel using record destructuring
     final (categoriesResult, rulesResult) = await (
@@ -57,8 +54,22 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
             Failure? firstFailure;
             for (final rule in activeRules) {
               var currentRule = rule;
-              while (currentRule.nextOccurrenceDate.isBefore(today) ||
-                  currentRule.nextOccurrenceDate.isAtSameMomentAs(today)) {
+              // Due once its time has come, so one set for 9:00 today is
+              // booked today and not at the first launch tomorrow.
+              while (!currentRule.nextOccurrenceDate.isAfter(now)) {
+                if (!currentRule.runsOn(
+                  currentRule.nextOccurrenceDate,
+                  currentRule.occurrencesGenerated,
+                )) {
+                  // The end was moved before this occurrence after the last
+                  // one was booked.
+                  final result = await recurringTransactionRepository
+                      .updateRecurringRule(
+                        currentRule.copyWith(status: RuleStatus.completed),
+                      );
+                  result.fold((failure) => firstFailure ??= failure, (_) {});
+                  break;
+                }
                 final category = categoryMap[currentRule.categoryId];
                 final result = await _processRule(currentRule, category);
                 if (result.isLeft()) {
@@ -73,9 +84,8 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
                 if (currentRule.status == RuleStatus.completed) break;
               }
             }
-            return firstFailure == null
-                ? const Right(null)
-                : Left(firstFailure);
+            final failure = firstFailure;
+            return failure == null ? const Right(null) : Left(failure);
           },
         );
       },
@@ -124,23 +134,16 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
     >((failure) async => Left(failure), (_) async {
       // 2. Update rule
       final newOccurrencesGenerated = rule.occurrencesGenerated + 1;
-      final newNextOccurrenceDate = _calculateNextOccurrence(rule);
+      final newNextOccurrenceDate = rule.occurrenceAfter(
+        rule.nextOccurrenceDate,
+      );
 
       RuleStatus newStatus = rule.status;
 
-      // 3. Check end condition with safe null checks
-      bool hasEnded = false;
-      if (rule.endConditionType == EndConditionType.afterOccurrences) {
-        if (rule.totalOccurrences != null &&
-            newOccurrencesGenerated >= rule.totalOccurrences!) {
-          hasEnded = true;
-        }
-      } else if (rule.endConditionType == EndConditionType.onDate) {
-        if (rule.endDate != null &&
-            newNextOccurrenceDate.isAfter(rule.endDate!)) {
-          hasEnded = true;
-        }
-      }
+      final hasEnded = !rule.runsOn(
+        newNextOccurrenceDate,
+        newOccurrencesGenerated,
+      );
 
       if (hasEnded) {
         newStatus = RuleStatus.completed;
@@ -160,60 +163,5 @@ class GenerateTransactionsOnLaunch implements UseCase<void, NoParams> {
         (_) => Right(updatedRule),
       );
     });
-  }
-
-  DateTime _calculateNextOccurrence(RecurringRule rule) {
-    DateTime nextDate = rule.nextOccurrenceDate;
-    switch (rule.frequency) {
-      case Frequency.daily:
-        nextDate = nextDate.addDays(rule.interval);
-        break;
-      case Frequency.weekly:
-        nextDate = nextDate.addDays(7 * rule.interval);
-        break;
-      case Frequency.monthly:
-        var newMonth = nextDate.month + rule.interval;
-        var newYear = nextDate.year;
-        while (newMonth > 12) {
-          newMonth -= 12;
-          newYear++;
-        }
-        final daysInMonth = DateTime(newYear, newMonth + 1, 0).day;
-        final targetDay = rule.dayOfMonth ?? rule.startDate.day;
-        final newDay = targetDay > daysInMonth ? daysInMonth : targetDay;
-        nextDate = DateTime(
-          newYear,
-          newMonth,
-          newDay,
-          nextDate.hour,
-          nextDate.minute,
-          nextDate.second,
-          nextDate.millisecond,
-          nextDate.microsecond,
-        );
-        break;
-      case Frequency.yearly:
-        final targetYear = nextDate.year + rule.interval;
-        final targetMonth = nextDate.month;
-        final daysInTargetMonth = DateTime(targetYear, targetMonth + 1, 0).day;
-        // From the start date, so a 29 February rule returns to the 29th in
-        // the next leap year instead of staying on the 28th.
-        final wantedDay = targetMonth == rule.startDate.month
-            ? rule.startDate.day
-            : nextDate.day;
-        final targetDay = min(wantedDay, daysInTargetMonth);
-        nextDate = DateTime(
-          targetYear,
-          targetMonth,
-          targetDay,
-          nextDate.hour,
-          nextDate.minute,
-          nextDate.second,
-          nextDate.millisecond,
-          nextDate.microsecond,
-        );
-        break;
-    }
-    return nextDate;
   }
 }

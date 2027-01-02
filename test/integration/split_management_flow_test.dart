@@ -1,3 +1,12 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:expense_tracker/features/groups/domain/entities/group_balances.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'package:expense_tracker/features/add_expense/domain/logic/split_preview_engine.dart';
 import 'package:expense_tracker/features/add_expense/presentation/bloc/add_expense_wizard_bloc.dart';
 import 'package:expense_tracker/features/add_expense/presentation/pages/add_expense_wizard_page.dart';
@@ -28,7 +37,25 @@ import '../helpers/pump_app.dart';
 class MockImageCompressionService extends Mock
     implements ImageCompressionService {}
 
+class _MockBalancesBloc extends MockBloc<GroupBalancesEvent, GroupBalancesState>
+    implements GroupBalancesBloc {}
+
+class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
+
+class MockAssetAccountRepository extends Mock
+    implements AssetAccountRepository {}
+
 void main() {
+  final addPersonal = MockAddExpenseUseCase();
+  final accounts = MockAssetAccountRepository();
+  final tPersonal = Expense(
+    id: 'e',
+    title: 'Coffee',
+    amount: 50,
+    date: DateTime(2026),
+    accountId: 'cash',
+  );
+
   final sl = GetIt.instance;
 
   late MockAddExpenseRepository mockAddExpenseRepository;
@@ -72,6 +99,18 @@ void main() {
   });
 
   setUp(() async {
+    registerFallbackValue(AddExpenseParams(tPersonal));
+    when(() => addPersonal(any())).thenAnswer((_) async => Right(tPersonal));
+    when(() => accounts.getAssetAccounts()).thenAnswer(
+      (_) async => const Right([
+        AssetAccount(
+          id: 'cash',
+          name: 'Cash',
+          type: AssetType.cash,
+          currentBalance: 0,
+        ),
+      ]),
+    );
     await sl.reset();
 
     mockAddExpenseRepository = MockAddExpenseRepository();
@@ -89,6 +128,17 @@ void main() {
     sl.registerSingleton<Box<ProfileModel>>(mockProfileBox);
     sl.registerSingleton<SplitPreviewEngine>(SplitPreviewEngine());
 
+    final balances = _MockBalancesBloc();
+    when(() => balances.state).thenReturn(
+      const GroupBalancesLoaded(
+        GroupBalances(
+          myNetBalance: 0,
+          simplifiedDebts: [],
+          memberNames: {'user-1': 'Me', 'user-2': 'Asha'},
+        ),
+      ),
+    );
+    sl.registerFactory<GroupBalancesBloc>(() => balances);
     sl.registerFactory<AddExpenseWizardBloc>(
       () => AddExpenseWizardBloc(
         repository: mockAddExpenseRepository,
@@ -98,6 +148,8 @@ void main() {
         imageCompressionService: mockImageCompressionService,
         supabase: mockSupabase,
         profileBox: mockProfileBox,
+        addExpense: addPersonal,
+        accountRepository: accounts,
       ),
     );
 
@@ -145,7 +197,7 @@ void main() {
         find.descendant(of: find.byType(Column), matching: find.text('0')).last,
       );
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // 2. Details: Select Group
@@ -163,8 +215,8 @@ void main() {
       expect(find.textContaining('100.00'), findsOneWidget);
 
       // Default Equal split
-      expect(find.text('user-1'), findsOneWidget);
-      expect(find.text('user-2'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
+      expect(find.text('Asha'), findsOneWidget);
       expect(find.textContaining('50.00'), findsNWidgets(2));
 
       // Change Mode to Percentages
@@ -173,7 +225,7 @@ void main() {
 
       // Find TextField for user-1
       final user1Row = find
-          .ancestor(of: find.text('user-1'), matching: find.byType(Row))
+          .ancestor(of: find.text('You'), matching: find.byType(Row))
           .first;
       final user1PercentField = find.descendant(
         of: user1Row,
@@ -195,7 +247,7 @@ void main() {
 
       // Change user-2 to 30%
       final user2Row = find
-          .ancestor(of: find.text('user-2'), matching: find.byType(Row))
+          .ancestor(of: find.text('Asha'), matching: find.byType(Row))
           .first;
       final user2PercentField = find.descendant(
         of: user2Row,

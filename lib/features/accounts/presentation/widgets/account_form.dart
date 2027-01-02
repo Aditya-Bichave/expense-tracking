@@ -165,6 +165,7 @@ class _AccountFormState extends State<AccountForm> {
             currencySymbol: currencySymbol,
             iconKey: 'wallet',
             fallbackIcon: Icons.account_balance_wallet_outlined,
+            allowNegative: true,
             validator: (value) {
               // Allow negative balance
               if (value == null || value.isEmpty) {
@@ -184,7 +185,7 @@ class _AccountFormState extends State<AccountForm> {
             Padding(
               padding: const EdgeInsetsDirectional.only(top: 4.0, start: 12.0),
               child: Text(
-                'Editing this updates the initial balance setting.',
+                'Enter what is on the account now. Your entries stay as they are.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.disabledColor,
                 ),

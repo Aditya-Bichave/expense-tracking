@@ -17,9 +17,6 @@ abstract class CategoryLocalDataSource {
 
   /// Deletes a custom category locally by its ID.
   Future<void> deleteCustomCategory(String id);
-
-  /// Clears all custom categories (Optional, for data management).
-  Future<void> clearAllCustomCategories();
 }
 
 class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
@@ -101,17 +98,6 @@ class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
         "Failed to update custom category '${category.name}' in cache$e$s",
       );
       throw CacheFailure('Failed to update category: ${e.toString()}');
-    }
-  }
-
-  @override
-  Future<void> clearAllCustomCategories() async {
-    try {
-      final count = await categoryBox.clear();
-      log.info("Cleared custom categories box in Hive ($count items removed).");
-    } catch (e, s) {
-      log.severe("Failed to clear custom categories cache: $e\n$s");
-      throw CacheFailure('Failed to clear categories cache: ${e.toString()}');
     }
   }
 }

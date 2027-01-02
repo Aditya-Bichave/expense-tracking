@@ -20,9 +20,6 @@ class ThemeAssetPaths {
     this.mainBackgroundDark,
     this.commonIcons = const {},
     this.categoryIcons = const {},
-    this.illustrations = const {},
-    this.charts = const {},
-    this.nodeAssets = const {},
   });
 
   final String? fabGlow;
@@ -33,20 +30,11 @@ class ThemeAssetPaths {
   final String? mainBackgroundDark;
   final Map<String, String> commonIcons;
   final Map<String, String> categoryIcons;
-  final Map<String, String> illustrations;
-  final Map<String, String> charts;
-  final Map<String, String> nodeAssets;
 
   String getCommonIcon(String key, {String defaultPath = ''}) =>
       commonIcons[key.toLowerCase()] ?? defaultPath;
   String getCategoryIcon(String key, {String defaultPath = ''}) =>
       categoryIcons[key.toLowerCase()] ?? defaultPath;
-  String getIllustration(String key, {String defaultPath = ''}) =>
-      illustrations[key.toLowerCase()] ?? defaultPath;
-  String getChartAsset(String key, {String defaultPath = ''}) =>
-      charts[key.toLowerCase()] ?? defaultPath;
-  String getNodeAsset(String key, {String defaultPath = ''}) =>
-      nodeAssets[key.toLowerCase()] ?? defaultPath;
 
   ThemeAssetPaths copyWith({
     String? fabGlow,
@@ -57,9 +45,6 @@ class ThemeAssetPaths {
     String? mainBackgroundDark,
     Map<String, String>? commonIcons,
     Map<String, String>? categoryIcons,
-    Map<String, String>? illustrations,
-    Map<String, String>? charts,
-    Map<String, String>? nodeAssets,
   }) {
     return ThemeAssetPaths(
       fabGlow: fabGlow ?? this.fabGlow,
@@ -70,9 +55,6 @@ class ThemeAssetPaths {
       mainBackgroundDark: mainBackgroundDark ?? this.mainBackgroundDark,
       commonIcons: commonIcons ?? this.commonIcons,
       categoryIcons: categoryIcons ?? this.categoryIcons,
-      illustrations: illustrations ?? this.illustrations,
-      charts: charts ?? this.charts,
-      nodeAssets: nodeAssets ?? this.nodeAssets,
     );
   }
 }
@@ -278,20 +260,6 @@ class AssetKeys {
   static const String catSubscription = 'catsubscription';
   static const String catTransport = 'cattransport';
   static const String catUtilities = 'catutilities';
-  static const String chartBalanceIndicator = 'chartbalanceindicator';
-  static const String chartBarSpending = 'chartbarspending';
-  static const String chartBarTemplate = 'chartbartemplate';
-  static const String chartChipExpense = 'chartchipexpense';
-  static const String chartChipIncome = 'chartchipincome';
-  static const String chartCircleBudget = 'chartcirclebudget';
-  static const String chartHorizontalBar = 'charthorizontalbar';
-  static const String chartPieCategory = 'chartpiecategory';
-  static const String chartProgressExpense = 'chartprogressexpense';
-  static const String chartProgressIncome = 'chartprogressincome';
-  static const String chartStatCardFrame = 'chartstatcardframe';
-  static const String chartStatWidgetFrame = 'chartstatwidgetframe';
-  static const String chartTopCatIncome = 'charttopcatincome';
-  static const String chartWeeklySparkline = 'chartweeklysparkline';
   static const String iconAdd = 'iconadd';
   static const String iconBack = 'iconback';
   static const String iconBooks = 'iconbooks';
@@ -311,13 +279,4 @@ class AssetKeys {
   static const String iconTheme = 'icontheme';
   static const String iconUndo = 'iconundo';
   static const String iconWallet = 'iconwallet';
-  static const String illuEmptyAddFirst = 'illuemptyaddfirst';
-  static const String illuEmptyCalendar = 'illuemptycalendar';
-  static const String illuEmptyFilter = 'illuemptyfilter';
-  static const String illuEmptyTransactions = 'illuemptytransactions';
-  static const String illuEmptyWallet = 'illuemptywallet';
-  static const String illuPlanetIsland = 'illuplanetisland';
-  static const String nodeBalance = 'nodebalance';
-  static const String nodeExpense = 'nodeexpense';
-  static const String nodeIncome = 'nodeincome';
 }

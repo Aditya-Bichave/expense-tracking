@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/utils/amount_input_formatter.dart';
 import 'package:expense_tracker/ui_kit/theme/app_mode_theme.dart';
 import 'package:expense_tracker/core/utils/date_formatter.dart';
 import 'package:expense_tracker/core/utils/currency_parser.dart';
@@ -7,7 +8,6 @@ import 'package:expense_tracker/features/categories/domain/entities/category.dar
 import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -72,9 +72,7 @@ class CommonFormFields {
             if (value == null || value.trim().isEmpty) {
               return 'Please enter a value';
             }
-            // Ensure only alphanumeric characters and spaces are used
-            final isValid = RegExp(r'^[a-zA-Z0-9 ]+$').hasMatch(value.trim());
-            return isValid ? null : 'Only letters and numbers allowed';
+            return null;
           },
       isRequired: isRequired,
       textInputAction: textInputAction,
@@ -97,16 +95,18 @@ class CommonFormFields {
     TextInputAction? textInputAction,
     ValueChanged<String>? onFieldSubmitted,
     Iterable<String>? autofillHints,
+    bool allowNegative = false,
   }) {
     return AppTextFormField(
       controller: controller,
       labelText: labelText,
       prefixText: '$currencySymbol ',
       prefixIcon: getPrefixIcon(context, iconKey, fallbackIcon),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'^\d*[,.]?\d{0,2}')),
-      ],
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: true,
+        signed: allowNegative,
+      ),
+      inputFormatters: [AmountInputFormatter(allowNegative: allowNegative)],
       validator:
           validator ??
           (value) {

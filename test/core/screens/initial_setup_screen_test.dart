@@ -13,7 +13,7 @@ void main() {
       widget: const InitialSetupScreen(),
     );
 
-    expect(find.text('Welcome to Spend Savvy!'), findsOneWidget);
+    expect(find.text('Spend today.\nStill save.'), findsOneWidget);
     expect(find.text('Explore Demo Mode'), findsOneWidget);
     expect(find.text('Skip for Now'), findsOneWidget);
   });

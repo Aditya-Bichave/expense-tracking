@@ -1,3 +1,7 @@
+import 'package:expense_tracker/features/accounts/domain/entities/asset_account.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:expense_tracker/core/services/image_compression_service.dart';
@@ -36,7 +40,22 @@ class MockUuid extends Mock implements Uuid {}
 
 class FakeAddExpenseWizardState extends Fake implements AddExpenseWizardState {}
 
+class MockAddExpenseUseCase extends Mock implements AddExpenseUseCase {}
+
+class MockAssetAccountRepository extends Mock
+    implements AssetAccountRepository {}
+
 void main() {
+  final addPersonal = MockAddExpenseUseCase();
+  final accounts = MockAssetAccountRepository();
+  final tPersonal = Expense(
+    id: 'e',
+    title: 'Coffee',
+    amount: 50,
+    date: DateTime(2026),
+    accountId: 'cash',
+  );
+
   late AddExpenseWizardBloc bloc;
   late MockAddExpenseRepository repository;
   late MockGroupsRepository groupsRepository;
@@ -82,6 +101,18 @@ void main() {
   });
 
   setUp(() {
+    registerFallbackValue(AddExpenseParams(tPersonal));
+    when(() => addPersonal(any())).thenAnswer((_) async => Right(tPersonal));
+    when(() => accounts.getAssetAccounts()).thenAnswer(
+      (_) async => const Right([
+        AssetAccount(
+          id: 'cash',
+          name: 'Cash',
+          type: AssetType.cash,
+          currentBalance: 0,
+        ),
+      ]),
+    );
     repository = MockAddExpenseRepository();
     groupsRepository = MockGroupsRepository();
     splitEngine = MockSplitPreviewEngine();
@@ -109,6 +140,8 @@ void main() {
       imageCompressionService: imageCompressionService,
       supabase: supabase,
       profileBox: profileBox,
+      addExpense: addPersonal,
+      accountRepository: accounts,
       uuid: uuid,
     );
   });
@@ -191,11 +224,13 @@ void main() {
     );
 
     blocTest<AddExpenseWizardBloc, AddExpenseWizardState>(
-      'SubmitExpense succeeds for personal expense',
-      build: () {
-        when(() => repository.createExpense(any())).thenAnswer((_) async => {});
-        return bloc;
-      },
+      'SubmitExpense keeps a personal expense on the device',
+      build: () => bloc,
+      seed: () => AddExpenseWizardState(
+        expenseDate: DateTime(2026),
+        transactionId: 't',
+        accountId: 'cash',
+      ),
       act: (bloc) => bloc
         ..add(const AmountChanged(50.0))
         ..add(const DescriptionChanged('Coffee'))
@@ -214,7 +249,13 @@ void main() {
         ),
       ],
       verify: (_) {
-        verify(() => repository.createExpense(any())).called(1);
+        final saved =
+            verify(() => addPersonal(captureAny())).captured.single
+                as AddExpenseParams;
+        expect(saved.expense.title, 'Coffee');
+        expect(saved.expense.amount, 50);
+        expect(saved.expense.accountId, 'cash');
+        verifyNever(() => repository.createExpense(any()));
       },
     );
   });

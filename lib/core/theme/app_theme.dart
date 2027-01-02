@@ -20,6 +20,8 @@ import 'config/elemental_configs.dart';
 import 'config/quantum_configs.dart';
 import 'config/aether_configs.dart';
 import 'config/stitch_configs.dart';
+import 'config/glass_configs.dart';
+import 'glass_theme.dart';
 import 'package:expense_tracker/ui_bridge/bridge_text_style.dart';
 import 'package:expense_tracker/ui_bridge/bridge_border_radius.dart';
 
@@ -50,6 +52,14 @@ class AppTheme {
 
   static const String stitchPalette1 = 'stitch_neon_green';
 
+  static const String glassPulse = 'glass_pulse';
+  static const String glassElectric = 'glass_electric';
+  static const String glassHyperlime = 'glass_hyperlime';
+  static const String glassCoral = 'glass_coral';
+  static const String glassUltraviolet = 'glass_ultraviolet';
+  static const String glassMint = 'glass_mint';
+  static const String glassMango = 'glass_mango';
+
   // --- Palette Names (Display Names) ---
   static final Map<String, String> paletteNames = {
     elementalPalette1: 'Soft Neutrals',
@@ -65,6 +75,13 @@ class AppTheme {
     aetherPalette3: 'Mystic',
     aetherPalette4: 'Calm Sky',
     stitchPalette1: 'Stitch Neon',
+    glassPulse: 'Pulse',
+    glassElectric: 'Electric',
+    glassHyperlime: 'Hyperlime',
+    glassCoral: 'Coral Pop',
+    glassUltraviolet: 'Ultraviolet',
+    glassMint: 'Mint',
+    glassMango: 'Mango',
   };
 
   // --- UI Mode Names (Keep as is) ---
@@ -73,6 +90,7 @@ class AppTheme {
     UIMode.quantum: 'Quantum',
     UIMode.aether: 'Aether',
     UIMode.stitch: 'Stitch',
+    UIMode.glass: 'Liquid Glass',
   };
 
   // --- Central Factory Method (Refactored) ---
@@ -103,6 +121,12 @@ class AppTheme {
       darkModeTheme,
     );
 
+    if (mode == UIMode.glass) {
+      return AppThemeDataPair(
+        light: GlassTheme.apply(lightTheme),
+        dark: GlassTheme.apply(darkTheme),
+      );
+    }
     return AppThemeDataPair(light: lightTheme, dark: darkTheme);
   }
 
@@ -125,6 +149,9 @@ class AppTheme {
         case UIMode.stitch:
           validPaletteId = stitchPalette1;
           break;
+        case UIMode.glass:
+          validPaletteId = glassPulse;
+          break;
       }
     }
 
@@ -137,6 +164,8 @@ class AppTheme {
         return AetherConfigs.getConfig(validPaletteId);
       case UIMode.stitch:
         return StitchConfigs.getConfig(validPaletteId);
+      case UIMode.glass:
+        return GlassConfigs.getConfig(validPaletteId);
     }
   }
 
@@ -188,6 +217,11 @@ class AppTheme {
         baseTextTheme = colorScheme.brightness == Brightness.light
             ? GoogleFonts.quicksandTextTheme(ThemeData.light().textTheme)
             : GoogleFonts.quicksandTextTheme(ThemeData.dark().textTheme);
+        break;
+      case 'glass':
+        baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(
+          ThemeData(brightness: colorScheme.brightness).textTheme,
+        );
         break;
       case 'stitch':
       case 'elemental':

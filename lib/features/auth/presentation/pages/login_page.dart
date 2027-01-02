@@ -1,17 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:expense_tracker/core/constants/route_names.dart';
+import 'package:expense_tracker/features/auth/domain/auth_input.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_event.dart';
 import 'package:expense_tracker/features/auth/presentation/bloc/auth_state.dart';
-import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_nav_bar.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_gap.dart';
-import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
+import 'package:expense_tracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:expense_tracker/ui_kit/components/buttons/app_button.dart';
 import 'package:expense_tracker/ui_kit/components/feedback/app_toast.dart';
-import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart'; // Corrected import path
+import 'package:expense_tracker/ui_kit/components/foundations/app_card.dart';
+import 'package:expense_tracker/ui_kit/components/foundations/app_scaffold.dart';
+import 'package:expense_tracker/ui_kit/components/inputs/app_text_field.dart';
+import 'package:expense_tracker/ui_kit/glass/liquid_glass.dart';
+import 'package:expense_tracker/ui_kit/theme/app_theme_ext.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
+
+enum _Method { email, phone }
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -20,75 +25,83 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
+class _LoginPageState extends State<LoginPage> {
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  _Method _method = _Method.email;
+  bool _createAccount = false;
+  bool _showPassword = false;
 
   @override
   void dispose() {
-    _tabController.dispose();
-    _phoneController.dispose();
-    _emailController.dispose();
+    _phone.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  String? _getFormattedPhone(String raw) {
-    if (raw.isEmpty) return null;
-    // Basic stripping of non-digits (except +)
-    String digits = raw.replaceAll(RegExp(r'[^0-9+]'), '');
+  void _send(AuthEvent event) => context.read<AuthBloc>().add(event);
 
-    if (digits.isEmpty) return null;
-
-    // Remove leading zero if it looks like a local number
-    if (!digits.startsWith('+') && digits.startsWith('0')) {
-      digits = digits.substring(1);
-    }
-
-    // Add default country code if missing
-    if (!digits.startsWith('+')) {
-      return '+91$digits'; // Defaulting to +91 as per test expectation
-    }
-
-    return digits;
-  }
+  void _complain(String message) =>
+      AppToast.show(context, message, type: AppToastType.error);
 
   void _submitPhone() {
-    final phone = _phoneController.text.trim();
-    final formatted = _getFormattedPhone(phone);
-
-    // Check for minimum length to avoid submitting invalid short numbers
-    // +91 (3 chars) + 5 digits = 8 chars minimum reasonable length
-    if (formatted != null && formatted.length > 8) {
-      context.read<AuthBloc>().add(AuthLoginRequested(formatted));
-    } else {
-      AppToast.show(
-        context,
-        'Please enter a valid phone number (e.g. 9876543210)',
-        type: AppToastType.error,
+    final phone = AuthInput.phone(
+      _phone.text,
+      countryCode: context.read<SettingsBloc>().state.selectedCountryCode,
+    );
+    if (phone == null) {
+      _complain(
+        'Please enter a valid phone number with its country code '
+        '(e.g. +49 1512 3456789)',
       );
+    } else {
+      _send(AuthLoginRequested(phone));
     }
   }
 
-  void _submitEmail() {
-    final email = _emailController.text.trim();
-    // Basic email validation
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (email.isNotEmpty && emailRegex.hasMatch(email)) {
-      context.read<AuthBloc>().add(AuthLoginWithMagicLinkRequested(email));
+  void _withEmail(void Function(String email) then) {
+    final email = AuthInput.email(_email.text);
+    if (email == null) {
+      _complain('Please enter a valid email address');
     } else {
-      AppToast.show(
-        context,
-        'Please enter a valid email address',
-        type: AppToastType.error,
+      then(email);
+    }
+  }
+
+  void _submitPassword() => _withEmail((email) {
+    if (_createAccount && !AuthInput.isPassword(_password.text)) {
+      _complain('Use at least ${AuthInput.minPasswordLength} characters');
+    } else if (_password.text.isEmpty) {
+      _complain('Please enter your password');
+    } else {
+      _send(
+        AuthPasswordSubmitted(
+          email,
+          _password.text,
+          createAccount: _createAccount,
+        ),
       );
+    }
+  });
+
+  void _onState(BuildContext context, AuthState state) {
+    void tell(String message) =>
+        AppToast.show(context, message, type: AppToastType.success);
+    switch (state) {
+      case AuthOtpSent(:final phone):
+        context.push(RouteNames.verifyOtp, extra: phone);
+      case AuthMagicLinkSent(:final email):
+        tell('Magic link sent to $email');
+      case AuthConfirmationSent(:final email):
+        tell('Almost there. Confirm the link we sent to $email');
+      case AuthPasswordResetSent(:final email):
+        tell('If $email has an account, a reset link is on its way');
+      case AuthError(:final message):
+        _complain(message);
+      default:
+        break;
     }
   }
 
@@ -97,114 +110,216 @@ class _LoginPageState extends State<LoginPage>
     final kit = context.kit;
 
     return AppScaffold(
-      appBar: AppNavBar(
-        title: 'Login / Sign Up',
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        leading: BackButton(
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(RouteNames.initialSetup),
         ),
       ),
-      body: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is AuthOtpSent) {
-            context.push('/verify-otp', extra: state.phone);
-          } else if (state is AuthMagicLinkSent) {
-            AppToast.show(
-              context,
-              'Magic link sent to ${state.email}',
-              type: AppToastType.success,
-            );
-          } else if (state is AuthError) {
-            AppToast.show(context, state.message, type: AppToastType.error);
-          }
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: _onState,
+        builder: (context, state) {
+          final busy = state is AuthLoading;
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: AutofillGroup(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GlassEntrance(
+                        child: Text(
+                          _createAccount ? 'Start saving' : 'Welcome back',
+                          style: kit.typography.display,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      GlassEntrance(index: 1, child: _providers(busy)),
+                      const SizedBox(height: 20),
+                      _Or(style: kit.typography.body),
+                      const SizedBox(height: 20),
+                      GlassEntrance(
+                        index: 2,
+                        child: AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SegmentedButton<_Method>(
+                                segments: const [
+                                  ButtonSegment(
+                                    value: _Method.email,
+                                    label: Text('Email'),
+                                    icon: Icon(Icons.alternate_email_rounded),
+                                  ),
+                                  ButtonSegment(
+                                    value: _Method.phone,
+                                    label: Text('Phone'),
+                                    icon: Icon(Icons.phone_iphone_rounded),
+                                  ),
+                                ],
+                                selected: {_method},
+                                showSelectedIcon: false,
+                                onSelectionChanged: (selection) =>
+                                    setState(() => _method = selection.single),
+                              ),
+                              const SizedBox(height: 20),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 260),
+                                curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: _method == _Method.email
+                                    ? _emailForm(busy)
+                                    : _phoneForm(busy),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
         },
-        child: Padding(
-          padding: kit.spacing.allMd,
-          child: Column(
-            children: [
-              AppCard(
-                child: TabBar(
-                  controller: _tabController,
-                  labelColor: kit.colors.primary,
-                  unselectedLabelColor: kit.colors.textSecondary,
-                  indicatorColor: kit.colors.primary,
-                  tabs: const [
-                    Tab(text: 'Phone'),
-                    Tab(text: 'Email'),
-                  ],
-                ),
-              ),
-              AppGap.md(context),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [_buildPhoneTab(context), _buildEmailTab(context)],
-                ),
-              ),
-            ],
+      ),
+    );
+  }
+
+  Widget _providers(bool busy) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (provider, name, icon) in [
+        (OAuthProvider.google, 'Google', Icons.g_mobiledata_rounded),
+        // Apple requires its own sign-in next to any other provider's.
+        (OAuthProvider.apple, 'Apple', Icons.apple_rounded),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: OutlinedButton.icon(
+            key: ValueKey('login_${provider.name}'),
+            onPressed: busy
+                ? null
+                : () => _send(AuthProviderRequested(provider)),
+            icon: Icon(icon, size: 26),
+            label: Text('Continue with $name'),
+          ),
+        ),
+    ],
+  );
+
+  Widget _emailForm(bool busy) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppTextField(
+        controller: _email,
+        label: 'Email Address',
+        hint: 'you@example.com',
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        textCapitalization: TextCapitalization.none,
+      ),
+      const SizedBox(height: 14),
+      AppTextField(
+        key: const ValueKey('login_password'),
+        controller: _password,
+        label: 'Password',
+        helperText: _createAccount
+            ? 'At least ${AuthInput.minPasswordLength} characters'
+            : null,
+        obscureText: !_showPassword,
+        autofillHints: [
+          _createAccount ? AutofillHints.newPassword : AutofillHints.password,
+        ],
+        onSubmitted: busy ? null : (_) => _submitPassword(),
+        suffixIcon: IconButton(
+          tooltip: _showPassword ? 'Hide password' : 'Show password',
+          onPressed: () => setState(() => _showPassword = !_showPassword),
+          icon: Icon(
+            _showPassword
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
           ),
         ),
       ),
-    );
-  }
+      const SizedBox(height: 18),
+      AppButton(
+        label: _createAccount ? 'Create account' : 'Sign in',
+        onPressed: busy ? null : _submitPassword,
+        isLoading: busy,
+        isFullWidth: true,
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => _withEmail(
+                    (email) => _send(AuthLoginWithMagicLinkRequested(email)),
+                  ),
+            child: const Text('Send Magic Link'),
+          ),
+          if (!_createAccount)
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => _withEmail(
+                      (email) => _send(AuthPasswordResetRequested(email)),
+                    ),
+              child: const Text('Forgot password?'),
+            ),
+          TextButton(
+            onPressed: () => setState(() => _createAccount = !_createAccount),
+            child: Text(
+              _createAccount ? 'I have an account' : 'Create an account',
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 
-  Widget _buildPhoneTab(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AppTextField(
-          controller: _phoneController,
-          label: 'Phone Number',
-          hint: '1234567890',
-          keyboardType: TextInputType.phone,
-          textCapitalization: TextCapitalization.none,
-        ),
-        AppGap.md(context),
-        BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            final isLoading = state is AuthLoading;
-            return AppButton(
-              label: 'Send OTP',
-              onPressed: isLoading ? null : _submitPhone,
-              isLoading: isLoading,
-              isFullWidth: true,
-            );
-          },
-        ),
-      ],
-    );
-  }
+  Widget _phoneForm(bool busy) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppTextField(
+        controller: _phone,
+        label: 'Phone Number',
+        hint: '+91 98765 43210',
+        keyboardType: TextInputType.phone,
+        textCapitalization: TextCapitalization.none,
+      ),
+      const SizedBox(height: 18),
+      AppButton(
+        label: 'Send OTP',
+        onPressed: busy ? null : _submitPhone,
+        isLoading: busy,
+        isFullWidth: true,
+      ),
+    ],
+  );
+}
 
-  Widget _buildEmailTab(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AppTextField(
-          controller: _emailController,
-          label: 'Email Address',
-          hint: 'you@example.com',
-          keyboardType: TextInputType.emailAddress,
-          textCapitalization: TextCapitalization.none,
-        ),
-        AppGap.md(context),
-        BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            final isLoading = state is AuthLoading;
-            return AppButton(
-              label: 'Send Magic Link',
-              onPressed: isLoading ? null : _submitEmail,
-              isLoading: isLoading,
-              isFullWidth: true,
-            );
-          },
-        ),
-      ],
-    );
-  }
+class _Or extends StatelessWidget {
+  const _Or({required this.style});
+
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Expanded(child: Divider()),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Text('or', style: style),
+      ),
+      const Expanded(child: Divider()),
+    ],
+  );
 }

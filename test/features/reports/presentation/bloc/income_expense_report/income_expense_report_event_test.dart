@@ -51,12 +51,5 @@ void main() {
         ),
       );
     });
-
-    test('ToggleIncomeExpenseComparison supports value comparisons', () {
-      expect(
-        const ToggleIncomeExpenseComparison(),
-        equals(const ToggleIncomeExpenseComparison()),
-      );
-    });
   });
 }

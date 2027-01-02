@@ -92,7 +92,7 @@ class CategoryAppearanceFormSection extends StatelessWidget {
             child: Icon(displayIconData, color: selectedColor, size: 28),
           ),
           title: const Text('Icon'),
-          subtitle: Text(selectedIconName),
+          subtitle: const Text('Tap to choose another'),
           trailing: Padding(
             padding: const EdgeInsetsDirectional.only(end: 8.0),
             child: Icon(Icons.edit_outlined, color: theme.colorScheme.primary),

@@ -5,6 +5,14 @@ const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
   .map((origin) => origin.trim())
   .filter(Boolean)
 
+/** Where to send a browser back to. Never an address the caller made up. */
+export function appOrigin(req: Request): string {
+  const origin = req.headers.get('Origin')
+  if (origin && allowedOrigins.includes(origin)) return origin
+  if (allowedOrigins.length === 0) throw new Error('ALLOWED_ORIGINS missing')
+  return allowedOrigins[0]
+}
+
 export function corsHeaders(req: Request): Record<string, string> {
   const headers: Record<string, string> = {
     'Access-Control-Allow-Headers':
@@ -21,8 +29,11 @@ export function corsHeaders(req: Request): Record<string, string> {
 
 /** An error whose message is safe to show to the caller. */
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  readonly status: number
+
+  constructor(status: number, message: string) {
     super(message)
+    this.status = status
   }
 }
 

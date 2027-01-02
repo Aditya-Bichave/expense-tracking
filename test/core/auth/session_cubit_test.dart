@@ -19,6 +19,8 @@ class FakeUser extends Fake implements User {
   String get id => '123';
   @override
   String get email => 'test@example.com';
+  @override
+  String? get phone => null;
 }
 
 void main() {
@@ -195,6 +197,51 @@ void main() {
       act: (cubit) => cubit.unlock(),
       expect: () => [SessionAuthenticated(profile)],
     );
+
+    test('a profile that arrives late does not undo the lock', () async {
+      final late = Completer<Either<Failure, UserProfile>>();
+      when(() => authRepository.getCurrentUser()).thenReturn(Right(user));
+      when(
+        () => profileRepository.getProfile(forceRefresh: false),
+      ).thenAnswer((_) async => Right(profile));
+      when(
+        () => profileRepository.getProfile(forceRefresh: true),
+      ).thenAnswer((_) => late.future);
+      final cubit = buildCubit();
+      await cubit.checkSession();
+      cubit.lock();
+      late.complete(Right(profile));
+      await pumpEventQueue();
+      expect(cubit.state, SessionLocked());
+    });
+
+    test('asks for a profile only if there is none', () async {
+      when(() => authRepository.getCurrentUser()).thenReturn(Right(user));
+      when(
+        () => profileRepository.getProfile(forceRefresh: false),
+      ).thenAnswer((_) async => const Left(CacheFailure('none')));
+      when(
+        () => profileRepository.getProfile(forceRefresh: true),
+      ).thenAnswer((_) async => const Left(ServerFailure('offline')));
+      final cubit = buildCubit();
+      await cubit.checkSession();
+      await pumpEventQueue();
+      expect(cubit.state, isA<SessionAuthenticated>());
+
+      when(
+        () => profileRepository.getProfile(forceRefresh: true),
+      ).thenAnswer((_) async => const Left(NotFoundFailure('none')));
+      await cubit.checkSession();
+      await pumpEventQueue();
+      expect(cubit.state, SessionNeedsProfileSetup(user));
+    });
+
+    test('an error in the auth stream does not end the session', () async {
+      final cubit = buildCubit()..lock();
+      authStateController.addError(Exception('refresh failed'));
+      await pumpEventQueue();
+      expect(cubit.state, SessionLocked());
+    });
 
     blocTest<SessionCubit, SessionState>(
       'lock emits SessionLocked',

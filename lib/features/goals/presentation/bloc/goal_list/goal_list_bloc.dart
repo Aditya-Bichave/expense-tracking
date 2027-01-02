@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -30,7 +31,8 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
        _archiveGoalUseCase = archiveGoalUseCase,
        _deleteGoalUseCase = deleteGoalUseCase,
        super(const GoalListState()) {
-    on<LoadGoals>(_onLoadGoals);
+    // A newer request cancels the one under way, so none may be skipped.
+    on<LoadGoals>(_onLoadGoals, transformer: restartable());
     on<_GoalsDataChanged>(_onDataChanged);
     on<ArchiveGoal>(_onArchiveGoal);
     on<DeleteGoal>(_onDeleteGoal);
@@ -65,24 +67,14 @@ class GoalListBloc extends Bloc<GoalListEvent, GoalListState> {
     _GoalsDataChanged event,
     Emitter<GoalListState> emit,
   ) async {
-    if (state.status != GoalListStatus.loading) {
-      log.fine("[GoalListBloc] Handling _DataChanged event.");
-      add(const LoadGoals(forceReload: true));
-    } else {
-      log.fine(
-        "[GoalListBloc] _DataChanged received, but already loading. Skipping explicit reload.",
-      );
-    }
+    // A load that is under way may have read the data before this change.
+    add(const LoadGoals(forceReload: true));
   }
 
   Future<void> _onLoadGoals(
     LoadGoals event,
     Emitter<GoalListState> emit,
   ) async {
-    if (state.status == GoalListStatus.loading && !event.forceReload) {
-      log.fine("[GoalListBloc] LoadGoals ignored, already loading.");
-      return;
-    }
     log.info(
       "[GoalListBloc] LoadGoals triggered. ForceReload: ${event.forceReload}",
     );

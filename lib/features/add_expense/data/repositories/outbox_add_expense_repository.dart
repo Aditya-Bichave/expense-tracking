@@ -29,9 +29,4 @@ class OutboxAddExpenseRepository implements AddExpenseRepository {
 
     await outbox.add(mutation);
   }
-
-  @override
-  Future<void> saveReceipt(String localPath, String expenseId) async {
-    // Managed via UI flow or x_local_receipt_path
-  }
 }

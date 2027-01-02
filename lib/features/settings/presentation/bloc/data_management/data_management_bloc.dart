@@ -102,19 +102,7 @@ class DataManagementBloc
             message: 'Restore successful! App will reload data.',
           ),
         );
-        // Publish multiple events to trigger reloads across features
-        publishDataChangedEvent(
-          type: DataChangeType.account,
-          reason: DataChangeReason.added,
-        );
-        publishDataChangedEvent(
-          type: DataChangeType.expense,
-          reason: DataChangeReason.added,
-        );
-        publishDataChangedEvent(
-          type: DataChangeType.income,
-          reason: DataChangeReason.added,
-        );
+        publishAllDataReplaced();
         // SettingsBloc needs to be reloaded separately by the UI if needed
       },
     );

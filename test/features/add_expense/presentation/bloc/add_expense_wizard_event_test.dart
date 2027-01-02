@@ -145,21 +145,6 @@ void main() {
       );
     });
 
-    test('PayerChanged supports value comparisons', () {
-      expect(
-        const PayerChanged('u1', 10),
-        equals(const PayerChanged('u1', 10)),
-      );
-      expect(
-        const PayerChanged('u1', 10),
-        isNot(equals(const PayerChanged('u2', 10))),
-      );
-      expect(
-        const PayerChanged('u1', 10),
-        isNot(equals(const PayerChanged('u1', 20))),
-      );
-    });
-
     test('SubmitExpense supports value comparisons', () {
       expect(const SubmitExpense(), equals(const SubmitExpense()));
     });

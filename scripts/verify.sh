@@ -17,7 +17,7 @@ WITH_COVERAGE=1
 
 # Thresholds must match flutter-ci.yml. If you change one, change it there too.
 TOTAL_COVERAGE_FLOOR=75
-DIFF_COVERAGE_FLOOR=80
+DIFF_COVERAGE_FLOOR=90
 
 step() { printf '\n=== %s ===\n' "$1"; }
 

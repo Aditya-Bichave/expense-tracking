@@ -71,27 +71,6 @@ class DataManagementSettingsSection extends StatelessWidget {
           ),
           AppListTile(
             leading: Icon(
-              Icons.upload_file_outlined,
-              color: kit.colors.textPrimary,
-            ),
-            title: Text('Export Data'),
-            subtitle: Text(
-              isInDemoMode
-                  ? 'Disabled in Demo Mode'
-                  : 'Export data to CSV/JSON (Coming Soon)',
-            ),
-            trailing: Icon(
-              Icons.chevron_right,
-              color: !isEnabled
-                  ? kit.colors.textMuted
-                  : kit.colors.textSecondary,
-            ),
-            onTap: !isEnabled
-                ? null
-                : () => context.pushNamed(RouteNames.settingsExport),
-          ),
-          AppListTile(
-            leading: Icon(
               Icons.delete_sweep_outlined,
               color: kit.colors.textPrimary,
             ),

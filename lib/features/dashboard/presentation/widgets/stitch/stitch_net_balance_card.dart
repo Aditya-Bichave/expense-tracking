@@ -38,7 +38,8 @@ class StitchNetBalanceCard extends StatelessWidget {
         left: kit.spacing.lg,
         right: kit.spacing.lg,
       ),
-      height: 220,
+      // The card grows with the text size set on the phone.
+      height: MediaQuery.textScalerOf(context).scale(220),
       decoration: BridgeDecoration(
         color: kit.colors.surface,
         borderRadius: kit.radii.card, // Using card radius from token
@@ -157,23 +158,28 @@ class StitchNetBalanceCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text.rich(
-                      TextSpan(
-                        text: '${(progress * 100).toInt()}%',
-                        style: kit.typography.bodySmall.copyWith(
-                          color: kit.colors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        children: [
-                          TextSpan(
-                            text:
-                                ' (${CurrencyFormatter.format(totalSpent, currencySymbol)} / ${CurrencyFormatter.format(totalBudget, currencySymbol)})',
-                            style: BridgeTextStyle(
-                              color: kit.colors.textSecondary,
-                              fontWeight: FontWeight.normal,
-                            ),
+                    kit.spacing.wSm,
+                    Flexible(
+                      child: Text.rich(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        TextSpan(
+                          text: '${(progress * 100).toInt()}%',
+                          style: kit.typography.bodySmall.copyWith(
+                            color: kit.colors.textPrimary,
+                            fontWeight: FontWeight.bold,
                           ),
-                        ],
+                          children: [
+                            TextSpan(
+                              text:
+                                  ' (${CurrencyFormatter.format(totalSpent, currencySymbol)} / ${CurrencyFormatter.format(totalBudget, currencySymbol)})',
+                              style: BridgeTextStyle(
+                                color: kit.colors.textSecondary,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

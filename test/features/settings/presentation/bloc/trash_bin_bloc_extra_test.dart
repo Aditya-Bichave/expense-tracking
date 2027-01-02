@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:expense_tracker/core/events/data_change_event.dart';
+import 'package:get_it/get_it.dart';
 import 'package:expense_tracker/core/error/failure.dart';
 import 'package:expense_tracker/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:expense_tracker/features/income/domain/repositories/income_repository.dart';
@@ -92,5 +96,38 @@ void main() {
     );
 
     bloc.add(const PurgeItem(id: 'inc1', type: TrashItemType.income));
+  });
+
+  test('a restored entry is announced, so balances count it again', () async {
+    final changes = StreamController<DataChangedEvent>.broadcast();
+    GetIt.I.registerSingleton<StreamController<DataChangedEvent>>(
+      changes,
+      instanceName: 'dataChangeController',
+    );
+    addTearDown(() async {
+      await GetIt.I.reset();
+      await changes.close();
+    });
+    when(
+      () => mockExpenseRepo.restoreExpense('e'),
+    ).thenAnswer((_) async => const Right(null));
+    when(
+      () => mockExpenseRepo.listDeletedExpenses(),
+    ).thenAnswer((_) async => const Right([]));
+    when(
+      () => mockIncomeRepo.listDeletedIncomes(),
+    ).thenAnswer((_) async => const Right([]));
+
+    final announced = changes.stream.first;
+    bloc.add(const RestoreItem(id: 'e', type: TrashItemType.expense));
+
+    expect(
+      await announced,
+      isA<DataChangedEvent>().having(
+        (e) => e.type,
+        'type',
+        DataChangeType.expense,
+      ),
+    );
   });
 }

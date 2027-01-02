@@ -9,6 +9,9 @@ import 'package:expense_tracker/features/groups/presentation/bloc/group_members_
 import 'package:expense_tracker/features/groups/presentation/bloc/group_members_state.dart';
 import 'package:expense_tracker/features/groups/presentation/widgets/stitch/group_members_tab.dart';
 import 'package:expense_tracker/ui_kit/components/loading/app_loading_indicator.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_bloc.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_event.dart';
+import 'package:expense_tracker/features/groups/presentation/bloc/group_balances/group_balances_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +23,12 @@ class MockGroupMembersBloc
     implements GroupMembersBloc {}
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _NoBalances extends MockBloc<GroupBalancesEvent, GroupBalancesState>
+    implements GroupBalancesBloc {
+  @override
+  GroupBalancesState get state => const GroupBalancesLoading();
+}
 
 void main() {
   late MockGroupMembersBloc mockGroupMembersBloc;
@@ -82,6 +91,7 @@ void main() {
           providers: [
             BlocProvider<AuthBloc>.value(value: mockAuthBloc),
             BlocProvider<GroupMembersBloc>.value(value: mockGroupMembersBloc),
+            BlocProvider<GroupBalancesBloc>(create: (_) => _NoBalances()),
           ],
           child: const GroupMembersTab(groupId: 'g1'),
         ),
@@ -150,5 +160,39 @@ void main() {
 
     expect(find.text('Change Role'), findsOneWidget);
     expect(find.text('Remove Member'), findsOneWidget);
+  });
+
+  testWidgets('changes a role and removes a member', (tester) async {
+    when(
+      () => mockGroupMembersBloc.state,
+    ).thenReturn(buildState(members: [adminMember, otherMember]));
+    when(() => mockGroupMembersBloc.isClosed).thenReturn(false);
+    await tester.pumpWidget(buildTestWidget());
+
+    for (final label in ['Change Role', 'Viewer']) {
+      if (label == 'Change Role') {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    verify(
+      () => mockGroupMembersBloc.add(
+        const ChangeMemberRole(groupId: 'g1', userId: 'u2', newRole: 'viewer'),
+      ),
+    ).called(1);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove Member'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    verify(
+      () => mockGroupMembersBloc.add(
+        const KickMember(groupId: 'g1', userId: 'u2'),
+      ),
+    ).called(1);
   });
 }

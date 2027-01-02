@@ -65,6 +65,15 @@ void main() {
 
     testWidgets('submit calls AddCategory event when adding', (tester) async {
       when(() => mockBloc.add(any())).thenAnswer((_) {});
+      whenListen(
+        mockBloc,
+        Stream.value(
+          const CategoryManagementState(
+            status: CategoryManagementStatus.loaded,
+          ),
+        ),
+        initialState: const CategoryManagementState(),
+      );
       await tester.pumpWidget(
         MaterialApp(
           home: BlocProvider.value(

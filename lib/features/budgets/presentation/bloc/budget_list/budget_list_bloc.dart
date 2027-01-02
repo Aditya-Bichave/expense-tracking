@@ -1,4 +1,4 @@
-import 'package:expense_tracker/core/utils/calendar_days.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -32,7 +32,8 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
        _deleteBudgetUseCase = deleteBudgetUseCase,
        _expenseRepository = expenseRepository,
        super(const BudgetListState()) {
-    on<LoadBudgets>(_onLoadBudgets);
+    // A newer request cancels the one under way, so none may be skipped.
+    on<LoadBudgets>(_onLoadBudgets, transformer: restartable());
     on<_BudgetsDataChanged>(_onDataChanged);
     on<DeleteBudget>(_onDeleteBudget);
     on<ResetState>(_onResetState); // Add handler
@@ -45,6 +46,7 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
         );
         add(const ResetState());
       } else if (event.type == DataChangeType.budget ||
+          event.type == DataChangeType.category ||
           event.type == DataChangeType.expense) {
         log.info(
           "[BudgetListBloc] Relevant DataChangedEvent ($event). Triggering reload.",
@@ -66,27 +68,14 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
     _BudgetsDataChanged event,
     Emitter<BudgetListState> emit,
   ) async {
-    // Avoid triggering reload if already loading/reloading
-    if (state.status != BudgetListStatus.loading) {
-      log.fine("[BudgetListBloc] Handling _DataChanged event.");
-      add(const LoadBudgets(forceReload: true));
-    } else {
-      log.fine(
-        "[BudgetListBloc] _DataChanged received, but already loading. Skipping explicit reload.",
-      );
-    }
+    // A load that is under way may have read the data before this change.
+    add(const LoadBudgets(forceReload: true));
   }
 
   Future<void> _onLoadBudgets(
     LoadBudgets event,
     Emitter<BudgetListState> emit,
   ) async {
-    // Prevent duplicate loading unless forced
-    if (state.status == BudgetListStatus.loading && !event.forceReload) {
-      log.fine("[BudgetListBloc] LoadBudgets ignored, already loading.");
-      return;
-    }
-
     log.info(
       "[BudgetListBloc] LoadBudgets triggered. ForceReload: ${event.forceReload}",
     );
@@ -160,11 +149,7 @@ class BudgetListBloc extends Bloc<BudgetListEvent, BudgetListState> {
                 for (final expense in allExpenses) {
                   // Check date
                   if (expense.date.isBefore(periodStart) ||
-                      expense.date.isAfter(
-                        periodEnd
-                            .addDays(1)
-                            .subtract(const Duration(microseconds: 1)),
-                      )) {
+                      expense.date.isAfter(periodEnd)) {
                     continue;
                   }
 

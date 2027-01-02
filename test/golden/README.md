@@ -1,6 +1,6 @@
 # Golden Tests
 
-This directory contains golden tests for the Expense Tracker app.
+This directory contains golden tests for the Financial OS app.
 
 ## Running Golden Tests
 

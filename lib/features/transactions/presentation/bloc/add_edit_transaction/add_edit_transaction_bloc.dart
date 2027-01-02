@@ -36,7 +36,12 @@ class AddEditTransactionBloc
   final UpdateIncomeUseCase _updateIncomeUseCase;
   final CategorizeTransactionUseCase _categorizeTransactionUseCase;
   final CategoryRepository _categoryRepository;
+  final ExpenseRepository _expenseRepository;
+  final IncomeRepository _incomeRepository;
   final Uuid _uuid;
+
+  /// What is being edited, as it was.
+  TransactionEntity? _original;
 
   AddEditTransactionBloc({
     required AddExpenseUseCase addExpenseUseCase,
@@ -53,6 +58,8 @@ class AddEditTransactionBloc
        _updateIncomeUseCase = updateIncomeUseCase,
        _categorizeTransactionUseCase = categorizeTransactionUseCase,
        _categoryRepository = categoryRepository,
+       _expenseRepository = expenseRepository,
+       _incomeRepository = incomeRepository,
        _uuid = const Uuid(),
        super(const AddEditTransactionState()) {
     on<InitializeTransaction>(_onInitializeTransaction);
@@ -74,6 +81,7 @@ class AddEditTransactionBloc
     log.info(
       "[AddEditTransactionBloc] Initializing. Has initial data: ${event.initialTransaction != null}",
     );
+    _original = event.initialTransaction;
     if (event.initialTransaction != null) {
       final initial = event.initialTransaction!;
       emit(
@@ -308,6 +316,9 @@ class AddEditTransactionBloc
     final isEditing = state.isEditing;
     final id = state.transactionId ?? _uuid.v4();
     final transactionType = state.transactionType;
+    final original = _original;
+    // An expense that turns out to be income moves to the other list.
+    final hasMoved = original != null && original.type != transactionType;
 
     // Use temp data stored in the state
     final title = state.tempTitle ?? '';
@@ -343,41 +354,81 @@ class AddEditTransactionBloc
 
     // Create the final entity object
     if (transactionType == TransactionType.expense) {
-      entityToSave = Expense(
-        id: id,
+      // Starting from the original keeps what the form does not show.
+      final base =
+          original?.expense ??
+          Expense(
+            id: id,
+            title: title,
+            amount: amount,
+            date: date,
+            accountId: accountId,
+            isRecurring: original?.isRecurring ?? false,
+          );
+      entityToSave = base.copyWith(
         title: title,
         amount: amount,
         date: date,
-        category: finalCategoryForEntity,
+        categoryOrNull: () => finalCategoryForEntity,
         accountId: accountId,
         status: status,
-        confidenceScore: confidence,
+        confidenceScoreOrNull: () => confidence,
+        notesOrNull: () => notes,
       );
       log.info(
         "[AddEditTransactionBloc] Saving Expense (ID: $id) with Category ID: ${finalCategoryForEntity?.id}",
       );
-      saveResult = isEditing
+      saveResult = isEditing && !hasMoved
           ? await _updateExpenseUseCase(UpdateExpenseParams(entityToSave))
           : await _addExpenseUseCase(AddExpenseParams(entityToSave));
     } else {
       // Income
-      entityToSave = Income(
-        id: id,
+      final base =
+          original?.income ??
+          Income(
+            id: id,
+            title: title,
+            amount: amount,
+            date: date,
+            accountId: accountId,
+            isRecurring: original?.isRecurring ?? false,
+          );
+      entityToSave = base.copyWith(
         title: title,
         amount: amount,
         date: date,
-        category: finalCategoryForEntity,
+        categoryOrNull: () => finalCategoryForEntity,
         accountId: accountId,
-        notes: notes,
+        notesOrNull: () => notes,
         status: status,
-        confidenceScore: confidence,
+        confidenceScoreOrNull: () => confidence,
       );
       log.info(
         "[AddEditTransactionBloc] Saving Income (ID: $id) with Category ID: ${finalCategoryForEntity?.id}",
       );
-      saveResult = isEditing
+      saveResult = isEditing && !hasMoved
           ? await _updateIncomeUseCase(UpdateIncomeParams(entityToSave))
           : await _addIncomeUseCase(AddIncomeParams(entityToSave));
+    }
+
+    if (hasMoved && saveResult.isRight()) {
+      final removed = original.type == TransactionType.expense
+          ? await _expenseRepository.purgeExpense(original.id)
+          : await _incomeRepository.purgeIncome(original.id);
+      if (removed.isLeft()) {
+        // Better the old entry alone than the amount counted twice.
+        transactionType == TransactionType.expense
+            ? await _expenseRepository.purgeExpense(id)
+            : await _incomeRepository.purgeIncome(id);
+        saveResult = removed;
+      } else {
+        publishDataChangedEvent(
+          type: original.type == TransactionType.expense
+              ? DataChangeType.expense
+              : DataChangeType.income,
+          reason: DataChangeReason.deleted,
+        );
+      }
     }
 
     // Handle Save Result

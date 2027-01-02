@@ -1,3 +1,9 @@
+import 'package:expense_tracker/features/expenses/domain/usecases/add_expense.dart';
+import 'package:expense_tracker/features/expenses/domain/entities/expense.dart';
+import 'package:expense_tracker/features/categories/domain/entities/categorization_status.dart';
+import 'package:expense_tracker/features/accounts/domain/repositories/asset_account_repository.dart';
+import 'package:expense_tracker/core/events/data_change_event.dart';
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:expense_tracker/features/add_expense/domain/repositories/add_expense_repository.dart';
@@ -25,6 +31,8 @@ class AddExpenseWizardBloc
   final SupabaseClient supabase;
   final Uuid uuid;
   final Box<ProfileModel> profileBox;
+  final AddExpenseUseCase addExpense;
+  final AssetAccountRepository accountRepository;
 
   AddExpenseWizardBloc({
     required this.repository,
@@ -34,6 +42,8 @@ class AddExpenseWizardBloc
     required this.imageCompressionService,
     required this.supabase,
     required this.profileBox,
+    required this.addExpense,
+    required this.accountRepository,
     this.uuid = const Uuid(),
   }) : super(
          AddExpenseWizardState(
@@ -46,13 +56,16 @@ class AddExpenseWizardBloc
     on<AmountChanged>(_onAmountChanged);
     on<DescriptionChanged>(_onDescriptionChanged);
     on<CategorySelected>(_onCategorySelected);
+    on<AccountsRequested>(_onAccountsRequested);
+    on<AccountSelected>(
+      (event, emit) => emit(state.copyWith(accountId: event.accountId)),
+    );
     on<GroupSelected>(_onGroupSelected);
     on<DateChanged>(_onDateChanged);
     on<NotesChanged>(_onNotesChanged);
     on<ReceiptSelected>(_onReceiptSelected);
     on<SplitModeChanged>(_onSplitModeChanged);
     on<SplitValueChanged>(_onSplitValueChanged);
-    on<PayerChanged>(_onPayerChanged);
     on<SinglePayerSelected>(_onSinglePayerSelected);
     on<SubmitExpense>(_onSubmitExpense);
     on<ClearWizardMessage>(_onClearMessage);
@@ -75,8 +88,12 @@ class AddExpenseWizardBloc
     Emitter<AddExpenseWizardState> emit,
   ) {
     String currency = 'INR';
-    final profile = profileBox.get(currentUserId);
-    if (profile != null) currency = profile.currency;
+    try {
+      currency = profileBox.get(currentUserId)?.currency ?? currency;
+    } catch (e, s) {
+      // Not worth stopping for: it can still be added.
+      log.warning('Failed to read the profile: $e\n$s');
+    }
 
     emit(
       state.copyWith(
@@ -84,6 +101,23 @@ class AddExpenseWizardBloc
         transactionId: uuid.v4(),
         expenseDate: DateTime.now(),
         currency: currency,
+      ),
+    );
+    add(const AccountsRequested());
+  }
+
+  Future<void> _onAccountsRequested(
+    AccountsRequested event,
+    Emitter<AddExpenseWizardState> emit,
+  ) async {
+    final result = await accountRepository.getAssetAccounts();
+    result.fold(
+      (failure) => log.warning('Failed to load accounts: $failure'),
+      (accounts) => emit(
+        state.copyWith(
+          accounts: accounts,
+          accountId: state.accountId ?? accounts.firstOrNull?.id,
+        ),
       ),
     );
   }
@@ -123,9 +157,13 @@ class AddExpenseWizardBloc
     if (group == null) {
       emit(
         state.copyWith(
-          groupId: null,
-          selectedGroup: null,
+          clearGroup: true,
+          clearReceipt: true, // personal expenses have no receipts
+          isUploadingReceipt: false,
           groupMembers: [],
+          payers: [],
+          splits: [],
+          isSplitValid: true,
           splitMode: SplitMode.equal,
         ),
       );
@@ -136,24 +174,42 @@ class AddExpenseWizardBloc
       state.copyWith(
         selectedGroup: group,
         groupId: group.id,
+        // A receipt is stored in the folder of its group.
+        clearReceipt: group.id != state.groupId,
+        isUploadingReceipt:
+            group.id == state.groupId && state.isUploadingReceipt,
+        currency: group.currency,
         splitMode: SplitMode.equal,
+        // Nobody from the group chosen before may end up in this one.
+        groupMembers: [],
+        payers: [],
+        splits: [],
+        isSplitValid: false,
       ),
     );
 
     final result = await groupsRepository.getGroupMembers(group.id);
+    // Another group was chosen while this one was loading.
+    if (state.groupId != group.id) return;
     result.fold(
-      (failure) => log.warning('Failed to load group members: $failure'),
+      (failure) {
+        log.warning('Failed to load group members: $failure');
+        emit(
+          state.copyWith(
+            status: FormStatus.error,
+            errorMessage:
+                'The people in this group could not be loaded. Choose it again.',
+          ),
+        );
+      },
       (members) {
         emit(state.copyWith(groupMembers: members));
-        _setDefaultSplits(emit, members);
+        _setDefaultSplits(emit);
       },
     );
   }
 
-  void _setDefaultSplits(
-    Emitter<AddExpenseWizardState> emit,
-    List<dynamic> members,
-  ) {
+  void _setDefaultSplits(Emitter<AddExpenseWizardState> emit) {
     final payer = PayerModel(
       userId: currentUserId,
       amountPaid: state.amountTotal,
@@ -163,7 +219,13 @@ class AddExpenseWizardBloc
       state.groupMembers,
     );
 
-    emit(state.copyWith(payers: [payer], splits: splits, isSplitValid: true));
+    emit(
+      state.copyWith(
+        payers: [payer],
+        splits: splits,
+        isSplitValid: splits.isNotEmpty,
+      ),
+    );
   }
 
   void _recalculateSplits(Emitter<AddExpenseWizardState> emit) {
@@ -191,9 +253,8 @@ class AddExpenseWizardBloc
       newSplits = state.splits;
     }
 
-    // Also, if single payer is current user, update their amount
-    if (state.payers.length == 1 &&
-        state.payers.first.userId == currentUserId) {
+    // Whoever pays alone pays all of it.
+    if (state.payers.length == 1) {
       final updatedPayer = PayerModel(
         userId: state.payers.first.userId,
         amountPaid: state.amountTotal,
@@ -209,17 +270,32 @@ class AddExpenseWizardBloc
     Emitter<AddExpenseWizardState> emit,
     List<SplitModel> splits,
   ) {
-    bool valid = true;
+    bool valid = splits.isNotEmpty;
     if (state.splitMode == SplitMode.percent) {
       valid = SplitPreviewEngine.validatePercent(splits);
     } else if (state.splitMode == SplitMode.exact) {
       valid = SplitPreviewEngine.validateExact(splits, state.amountTotal);
+    } else if (state.splitMode == SplitMode.shares) {
+      valid = splits.any((split) => split.shareValue > 0);
     }
     emit(state.copyWith(isSplitValid: valid));
   }
 
   void _onDateChanged(DateChanged event, Emitter<AddExpenseWizardState> emit) {
-    emit(state.copyWith(expenseDate: event.date));
+    // The picker gives midnight. Keeping the time keeps the order of the day.
+    final time = state.expenseDate;
+    emit(
+      state.copyWith(
+        expenseDate: DateTime(
+          event.date.year,
+          event.date.month,
+          event.date.day,
+          time.hour,
+          time.minute,
+          time.second,
+        ),
+      ),
+    );
   }
 
   void _onNotesChanged(
@@ -245,7 +321,14 @@ class AddExpenseWizardBloc
         event.localPath,
       );
       if (compressedFile == null) {
-        emit(state.copyWith(isUploadingReceipt: false));
+        emit(
+          state.copyWith(
+            isUploadingReceipt: false,
+            clearReceipt: true,
+            status: FormStatus.error,
+            errorMessage: 'This picture could not be read. Try another one.',
+          ),
+        );
         return;
       }
 
@@ -263,11 +346,14 @@ class AddExpenseWizardBloc
           );
 
       // The bucket is private, so the path is stored rather than a URL.
+      // The receipt went away with the group it was stored for.
+      if (state.receiptLocalPath != event.localPath) return;
       emit(
         state.copyWith(isUploadingReceipt: false, receiptCloudUrl: uploadPath),
       );
     } catch (e) {
       log.severe('Receipt upload failed: $e');
+      // Offline, for example. The sync uploads it together with the expense.
       emit(state.copyWith(isUploadingReceipt: false));
     }
   }
@@ -362,25 +448,6 @@ class AddExpenseWizardBloc
     _validateSplits(emit, calculatedSplits);
   }
 
-  void _onPayerChanged(
-    PayerChanged event,
-    Emitter<AddExpenseWizardState> emit,
-  ) {
-    List<PayerModel> currentPayers = List.from(state.payers);
-    final index = currentPayers.indexWhere((p) => p.userId == event.userId);
-    if (index >= 0) {
-      currentPayers[index] = PayerModel(
-        userId: event.userId,
-        amountPaid: event.amount,
-      );
-    } else {
-      currentPayers.add(
-        PayerModel(userId: event.userId, amountPaid: event.amount),
-      );
-    }
-    emit(state.copyWith(payers: currentPayers));
-  }
-
   void _onSinglePayerSelected(
     SinglePayerSelected event,
     Emitter<AddExpenseWizardState> emit,
@@ -396,6 +463,8 @@ class AddExpenseWizardBloc
     SubmitExpense event,
     Emitter<AddExpenseWizardState> emit,
   ) async {
+    // A second tap would save it, and close the page, twice.
+    if (state.status == FormStatus.processing) return;
     if (state.amountTotal <= 0) {
       emit(
         state.copyWith(
@@ -415,38 +484,67 @@ class AddExpenseWizardBloc
       return;
     }
 
+    if (state.groupId == null && state.accountId == null) {
+      emit(
+        state.copyWith(
+          status: FormStatus.error,
+          errorMessage: 'Add an account to pay from first',
+        ),
+      );
+      return;
+    }
+
     emit(state.copyWith(status: FormStatus.processing));
 
     try {
       AddExpenseWizardState finalState = state;
-      // If personal, ensure payers/splits are correct
-      if (state.groupId == null) {
-        final payer = PayerModel(
-          userId: currentUserId,
-          amountPaid: state.amountTotal,
-        );
-        final split = SplitModel(
-          userId: currentUserId,
-          shareType: SplitType.EQUAL,
-          shareValue: 1.0,
-          computedAmount: state.amountTotal,
-        );
-        finalState = state.copyWith(payers: [payer], splits: [split]);
-      }
-
-      if (state.description.trim().isEmpty && state.selectedCategory != null) {
+      if (state.description.trim().isEmpty) {
         finalState = finalState.copyWith(
-          description: state.selectedCategory!.name,
+          description: state.selectedCategory?.name ?? 'Expense',
         );
       }
 
-      await repository.createExpense(finalState);
+      if (finalState.groupId == null) {
+        await _savePersonal(finalState);
+      } else {
+        await repository.createExpense(finalState);
+      }
       emit(finalState.copyWith(status: FormStatus.success));
     } catch (e) {
       log.severe("Submit failed: $e");
       emit(
-        state.copyWith(status: FormStatus.error, errorMessage: e.toString()),
+        state.copyWith(
+          status: FormStatus.error,
+          errorMessage: 'Could not save the expense. Try again.',
+        ),
       );
     }
+  }
+
+  /// Personal data stays on the device; only group expenses go to the server.
+  Future<void> _savePersonal(AddExpenseWizardState expense) async {
+    final notes = expense.notes.trim();
+    final result = await addExpense(
+      AddExpenseParams(
+        Expense(
+          id: expense.transactionId,
+          title: expense.description.trim(),
+          amount: expense.amountTotal,
+          date: expense.expenseDate,
+          category: expense.selectedCategory,
+          accountId: expense.accountId!,
+          status: expense.selectedCategory == null
+              ? CategorizationStatus.uncategorized
+              : CategorizationStatus.categorized,
+          notes: notes.isEmpty ? null : notes,
+        ),
+      ),
+    );
+    result.fold((failure) => throw StateError(failure.message), (_) {
+      publishDataChangedEvent(
+        type: DataChangeType.expense,
+        reason: DataChangeReason.added,
+      );
+    });
   }
 }

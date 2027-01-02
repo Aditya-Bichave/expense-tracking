@@ -66,7 +66,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Export as CSV'), findsOneWidget);
-    expect(find.text('Export as PDF (Soon)'), findsOneWidget);
   });
 
   testWidgets('ReportPageWrapper shows filter sheet on filter tap', (

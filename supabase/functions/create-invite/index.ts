@@ -1,6 +1,12 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { requireUser } from '../_shared/auth.ts'
-import { HttpError, jsonHandler, readJson, requireUuid } from '../_shared/http.ts'
+import {
+  appOrigin,
+  HttpError,
+  jsonHandler,
+  readJson,
+  requireUuid,
+} from '../_shared/http.ts'
 import { hashToken } from '../_shared/invites.ts'
 
 const roles = ['viewer', 'member', 'admin']
@@ -58,9 +64,7 @@ serve(
     const publicAppUrl = Deno.env.get('PUBLIC_APP_URL')
     const url = new URL(
       Deno.env.get('APP_JOIN_BASE_URL') ??
-        (publicAppUrl
-          ? `${publicAppUrl.replace(/\/$/, '')}/join`
-          : 'https://spendos.app/join'),
+        `${(publicAppUrl ?? appOrigin(req)).replace(/\/$/, '')}/join`,
     )
     url.searchParams.set('token', token)
     return { invite_url: url.toString(), invite }

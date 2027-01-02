@@ -21,24 +21,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changePeriodAggregation => 'تغيير تجميع الفترات';
 
   @override
-  String get security => 'الأمان';
-
-  @override
-  String get appLock => 'قفل التطبيق';
-
-  @override
-  String get appLockSubtitle => 'طلب المصادقة عند التشغيل/الاستئناف';
-
-  @override
-  String get changePassword => 'تغيير كلمة المرور';
-
-  @override
-  String get disabledInDemoMode => 'معطل في وضع التجربة';
-
-  @override
-  String get featureComingSoon => 'الميزة قادمة قريباً';
-
-  @override
   String get expense => 'مصروف';
 
   @override
@@ -115,37 +97,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contributionDate => 'تاريخ المساهمة';
-
-  @override
-  String get accounts => 'الحسابات';
-
-  @override
-  String get noAccountsYet => 'لا توجد حسابات بعد!';
-
-  @override
-  String get addAccountEmptyDescription =>
-      'اضغط على زر \"+\" أدناه لإضافة أول حساب بنكي أو محفظة نقدية أو أصول أخرى.';
-
-  @override
-  String get addFirstAccount => 'أضف الحساب الأول';
-
-  @override
-  String get confirmDeletion => 'تأكيد الحذف';
-
-  @override
-  String deleteAccountConfirmation(Object accountName) {
-    return 'هل أنت متأكد أنك تريد حذف الحساب \"$accountName\"؟\\n\\nقد يفشل هذا الإجراء إذا كانت هناك معاملات مرتبطة بهذا الحساب.';
-  }
-
-  @override
-  String get delete => 'حذف';
-
-  @override
-  String get errorLoadingAccounts => 'حدث خطأ أثناء تحميل الحسابات';
-
-  @override
-  String get retry => 'إعادة المحاولة';
-
-  @override
-  String get addAccount => 'إضافة حساب';
 }

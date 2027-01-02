@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/di/service_locator.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
@@ -59,6 +60,7 @@ class TransactionListBloc
        _incomeRepository = incomeRepository,
        super(const TransactionListState()) {
     // Register Event Handlers
+    // A newer request cancels the one under way, so none may be skipped.
     on<LoadTransactions>(_onLoadTransactions, transformer: restartable());
     on<FilterChanged>(_onFilterChanged);
     on<SortChanged>(_onSortChanged);
@@ -211,59 +213,43 @@ class TransactionListBloc
       "[TransactionListBloc] LoadTransactions triggered. ForceReload: ${event.forceReload}, Incoming Filters: ${event.incomingFilters}",
     );
 
-    // Determine current filters from state, potentially overridden by incoming filters
-    DateTime? startDate = event.incomingFilters?['startDate'] != null
-        ? (event.incomingFilters!['startDate'] is DateTime
-              ? event.incomingFilters!['startDate'] as DateTime
-              : DateTime.tryParse(
-                  event.incomingFilters!['startDate'] as String,
-                ))
-        : state.startDate;
-    DateTime? endDate = event.incomingFilters?['endDate'] != null
-        ? (event.incomingFilters!['endDate'] is DateTime
-              ? event.incomingFilters!['endDate'] as DateTime
-              : DateTime.tryParse(event.incomingFilters!['endDate'] as String))
-        : state.endDate;
-    String? categoryId =
-        event.incomingFilters?['categoryId'] as String? ?? state.categoryId;
-    String? accountId =
-        event.incomingFilters?['accountId'] as String? ?? state.accountId;
-    TransactionType? transactionType;
-    if (event.incomingFilters?['type'] != null) {
-      try {
-        transactionType = TransactionType.values.byName(
-          event.incomingFilters!['type'] as String,
-        );
-      } catch (_) {
-        transactionType =
-            state.transactionType; // Fallback to current state if parse fails
-      }
-    } else {
-      transactionType = state.transactionType;
-    }
-
-    final bool filtersChanged = event.incomingFilters != null;
-    final bool isLoading =
-        state.status == ListStatus.loading ||
-        state.status == ListStatus.reloading;
-    if (isLoading && !event.forceReload && !filtersChanged) {
-      log.info(
-        "[TransactionListBloc] Load requested while already loading. Ignoring.",
-      );
-      return;
-    }
+    // Filters that come along replace the present ones. Mixed with an older
+    // choice, a chart would lead to other entries than the ones it shows.
+    final incoming = event.incomingFilters;
+    DateTime? date(Object? value) =>
+        value is DateTime ? value : DateTime.tryParse('$value');
+    final startDate = incoming == null
+        ? state.startDate
+        : date(incoming['startDate']);
+    final endDate = incoming == null
+        ? state.endDate
+        : date(incoming['endDate']);
+    final categoryId = incoming == null
+        ? state.categoryId
+        : incoming['categoryId'] as String?;
+    final accountId = incoming == null
+        ? state.accountId
+        : incoming['accountId'] as String?;
+    final transactionType = incoming == null
+        ? state.transactionType
+        : TransactionType.values.asNameMap()[incoming['type']];
 
     emit(
       state.copyWith(
-        status: (state.status == ListStatus.success && !filtersChanged)
+        status: (state.status == ListStatus.success && incoming == null)
             ? ListStatus.reloading
             : ListStatus.loading,
-        // Apply incoming filters directly to state if they exist
         startDate: startDate,
+        clearStartDate: startDate == null,
         endDate: endDate,
+        clearEndDate: endDate == null,
         categoryId: categoryId,
+        clearCategoryId: categoryId == null,
         accountId: accountId,
+        clearAccountId: accountId == null,
         transactionType: transactionType,
+        clearTransactionType: transactionType == null,
+        clearSearchTerm: incoming != null,
         clearErrorMessage: true,
         clearDeleteError: true,
       ),
@@ -307,12 +293,6 @@ class TransactionListBloc
             status: ListStatus.success,
             transactions: transactions,
             selectedTransactionIds: validSelection,
-            // Update filter state explicitly if filters were applied in this load
-            startDate: startDate,
-            endDate: endDate,
-            categoryId: categoryId,
-            accountId: accountId,
-            transactionType: transactionType,
             clearErrorMessage: true,
             clearDeleteError: true,
           ),
@@ -529,6 +509,22 @@ class TransactionListBloc
         ),
       );
       add(const LoadTransactions(forceReload: true));
+      _publish({
+        if (expenseIds.isNotEmpty) TransactionType.expense,
+        if (incomeIds.isNotEmpty) TransactionType.income,
+      }, DataChangeReason.updated);
+    }
+  }
+
+  /// Balances, budgets, charts and the backup all depend on transactions.
+  void _publish(Set<TransactionType> types, DataChangeReason reason) {
+    for (final type in types) {
+      publishDataChangedEvent(
+        type: type == TransactionType.expense
+            ? DataChangeType.expense
+            : DataChangeType.income,
+        reason: reason,
+      );
     }
   }
 
@@ -585,6 +581,7 @@ class TransactionListBloc
         log.info(
           "[TransactionListBloc] DeleteTransaction successful for ${txn.id}. State already updated optimistically.",
         );
+        _publish({txn.type}, DataChangeReason.deleted);
       },
     );
   }
@@ -686,6 +683,7 @@ class TransactionListBloc
             clearDeleteError: true,
           ),
         );
+        _publish({event.transactionType}, DataChangeReason.updated);
       },
     );
   }
@@ -694,20 +692,8 @@ class TransactionListBloc
     _DataChanged event,
     Emitter<TransactionListState> emit,
   ) async {
-    // Avoid triggering reload if already loading/reloading
-    if (state.status != ListStatus.loading &&
-        state.status != ListStatus.reloading) {
-      log.info(
-        "[TransactionListBloc] _DataChanged received. Triggering LoadTransactions.",
-      );
-      add(
-        const LoadTransactions(forceReload: true),
-      ); // Force reload to get latest data
-    } else {
-      log.info(
-        "[TransactionListBloc] _DataChanged received, but already loading/reloading. Skipping explicit reload.",
-      );
-    }
+    // A load that is under way may have read the data before this change.
+    add(const LoadTransactions(forceReload: true));
   }
 
   // Helper to map Failures to user-friendly strings

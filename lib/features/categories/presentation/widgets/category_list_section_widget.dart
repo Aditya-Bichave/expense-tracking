@@ -9,7 +9,6 @@ class CategoryListSectionWidget extends StatelessWidget {
   final String emptyMessage;
   final Function(Category) onEditCategory;
   final Function(Category) onDeleteCategory;
-  final Function(Category) onPersonalizeCategory;
 
   const CategoryListSectionWidget({
     super.key,
@@ -17,7 +16,6 @@ class CategoryListSectionWidget extends StatelessWidget {
     required this.emptyMessage,
     required this.onEditCategory,
     required this.onDeleteCategory,
-    required this.onPersonalizeCategory,
   });
 
   @override
@@ -49,7 +47,6 @@ class CategoryListSectionWidget extends StatelessWidget {
               category: category,
               onEdit: () => onEditCategory(category),
               onDelete: () => onDeleteCategory(category),
-              onPersonalize: () => onPersonalizeCategory(category),
             )
             .animate()
             .fadeIn(delay: (40 * index).ms, duration: 300.ms)

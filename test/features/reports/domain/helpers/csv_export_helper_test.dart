@@ -1,10 +1,14 @@
 import 'package:expense_tracker/core/services/downloader_service.dart';
+import 'package:expense_tracker/core/services/file_picker_service.dart';
 import 'package:expense_tracker/features/reports/domain/entities/report_data.dart';
 import 'package:expense_tracker/features/reports/domain/helpers/csv_export_helper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'dart:typed_data';
 import 'package:mocktail/mocktail.dart';
+
+class _MockPicker extends Mock implements FilePickerService {}
 
 class MockDownloaderService extends Mock implements DownloaderService {}
 
@@ -106,25 +110,78 @@ void main() {
       },
     );
 
-    test('saveCsvWeb handles UnimplementedError gracefully', () async {
-      when(
+    test('a browser that cannot download says so', () async {
+      void answer(Future<void> Function() result) => when(
         () => mockDownloaderService.downloadFile(
           bytes: any(named: 'bytes'),
           downloadName: any(named: 'downloadName'),
           mimeType: any(named: 'mimeType'),
         ),
-      ).thenAnswer(
-        (_) async => throw UnimplementedError('File download not supported'),
+      ).thenAnswer((_) => result());
+      Matcher failure(String message) => throwsA(
+        isA<ExportFailure>().having((e) => e.message, 'message', message),
       );
 
-      expect(
-        () async => helper.saveCsvWeb('col1,col2\n1,2', 'test.csv'),
+      answer(() async => throw UnimplementedError());
+      await expectLater(
+        helper.saveCsvWeb('a,b', 'test.csv'),
+        failure('Export is not supported on this platform'),
+      );
+      answer(() async => throw StateError('blocked'));
+      await expectLater(
+        helper.saveCsvWeb('a,b', 'test.csv'),
+        failure('The report could not be downloaded'),
+      );
+      answer(() async {});
+      expect(await helper.saveCsvWeb('a,b', 'test.csv'), 'Report downloaded');
+    });
+  });
+
+  group('saving on a computer', () {
+    late _MockPicker picker;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      picker = _MockPicker();
+      helper = CsvExportHelper(
+        downloaderService: mockDownloaderService,
+        filePickerService: picker,
+      );
+    });
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    void answer(Future<String?> Function() result) => when(
+      () => picker.saveFile(
+        dialogTitle: any(named: 'dialogTitle'),
+        fileName: any(named: 'fileName'),
+        bytes: any(named: 'bytes'),
+        mimeType: any(named: 'mimeType'),
+      ),
+    ).thenAnswer((_) => result());
+    Future<String?> save() =>
+        helper.saveCsvFile(csvData: 'a,b', fileName: 'report.csv');
+
+    test('tells where the report went', () async {
+      answer(() async => 'D:/report.csv');
+      expect(await save(), 'Report saved to D:/report.csv');
+    });
+
+    test('says nothing after cancelling', () async {
+      answer(() async => null);
+      expect(await save(), isNull);
+    });
+
+    test('reports a failure without technical text', () async {
+      answer(() async => throw PlatformException(code: 'io', message: 'x'));
+      await expectLater(
+        save(),
+        throwsA(const ExportFailure('The report could not be saved')),
+      );
+      answer(() async => throw UnimplementedError());
+      await expectLater(
+        save(),
         throwsA(
-          isA<ExportFailure>().having(
-            (e) => e.message,
-            'message',
-            contains('Export is not supported on this platform'),
-          ),
+          const ExportFailure('Export is not supported on this platform'),
         ),
       );
     });
