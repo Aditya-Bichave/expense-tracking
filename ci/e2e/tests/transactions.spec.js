@@ -21,7 +21,8 @@ test.describe('Transactions @flow:transactions', () => {
     /** The titles in the list, from top to bottom. */
     const titles = async (app, ...names) => {
         const screen = await app.screen();
-        return names.slice().sort((a, b) => screen.indexOf(`"${a} `) - screen.indexOf(`"${b} `));
+        const place = (/** @type {string} */ name) => screen.indexOf(`"${name} `);
+        return names.filter((name) => place(name) >= 0).sort((a, b) => place(a) - place(b));
     };
 
     test('the list shows account, date and amount of every entry', async ({ app }) => {
@@ -208,7 +209,8 @@ test.describe('Transactions @flow:transactions', () => {
         );
         await app.tapExact('Sort');
         await app.tapExact('Category');
-        await app.see('Coffee');
+        // None yet, Groceries, Rent, Transport.
+        await expect.poll(() => titles(app, ...names)).toEqual(['Coffee', 'Weekly Groceries', 'Rent Payment', 'Bus Fare']);
     });
 
     test('filter by type', async ({ app }) => {

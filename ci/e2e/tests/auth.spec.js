@@ -181,6 +181,8 @@ test.describe('Starting, signing in and out @flow:auth', () => {
         await app.fill(first(app), '123456');
         await app.tapExact('Verify');
         await expect.poll(() => requests.filter((r) => r.path.endsWith('/verify')).at(-1)?.body?.token).toBe('123456');
+        // Only once signed in does the app ask for the profile.
+        await expect.poll(() => requests.some((r) => r.path.endsWith('/profiles'))).toBe(true);
     });
 
     test('a new password must be long enough', async ({ app }) => {

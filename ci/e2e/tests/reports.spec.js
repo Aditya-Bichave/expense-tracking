@@ -37,20 +37,18 @@ test.describe('Reports, analysis and savings @flow:reports', () => {
         await app.see('Show Pie Chart', 'row "Groceries $174.00 38.9%"');
     });
 
-    for (const [route, button] of [
-        [report, 'Compare Period'],
-        ['/dashboard/income_expense', 'Compare Period'],
-        ['/dashboard/budget_performance', 'Compare to Previous Period'],
+    for (const [name, button, row] of [
+        ['spending_category', 'Compare Period', 'Groceries $174.00 38.9% $62.30 +179.3%'],
+        ['income_expense', 'Compare Period', 'Mar 2027 $2,950.00 $446.99 $2,503.01 N/A N/A'],
+        ['budget_performance', 'Compare to Previous Period', 'Dining Out $200.00 $47.25 $152.75 76.4% 84.3% -8%'],
     ]) {
-        test(`a comparison in ${route.split('/').pop()}`, async ({ app }) => {
-            await app.open(route);
-            await app.see(button, '$');
-            const columns = () => app.page.getByRole('columnheader').count();
-            const [figures, headers] = [(await app.screen()).split('$').length, await columns()];
+        test(`a comparison in ${name}`, async ({ app }) => {
+            await app.open(`/dashboard/${name}`);
             await app.tap(button);
-            await expect
-                .poll(async () => (await app.screen()).split('$').length !== figures || (await columns()) > headers)
-                .toBe(true);
+            await app.see('Hide Comparison', `row "${row}"`);
+            await app.tap('Hide Comparison');
+            await app.see(button);
+            await app.gone(/columnheader "Prev/);
         });
     }
 

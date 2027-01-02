@@ -110,5 +110,8 @@ function prepare() {
 build();
 if (has('--build-only')) process.exit(0);
 prepare();
-const rest = args.filter((arg) => !OWN.includes(arg)).map((arg) => arg.replace(/\\/g, '/'));
+// Playwright wants slashes in the path of a file, also on Windows.
+const rest = args
+    .filter((arg) => !OWN.includes(arg))
+    .map((arg) => (/^[^ ]+\.spec\.js(:\d+)?$/.test(arg) ? arg.replace(/\\/g, '/') : arg));
 process.exit(run('npx', ['playwright', 'test', ...rest], E2E_DIR, { BUILD_DIR }));

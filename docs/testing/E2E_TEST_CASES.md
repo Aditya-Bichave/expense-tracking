@@ -92,7 +92,7 @@ tested this way, with the reason.
 - ➕ Empty form
 - ➕ Weekly, daily and yearly; ending after a number of times
 - ➕ Pausing and resuming
-- ➕ Editing, deleting, and cancelling the deletion
+- ➕ Editing the amount and how often, deleting, and cancelling the deletion
 - ➖ A rule that is due books its entry: that happens at the next start, which
   brings back the example data
 

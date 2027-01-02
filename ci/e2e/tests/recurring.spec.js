@@ -84,6 +84,17 @@ test.describe('Recurring entries @flow:recurring', () => {
         await app.see(/Netflix Subscription Next.* - \$19\.99/);
     });
 
+    test('repeating it more often', async ({ app }) => {
+        await app.open('/recurring');
+        await app.see(/Netflix.*Repeats monthly/);
+        await app.page.getByRole('group', { name: /^Netflix/ }).click({ position: { x: 120, y: 20 } });
+        await app.see('Edit Recurring Rule');
+        await app.choose('Frequency', 'Weekly');
+        await app.see('Frequency Weekly');
+        await app.tapExact('Save');
+        await app.see(/Netflix.*Repeats weekly/);
+    });
+
     test('deleting one, after thinking twice', async ({ app }) => {
         await app.open('/recurring');
         await app.see('Netflix');

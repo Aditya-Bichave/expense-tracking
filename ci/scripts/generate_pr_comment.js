@@ -136,10 +136,25 @@ function getSmokeTest() {
   };
 }
 
+/** CI runs the E2E tests in parts. Each leaves an artifact with two folders. */
+function mergeE2EResults() {
+  const parts = (fs.existsSync(ARTIFACTS_DIR) ? fs.readdirSync(ARTIFACTS_DIR) : [])
+    .filter(name => name.startsWith("e2e-results"))
+    .map(name => safeJson(path.join(ARTIFACTS_DIR, name, "test-results", "e2e-coverage.json")).flows)
+    .filter(Boolean);
+  if (parts.length === 0) return null;
+
+  const flows = {};
+  parts.flatMap(Object.entries).forEach(([flow, { passed, total }]) => {
+    flows[flow] = flows[flow] || { passed: 0, total: 0 };
+    flows[flow].passed += passed;
+    flows[flow].total += total;
+  });
+  return { flows };
+}
+
 function getE2ECoverage() {
-  // The artifact holds two folders, so each keeps its name inside it.
-  const covPath = path.join(ARTIFACTS_DIR, "e2e-results", "test-results", "e2e-coverage.json");
-  const data = safeJson(covPath);
+  const data = mergeE2EResults();
 
   let coveredFlows = 0;
   let summary = [];

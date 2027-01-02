@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:expense_tracker/features/categories/presentation/bloc/category_management/category_management_bloc.dart';
 import 'package:expense_tracker/features/transactions/presentation/bloc/transaction_list_bloc.dart';
@@ -205,6 +207,40 @@ void main() {
       verifyNever(
         () => mockTransactionListBloc.add(any(that: isA<SearchChanged>())),
       );
+    });
+
+    testWidgets('the box is emptied when the search is reset elsewhere', (
+      tester,
+    ) async {
+      final states = StreamController<TransactionListState>.broadcast();
+      addTearDown(states.close);
+      whenListen(
+        mockTransactionListBloc,
+        states.stream,
+        initialState: const TransactionListState(),
+      );
+      when(
+        () => mockCategoryManagementBloc.state,
+      ).thenReturn(const CategoryManagementState());
+      await pumpWidgetWithProviders(tester: tester, widget: buildTestWidget());
+      final box = find.byKey(const ValueKey('textField_transactionSearch'));
+      await tester.enterText(box, 'coffee');
+      states.add(const TransactionListState(searchTerm: 'coffee'));
+      await tester.pump(const Duration(milliseconds: 501));
+      expect(find.text('coffee'), findsOneWidget);
+
+      states.add(const TransactionListState());
+      await tester.pump(const Duration(milliseconds: 501));
+      expect(find.text('coffee'), findsNothing);
+
+      // The same word is a new search now.
+      clearInteractions(mockTransactionListBloc);
+      await tester.enterText(box, 'coffee');
+      verify(
+        () => mockTransactionListBloc.add(
+          const SearchChanged(searchTerm: 'coffee'),
+        ),
+      ).called(1);
     });
   });
 }

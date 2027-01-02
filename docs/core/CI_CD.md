@@ -64,7 +64,8 @@ does not hide the state of the others.
 **`web-build`** — `flutter build web --release`, then the bundle-size budget in
 `ci/budgets.json`.
 
-**`web-smoke`** / **`web-e2e`** — Playwright against the built bundle.
+**`web-smoke`** / **`web-e2e`** — Playwright against the built bundle. The E2E
+tests run in three parts at the same time; `pr-report` adds up their results.
 
 **`pr-report`** — posts a single updating summary comment. It reads
 `artifacts/coverage/lcov.info` and `artifacts/coverage/diff-coverage.txt`, so the

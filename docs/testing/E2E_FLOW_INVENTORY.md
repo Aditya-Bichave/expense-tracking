@@ -95,7 +95,7 @@ Flow test conventions are in [TEST_AUTHORING_SPEC](TEST_AUTHORING_SPEC.md) §7.
 | G1 | Create recurring rule → listed with next-due date | add/edit rule → rule list | covered (`recurring.spec.js`) |
 | G2 | Rule fires → generates a transaction | rule list → txn list | open |
 | G3 | Pause / resume a rule | rule list | covered (`recurring.spec.js`) |
-| G4 | Edit cadence → next-due recomputed | add/edit rule | covered (`recurring.spec.js`) |
+| G4 | Edit cadence → next-due recomputed | add/edit rule | partial (`recurring.spec.js`: the new cadence, not the next date) |
 | G5 | Delete rule → future occurrences stop | rule list | covered (`recurring.spec.js`) |
 
 ## H. Reports

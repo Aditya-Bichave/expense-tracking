@@ -110,6 +110,13 @@ class _TransactionListPageState extends State<TransactionListPage> {
     );
   }
 
+  /// The filters were reset elsewhere, such as by clearing all data. The box
+  /// must not show a search that no longer applies.
+  void _forgetSearch() {
+    _searched = '';
+    _searchController.clear();
+  }
+
   void _clearSearch() {
     _searchController.clear();
     // Bloc listener will handle the reload via SearchChanged event
@@ -349,14 +356,19 @@ class _TransactionListPageState extends State<TransactionListPage> {
     return BridgeScaffold(
       body: Column(
         children: [
-          TransactionListHeader(
-            searchController: _searchController,
-            onClearSearch: _clearSearch,
-            onToggleCalendarView: () =>
-                setState(() => _showCalendarView = !_showCalendarView),
-            isCalendarViewShown: _showCalendarView,
-            showFilterDialog: _showFilterDialog,
-            showSortDialog: _showSortDialog,
+          BlocListener<TransactionListBloc, TransactionListState>(
+            listenWhen: (before, after) =>
+                before.searchTerm != null && after.searchTerm == null,
+            listener: (context, state) => _forgetSearch(),
+            child: TransactionListHeader(
+              searchController: _searchController,
+              onClearSearch: _clearSearch,
+              onToggleCalendarView: () =>
+                  setState(() => _showCalendarView = !_showCalendarView),
+              isCalendarViewShown: _showCalendarView,
+              showFilterDialog: _showFilterDialog,
+              showSortDialog: _showSortDialog,
+            ),
           ),
           const AppDivider(),
           Expanded(

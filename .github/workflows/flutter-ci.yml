@@ -317,10 +317,14 @@ jobs:
           retention-days: 1
 
   web-e2e:
-    name: 🎭 E2E Tests (Authenticated)
+    name: 🎭 E2E Tests (part ${{ matrix.part }})
     runs-on: ubuntu-latest
     needs: web-build
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -360,13 +364,13 @@ jobs:
         env:
           APP_BASE_URL: http://localhost:8080
           BUILD_DIR: build/web
-        run: ./run_e2e.sh --skip-build --skip-deps
+        run: ./run_e2e.sh --skip-build --skip-deps --shard=${{ matrix.part }}/3
 
       - name: Upload E2E Artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.part }}
           path: |
             ci/e2e/playwright-report/
             ci/e2e/test-results/
